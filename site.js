@@ -141,12 +141,16 @@ const T = {
     iJoin: 'IK DOE MEE',
     spotsLeft: 'nog {n} van de {max} plekken vrij',
     maxPeople: 'max {max} mensen',
+    spotsShort: 'nog {n} plekken vrij',
+    spotShort: 'nog 1 plek vrij',
+    lLocation: 'Locatie', lDate: 'Datum', lTime: 'Tijd', lCost: 'Kosten', lSpots: 'Plekken',
+    lKind: 'Soort sessie', lTunes: 'Tunes', lTeacher: 'Docent', lLevel: 'Niveau', lBring: 'Neem mee',
+    readKind: 'lees meer over de {x}',
+    seeBook: 'bekijk het tunebook',
     with: 'met {name}',
     level: 'Niveau: {x}',
     bring: 'Neem mee: {x}',
     teacher: 'Docent',
-    tunebookOf: 'tunebook: {x}',
-    aboutKind: 'over de {x}',
     nextOf: 'Volgende {x}: {list}.',
     noneOf: 'Er is nu geen {x} gepland.',
     mailTeacher: 'MAIL {name}',
@@ -186,12 +190,16 @@ const T = {
     iJoin: "I'LL JOIN",
     spotsLeft: '{n} of {max} places left',
     maxPeople: 'max {max} people',
+    spotsShort: '{n} places left',
+    spotShort: '1 place left',
+    lLocation: 'Location', lDate: 'Date', lTime: 'Time', lCost: 'Cost', lSpots: 'Places',
+    lKind: 'Kind of session', lTunes: 'Tunes', lTeacher: 'Teacher', lLevel: 'Level', lBring: 'Bring',
+    readKind: 'read more about the {x}',
+    seeBook: 'open the tunebook',
     with: 'with {name}',
     level: 'Level: {x}',
     bring: 'Bring: {x}',
     teacher: 'Teacher',
-    tunebookOf: 'tunebook: {x}',
-    aboutKind: 'about the {x}',
     nextOf: 'Next {x}: {list}.',
     noneOf: 'No {x} planned right now.',
     mailTeacher: 'MAIL {name}',
@@ -421,14 +429,23 @@ function rowParts(r, x, opts) {
   if (x.full) r.classList.add('is-full');
   return r;
 }
+// The overview: what it is, when, the cost and how many places are left.
+function spotsShort(x) {
+  if (x.full || x.spotsLeft == null) return '';
+  return x.spotsLeft === 1 ? t('spotShort') : t('spotsShort', { n: x.spotsLeft });
+}
+function sessionName(ev) {
+  const kind = KINDS.find((k) => k.id === String(ev.type || '').toLowerCase());
+  return kind ? L(kind.name) : (ev.event || L(KINDS[0].name));
+}
 function sessionParts(ev) {
-  return { title: dateLabel(ev.date) || ev.event, sub: [timeLabel(ev), ev.event].filter(Boolean).join(' · '),
-           side1: ev.cost, side2: ev.location };
+  return { title: sessionName(ev), sub: [dateLabel(ev.date), timeLabel(ev)].filter(Boolean).join(' · '),
+           side1: ev.cost, side2: spotsShort(ev) };
 }
 function workshopParts(ws) {
   return { title: ws.workshop,
            sub: [dateLabel(ws.date), timeLabel(ws), ws.teacher && t('with', { name: ws.teacher })].filter(Boolean).join(' · '),
-           side1: ws.cost, side2: ws.level };
+           side1: ws.cost, side2: spotsShort(ws) };
 }
 
 function fillList(box, items, kind, mode) {
@@ -477,25 +494,48 @@ function fillList(box, items, kind, mode) {
   });
 }
 
-function facts(list) { return el('p', 'facts', list.filter(Boolean).join('  ·  ')); }
 function spots(x) {
   if (!(x.max > 0)) return '';
   return x.spotsLeft != null && !x.full ? t('spotsLeft', { n: x.spotsLeft, max: x.max }) : t('maxPeople', { max: x.max });
+}
+
+// "Meer info": the details, each on its own line with a label (Locatie: ...).
+function infoList(lines) {
+  const dl = el('dl', 'info');
+  lines.forEach(([label, value]) => {
+    if (!value) return;
+    const dd = el('dd');
+    dd.append(value);
+    dl.append(el('dt', null, t(label) + ':'), dd);
+  });
+  return dl;
+}
+function placesText(x) {
+  if (!(x.max > 0)) return '';
+  return x.full ? t('full').toLowerCase() + ' (' + t('maxPeople', { max: x.max }) + ')' : spots(x);
 }
 
 function sessionDetail(ev) {
   const d = el('div', 'detail');
   if (ev.description) d.append(el('p', null, ev.description));
   const kind = kindOf(ev);
-  const f = facts([ev.location, spots(ev)]);
-  const a1 = el('a', null, t('aboutKind', { x: L(kind.name) }));
-  a1.href = '#over-sessies';
-  a1.addEventListener('click', () => { currentKind = kind.id; });
-  const a2 = el('a', null, t('tunebookOf', { x: L(kind.name) }));
-  a2.href = '#tunes';
-  a2.addEventListener('click', () => { currentBook = kind.book; });
-  f.append('  ·  ', a1, '  ·  ', a2);
-  d.append(f);
+  const aKind = el('a', null, t('readKind', { x: L(kind.name) }));
+  aKind.href = '#over-sessies';
+  aKind.addEventListener('click', () => { currentKind = kind.id; });
+  const aBook = el('a', null, t('seeBook'));
+  aBook.href = '#tunes';
+  aBook.addEventListener('click', () => { currentBook = kind.book; });
+  const kindLine = document.createDocumentFragment();
+  kindLine.append(L(kind.name) + ' · ', aKind);
+  d.append(infoList([
+    ['lLocation', ev.location],
+    ['lDate', dateLabel(ev.date)],
+    ['lTime', timeLabel(ev)],
+    ['lCost', ev.cost],
+    ['lSpots', placesText(ev)],
+    ['lKind', kindLine],
+    ['lTunes', aBook]
+  ]));
   return d;
 }
 
@@ -508,7 +548,16 @@ function workshopDetail(ws) {
     d.append(fig);
   }
   if (ws.description) d.append(el('p', null, ws.description));
-  d.append(facts([ws.level && t('level', { x: ws.level }), ws.bring && t('bring', { x: ws.bring }), ws.location, spots(ws)]));
+  d.append(infoList([
+    ['lTeacher', ws.teacher],
+    ['lLocation', ws.location],
+    ['lDate', dateLabel(ws.date)],
+    ['lTime', timeLabel(ws)],
+    ['lLevel', ws.level],
+    ['lBring', ws.bring],
+    ['lCost', ws.cost],
+    ['lSpots', placesText(ws)]
+  ]));
   if (teacher) d.append(el('p', 'note', t('teacher') + ': ' + L(teacher.bio)));
   return d;
 }

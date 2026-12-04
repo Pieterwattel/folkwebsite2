@@ -157,7 +157,9 @@ button.row:hover .row-more .more-text { text-decoration: underline; }
 .row-more .arrow { margin-right: .45em; }
 .detail { padding: .4em 0 1em 0; border-bottom: 2px solid var(--line); overflow: hidden; }
 .detail p { margin: 0 0 .6em; }
-.detail .facts { color: var(--maroon); font-weight: 700; font-size: .9em; }
+.detail .info { display: grid; grid-template-columns: max-content 1fr; gap: .2em 1em; margin: 0 0 .6em; font-size: .95em; }
+.detail .info dt { font-weight: 700; color: var(--maroon); }
+.detail .info dd { margin: 0; }
 .detail .teacher { float: right; width: 9em; text-align: center; margin: 0 0 .5em 1em; font-weight: 700; font-size: .9em; }
 .detail .teacher .face { width: 7em; height: 7em; margin: 0 auto .3em; }
 
