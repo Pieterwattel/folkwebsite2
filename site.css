@@ -46,15 +46,35 @@ img { max-width: 100%; }
 h1, h2, h3 { margin: 0; }
 [hidden] { display: none !important; }
 
-/* ---------- language button ---------- */
+/* ---------- language button (always top right) ---------- */
 .lang {
-  position: absolute; top: 14px; right: 18px; z-index: 20;
-  background: none; border: 0; padding: 4px 6px; cursor: pointer;
-  font: 700 clamp(13px, calc(30 * var(--h)), 18px) Arial, sans-serif;
-  color: #fff;
+  position: fixed; top: 9px; right: 12px; z-index: 40;
+  background: var(--maroon); color: #fff; border: 2px solid var(--maroon); cursor: pointer;
+  font: 700 15px/1 Arial, sans-serif; letter-spacing: .05em; padding: 7px 10px;
 }
-body:not(.is-home) .lang { color: var(--maroon); }
-.lang:hover { text-decoration: underline; }
+.lang:hover { background: #fff; color: var(--maroon); }
+
+/* ---------- menu bar at the top, once the header is out of view ---------- */
+.topbar {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 30; height: 48px;
+  display: flex; align-items: center; gap: 1.1em;
+  padding: 0 max(70px, var(--side)) 0 max(14px, var(--side));
+  background: #fff; border-bottom: 3px solid var(--ink);
+  font: 700 14px Arial, sans-serif;
+  transform: translateY(-110%); transition: transform .2s; visibility: hidden;
+}
+.topbar.show { transform: none; visibility: visible; }
+.topbar a { color: var(--ink); text-decoration: none; white-space: nowrap; }
+.topbar a:hover { color: var(--maroon); }
+.tb-links { display: flex; gap: 1.1em; margin-left: auto; }
+.tb-up { font-size: 20px; padding: 0 .2em; }
+body.is-home .tb-sub, body:not(.is-home) .tb-home { display: none; }
+@media (max-width: 900px) {
+  .tb-links { display: none !important; }
+  .tb-up { margin-left: auto; }
+}
+.sec, .page, .foot { scroll-margin-top: 50px; }
+@media (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
 
 /* ---------- bands (titles between two black lines) ---------- */
 .band {
@@ -174,8 +194,12 @@ label.row .row-main { flex: 1; }
 .hero-title span { display: block; }
 .hero-line { position: absolute; left: 0; top: calc(1198 * var(--h)); width: calc(720 * var(--h)); height: 2px; background: #d6a014; }
 .hero-nav {
-  position: absolute; left: 0; right: 0; top: calc(1330 * var(--h));
-  text-align: center; font-weight: 700; font-size: calc(110 * var(--h)); line-height: calc(140 * var(--h));
+  position: absolute; left: 0; right: 0; top: calc(1375 * var(--h));
+  text-align: center; font-weight: 700; font-size: calc(110 * var(--h)); line-height: calc(125 * var(--h));
+}
+.hero-tag {
+  position: absolute; left: 0; top: calc(1215 * var(--h)); width: calc(760 * var(--h)); margin: 0;
+  font-weight: 700; font-size: calc(56 * var(--h)); line-height: 1.2; color: var(--ink);
 }
 .hero-nav a { color: var(--ink); text-decoration: none; }
 .hero-nav a:hover { color: #fff; }
@@ -222,10 +246,10 @@ label.row .row-main { flex: 1; }
 }
 .about-photo { float: right; width: calc(560 * var(--u)); min-width: 220px; height: auto; margin: .3em 0 1em calc(50 * var(--u)); display: block; }
 
-.sec-sessions { min-height: calc(864 * var(--u)); }
+.sec-sessions { min-height: calc(700 * var(--u)); }
 .sec-workshops { min-height: calc(974 * var(--u)); }
 .sec-workshops .sec-body { padding-bottom: calc(430 * var(--u)); }
-.sec-teachers { min-height: calc(800 * var(--u)); }
+.sec-teachers { min-height: calc(600 * var(--u)); }
 .sec-about { min-height: calc(1253 * var(--u)); }
 .sec-about .band { background: var(--grey); }
 
@@ -336,8 +360,12 @@ label.row .row-main { flex: 1; }
 @media (max-width: 760px) {
   /* circles stay as decoration, text runs below / beside them */
   .shape-whistle, .shape-bodhran { display: none; }
+  .hero-tag { font-size: 13px; line-height: 1.15; width: 62%; }
+  /* the drums sit higher, inside the workshops part, so they don't cover the DOCENTEN title */
+  .c-bodhran { top: calc(-600 * var(--u)); }
+  .c-bodhran2 { top: calc(-300 * var(--u)); }
+  .sec-workshops .sec-body { padding-bottom: calc(660 * var(--u)); }
   .sec-sessions .sec-body { padding-top: calc(230 * var(--u)); }
-  .sec-teachers .sec-body { padding-top: calc(200 * var(--u)); }
   .shape-guitar { display: none; }
   .about-photo { float: none; width: 100%; margin: 0 0 1em; }
   .about-bottom { min-height: 0; padding-bottom: calc(740 * var(--u)); }

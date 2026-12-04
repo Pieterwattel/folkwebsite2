@@ -128,7 +128,9 @@ try { if (localStorage.getItem('folkLang') === 'en') lang = 'en'; } catch (e) {}
 
 const T = {
   nl: {
-    langButton: 'translate to English',
+    langButton: 'EN',
+    langLabel: 'translate to English',
+    toTop: 'naar boven',
     pages: { sessies: 'sessies', 'over-sessies': 'over sessies', workshops: 'workshops', docenten: 'docenten',
              'aanmelden-sessie': 'aanmelden sessie', 'aanmelden-workshop': 'aanmelden workshop', tunes: 'tunes' },
     loading: 'Laden…',
@@ -149,7 +151,6 @@ const T = {
     mailTeacher: 'MAIL {name}',
     moreAbout: 'MEER INFO',
     lessAbout: 'MINDER INFO',
-    moreTeachers: 'binnenkort meer docenten',
     soon: 'MEER TUNEBOOKS VOLGEN',
     listen: 'luister op thesession.org',
     sheet: 'bladmuziek openen',
@@ -171,7 +172,9 @@ const T = {
     months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
   },
   en: {
-    langButton: 'vertaal naar Nederlands',
+    langButton: 'NL',
+    langLabel: 'vertaal naar Nederlands',
+    toTop: 'to the top',
     pages: { sessies: 'sessions', 'over-sessies': 'about sessions', workshops: 'workshops', docenten: 'teachers',
              'aanmelden-sessie': 'join a session', 'aanmelden-workshop': 'join a workshop', tunes: 'tunes' },
     loading: 'Loading…',
@@ -192,7 +195,6 @@ const T = {
     mailTeacher: 'MAIL {name}',
     moreAbout: 'MORE INFO',
     lessAbout: 'LESS INFO',
-    moreTeachers: 'more teachers soon',
     soon: 'MORE TUNEBOOKS SOON',
     listen: 'listen on thesession.org',
     sheet: 'open the sheet music',
@@ -219,7 +221,12 @@ const T = {
 const MAILA = '<a href="mailto:' + MAIL + '">' + MAIL + '</a>';
 const EN = {
   navHome: 'HOME', navSessions: 'SESSIONS', navWorkshops: 'WORKSHOPS', navTeachers: 'TEACHERS', navTunes: 'TUNES', navAbout: 'ABOUT US',
-  signUp: 'SIGN UP', moreInfo: 'MORE INFO', teachersMore: 'READ MORE &amp; CONTACT',
+  signUp: 'SIGN UP', moreInfo: 'MORE INFO',
+  tagline: 'Play folk music together in Utrecht',
+  sessionsLead: 'We host different kinds of sessions, at different places in Utrecht. See which ones there are and when the next one is.',
+  workshopsLead: "Besides the sessions we also give workshops, on an instrument, a style or a few tunes. See what's planned.",
+  seeSessions: 'SEE THE SESSIONS &rsaquo;', seeWorkshops: 'SEE THE WORKSHOPS &rsaquo;', seeTeachers: 'SEE THE TEACHERS &rsaquo;',
+  signUpSession: 'SIGN UP FOR A SESSION', signUpWorkshop: 'SIGN UP FOR A WORKSHOP',
   teachersLead: 'The people who play at our sessions also give lessons and workshops. Read who they are and get in touch with them directly.',
   about1: "Hi! We're Pieter and Boet. Folk music is a very social and welcoming way to make music together, and it has brought us a lot of joy. We'd love to share that with the people around us.",
   about2: "We're both active in folk music in the Netherlands. We often play together and in several bands, and perform all over the country. Pieter (guitar) plays in Odevare and studied at the Utrecht Conservatory. Boet plays bouzouki and accordion in Celtic Constellation. We also have experience teaching. But we're looking for another, more playful way to share the music: finding things out together, and a session is the perfect setting for that.",
@@ -264,6 +271,8 @@ function applyLanguage() {
     n.alt = lang === 'en' ? EN[n.dataset.i18nAlt] : DUTCH.get(n);
   });
   $('lang').textContent = t('langButton');
+  $('lang').setAttribute('aria-label', t('langLabel'));
+  document.querySelector('.tb-up').setAttribute('aria-label', t('toTop'));
   showView();
   renderAll();
 }
@@ -298,7 +307,27 @@ function showView() {
     });
   }
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
+  updateTopbar();
 }
+
+// The menu bar at the top shows once the header is out of view.
+function updateTopbar() {
+  const head = currentPage ? document.querySelector('.subnav') : document.querySelector('.hero');
+  $('topbar').classList.toggle('show', head.getBoundingClientRect().bottom < 0);
+}
+window.addEventListener('scroll', updateTopbar, { passive: true });
+window.addEventListener('resize', updateTopbar);
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('[data-top]');
+  if (!link) return;
+  e.preventDefault();
+  if (link.dataset.top === 'home' && currentPage) {   // the name on a page: back to the home page
+    history.pushState(null, '', location.pathname + location.search);
+    showView();
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
 window.addEventListener('hashchange', showView);
 
 // A reload always starts at the top, not where you had scrolled to.
@@ -470,8 +499,6 @@ function workshopDetail(ws) {
 
 function renderLists() {
   const ev = data.events || [], ws = data.workshops || [];
-  fillList($('home-sessions'), ev.slice(0, 3), 'session', 'plain');
-  fillList($('home-workshop-list'), ws.slice(0, 3), 'workshop', 'plain');
   fillList($('sessions-list'), ev, 'session', 'open');
   fillList($('workshops-list'), ws, 'workshop', 'open');
   fillList($('pick-sessions'), ev, 'session', 'pick');
@@ -523,23 +550,6 @@ function face(teacher) {
 }
 
 function renderTeachers() {
-  const home = $('home-teachers');
-  home.textContent = '';
-  TEACHERS.forEach((tc) => {
-    const fig = el('figure');
-    const cap = el('figcaption');
-    cap.append(el('b', null, tc.name), el('span', null, L(tc.instruments)));
-    fig.append(face(tc), cap);
-    home.append(fig);
-  });
-  const more = el('figure', 'more');
-  const plus = el('div', 'face');
-  plus.append(el('span', null, '+'));
-  const cap = el('figcaption');
-  cap.append(el('span', null, t('moreTeachers')));
-  more.append(plus, cap);
-  home.append(more);
-
   const list = $('teachers-list');
   list.textContent = '';
   TEACHERS.forEach((tc, i) => {
