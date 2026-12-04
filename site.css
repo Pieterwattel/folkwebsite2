@@ -349,6 +349,8 @@ label.row .row-main { flex: 1; }
 }
 .submit:hover, .submit:focus-visible { background: #5e1520; }
 .submit:disabled { opacity: .65; cursor: progress; }
+/* grey until at least one session / workshop is ticked, then red */
+.signup:not(:has(input[name=pick]:checked)) .submit { background: #a3a3a0; }
 .msg { margin: 0 0 4px; font-weight: 700; }
 .msg:empty { display: none; }
 .msg.ok { width: fit-content; padding: .1em .3em; background: var(--yellow); }
