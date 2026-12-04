@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folk Muziek Utrecht</title>
+<meta name="description" content="Folksessies en workshops in Utrecht. Kom samen muziek spelen!">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="site.css?v=4">
+</head>
+<!--
+  One page with several views, chosen by the address:
+    (none)               home
+    #sessies             coming sessions (click one for more)
+    #over-sessies        what the kinds of sessions are like
+    #workshops           coming workshops (click one for more)
+    #docenten            teachers
+    #aanmelden-sessie    sign up for sessions
+    #aanmelden-workshop  sign up for workshops
+    #tunes               tunebooks
+  Dutch texts are in this file; English ones are in site.js (EN).
+  Elements with data-i18n="key" are switched by the language button.
+  Sessions, workshops, session kinds, teachers and tunebooks are filled in by site.js.
+-->
+<body class="is-home">
+
+<button id="lang" class="lang" type="button">translate to English</button>
+
+<!-- ===================== HOME ===================== -->
+<div id="home" class="view">
+
+  <header class="hero"><div class="hero-in">
+    <div class="hero-c hero-c1"></div>
+    <div class="hero-c hero-c2"></div>
+    <h1 class="hero-title"><span>FOLK</span><span>MUZIEK</span><span>UTRECHT</span></h1>
+    <div class="hero-line"></div>
+    <nav class="hero-nav">
+      <a href="#home-sessies" data-i18n="navSessions">SESSIES</a> / <a href="#home-workshops" data-i18n="navWorkshops">WORKSHOPS</a> / <a href="#home-docenten" data-i18n="navTeachers">DOCENTEN</a> /<br>
+      <a href="#over-ons" data-i18n="navAbout">OVER ONS</a> / <a href="#contact">CONTACT</a>
+    </nav>
+  </div></header>
+
+  <section id="home-sessies" class="sec sec-sessions">
+    <div class="circle c-whistle"><img class="inst" src="assets/img/whistle.png" alt=""></div>
+    <a class="band band-r" href="#sessies"><h2 data-i18n="navSessions">SESSIES</h2></a>
+    <div class="sec-body">
+      <div class="shape shape-whistle" aria-hidden="true"></div>
+      <div id="home-sessions" class="rows"></div>
+      <div class="btns">
+        <a class="btn btn-fill" href="#aanmelden-sessie" data-i18n="signUp">AANMELDEN</a>
+        <a class="btn" href="#sessies" data-i18n="moreInfo">MEER INFO</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="home-workshops" class="sec sec-workshops grey">
+    <div class="circle c-violin"><img class="inst" src="assets/img/violin.png" alt=""></div>
+    <a class="band" href="#workshops"><h2 data-i18n="navWorkshops">WORKSHOPS</h2></a>
+    <div class="sec-body">
+      <div class="shape shape-violin" aria-hidden="true"></div>
+      <div id="home-workshop-list" class="rows"></div>
+      <div class="btns">
+        <a class="btn btn-fill" href="#aanmelden-workshop" data-i18n="signUp">AANMELDEN</a>
+        <a class="btn" href="#workshops" data-i18n="moreInfo">MEER INFO</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="home-docenten" class="sec sec-teachers">
+    <div class="circle c-bodhran"><img class="inst" src="assets/img/bodhran.png" alt=""></div>
+    <div class="circle c-bodhran2"></div>
+    <a class="band" href="#docenten"><h2 data-i18n="navTeachers">DOCENTEN</h2></a>
+    <div class="sec-body">
+      <div class="shape shape-bodhran" aria-hidden="true"></div>
+      <p class="lead" data-i18n="teachersLead">De mensen die bij onze sessies spelen, geven ook les en workshops. Lees wie ze zijn en neem direct contact op.</p>
+      <div id="home-teachers" class="faces"></div>
+      <div class="btns">
+        <a class="btn btn-fill" href="#docenten" data-i18n="teachersMore">LEES MEER &amp; CONTACT</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="over-ons" class="sec sec-about grey">
+    <div class="circle c-guitar"><img class="inst" src="assets/img/guitar.png" alt=""></div>
+    <div class="band band-c"><h2 data-i18n="navAbout">OVER ONS</h2></div>
+    <div class="sec-body">
+      <p data-i18n="about1">Hoi! Wij zijn Pieter en Boet. Folkmuziek is een heel sociale en gastvrije manier om samen muziek te maken, en het heeft ons veel plezier gebracht. Dat willen we graag delen met de mensen om ons heen.</p>
+      <img class="about-photo" src="assets/img/pieter-en-boet.jpg" width="458" height="300" alt="Boet (accordeon) en Pieter (gitaar) spelen op een podium" data-i18n-alt="photoAlt">
+      <p data-i18n="about2">We zijn allebei actief in de volksmuziek in Nederland. We spelen vaak samen en in verschillende bands, en doen optredens door het hele land. Pieter (gitaar) speelt in Odevare en heeft gestudeerd aan het Utrechts Conservatorium. Boet speelt bouzouki en accordeon in Celtic Constellation. Daarnaast hebben we ervaring in het geven van lessen. Maar we zoeken ook naar een andere, speelse manier om de muziek te delen: samen een beetje uitzoeken en ontdekken, en een sessie is daar de perfecte setting voor.</p>
+      <div class="about-bottom">
+        <div class="shape shape-guitar" aria-hidden="true"></div>
+        <p data-i18n="about3">Voorlopig doen we het met z'n tweeën, maar we zouden het graag zien groeien: meer sessies, op meer plekken, en meer mensen die deze muziek ontdekken. Klinkt dat goed? Kom met ons spelen!</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== SUBPAGES ===================== -->
+<div id="sub" class="view" hidden>
+  <header class="subhead">
+    <a class="subhead-title" href="#">FOLK MUZIEK UTRECHT</a>
+    <p class="subhead-page">- <span id="page-name">sessies</span> -</p>
+  </header>
+  <nav class="subnav">
+    <a href="#" data-i18n="navHome">HOME</a><span>·</span>
+    <a href="#sessies" data-i18n="navSessions">SESSIES</a><span>·</span>
+    <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a><span>·</span>
+    <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a><span>·</span>
+    <a href="#tunes" data-i18n="navTunes">TUNES</a><span>·</span>
+    <a href="#over-ons" data-i18n="navAbout">OVER ONS</a>
+  </nav>
+
+  <!-- coming sessions -->
+  <section class="page" data-page="sessies">
+    <div class="band"><h2 data-i18n="comingSessions">KOMENDE SESSIES</h2></div>
+    <div class="sec-body">
+      <div id="sessions-list" class="rows"></div>
+      <div class="btns">
+        <a class="btn btn-fill" href="#aanmelden-sessie" data-i18n="signUp">AANMELDEN</a>
+        <a class="btn" href="#over-sessies" data-i18n="aboutSessionsBtn">OVER ONZE SESSIES</a>
+      </div>
+      <p class="note" data-i18n="sessionsNote">Klik op een sessie voor meer informatie. Als je je aanmeldt, rekenen we erop dat je komt. Lukt het toch niet? Laat het weten via <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
+    </div>
+  </section>
+
+  <!-- what the kinds of sessions are like -->
+  <section class="page" data-page="over-sessies">
+    <div class="sec-body">
+      <p class="lead" data-i18n="kindsLead">We organiseren verschillende soorten sessies. Kies er een om te zien wat je kunt verwachten.</p>
+      <div id="kind-tabs" class="tabs"></div>
+    </div>
+    <div class="grey">
+      <div class="band"><h2 id="kind-name">IERSE SESSIE</h2></div>
+      <div class="sec-body">
+        <div id="kind-info"></div>
+        <div class="btns">
+          <a class="btn btn-fill" href="#aanmelden-sessie" data-i18n="signUp">AANMELDEN</a>
+          <a id="kind-tunebook" class="btn" href="#tunes" data-i18n="openTunebook">OPEN HET TUNEBOOK</a>
+        </div>
+        <p id="kind-next" class="note"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- coming workshops -->
+  <section class="page" data-page="workshops">
+    <div class="band"><h2 data-i18n="comingWorkshops">KOMENDE WORKSHOPS</h2></div>
+    <div class="sec-body">
+      <div id="workshops-list" class="rows"></div>
+      <div class="btns">
+        <a class="btn btn-fill" href="#aanmelden-workshop" data-i18n="signUp">AANMELDEN</a>
+      </div>
+      <p class="note" data-i18n="workshopsNote">Klik op een workshop om te zien waar hij over gaat en wie hem geeft.</p>
+    </div>
+  </section>
+
+  <!-- teachers -->
+  <section class="page" data-page="docenten">
+    <div class="sec-body">
+      <p class="lead" data-i18n="teachersPageLead">Op zoek naar les, of een workshop voor je groep? Dit zijn de docenten die bij onze sessies spelen. Neem contact op met wie bij je past.</p>
+    </div>
+    <div id="teachers-list"></div>
+    <div class="band"><h2 data-i18n="teachWithUs">LESGEVEN BIJ ONS?</h2></div>
+    <div class="sec-body">
+      <p data-i18n="teachWithUsText">Speel je folkmuziek en wil je graag een workshop geven? We horen graag van je via <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
+    </div>
+  </section>
+
+  <!-- sign up: sessions -->
+  <section class="page" data-page="aanmelden-sessie">
+    <form id="form-sessions" class="signup" novalidate>
+      <div class="sec-body">
+        <p class="lead" data-i18n="signupSessionsLead">Vink de sessies aan waar je bij wilt zijn. Als je je aanmeldt, rekenen we erop dat je komt.</p>
+      </div>
+      <div class="band"><h2 data-i18n="navSessions">SESSIES</h2></div>
+      <div class="sec-body"><div id="pick-sessions" class="rows"></div></div>
+      <div class="grey">
+        <div class="band"><h2 data-i18n="yourDetails">JOUW GEGEVENS</h2></div>
+        <div class="sec-body">
+          <div class="fields">
+            <label class="field"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
+            <fieldset class="field">
+              <legend data-i18n="fReturning">Ben je al eens bij een sessie van ons geweest?</legend>
+              <div class="choice">
+                <label><input type="radio" name="returning" value="yes"><span data-i18n="yes">Ja</span></label>
+                <label><input type="radio" name="returning" value="no"><span data-i18n="newHere">Nee, ik ben nieuw</span></label>
+              </div>
+            </fieldset>
+            <label class="field only-new"><span data-i18n="fEmail">E-mail *</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
+            <label class="field only-new"><span data-i18n="fInstrument">Instrument *</span><input name="instrument" maxlength="200"></label>
+            <label class="field only-new"><span data-i18n="fExperience">Hoe lang speel je al?</span><input name="experience" maxlength="200"></label>
+            <label class="field only-new"><span data-i18n="fNote">Opmerking</span><input name="note" maxlength="500"></label>
+            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+          <button class="btn btn-fill btn-wide" type="submit" data-i18n="send">VERSTUREN</button>
+          <p class="msg" role="status"></p>
+          <p class="note" data-i18n="cancelNote">Lukt het toch niet? Mail naar <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- sign up: workshops -->
+  <section class="page" data-page="aanmelden-workshop">
+    <form id="form-workshops" class="signup" novalidate>
+      <div class="sec-body">
+        <p class="lead" data-i18n="signupWorkshopsLead">Vink de workshops aan waar je bij wilt zijn. Je krijgt van ons een bevestiging per e-mail.</p>
+      </div>
+      <div class="band"><h2 data-i18n="navWorkshops">WORKSHOPS</h2></div>
+      <div class="sec-body"><div id="pick-workshops" class="rows"></div></div>
+      <div class="grey">
+        <div class="band"><h2 data-i18n="yourDetails">JOUW GEGEVENS</h2></div>
+        <div class="sec-body">
+          <div class="fields">
+            <label class="field"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
+            <label class="field"><span data-i18n="fEmail">E-mail *</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
+            <label class="field"><span data-i18n="fInstrument">Instrument *</span><input name="instrument" maxlength="200"></label>
+            <label class="field"><span data-i18n="fNote">Opmerking</span><input name="note" maxlength="500"></label>
+            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+          <button class="btn btn-fill btn-wide" type="submit" data-i18n="send">VERSTUREN</button>
+          <p class="msg" role="status"></p>
+          <p class="note" data-i18n="cancelNote">Lukt het toch niet? Mail naar <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- tunebooks -->
+  <section class="page" data-page="tunes">
+    <div class="sec-body">
+      <p class="lead" data-i18n="tunesLead">Elke soort sessie heeft zijn eigen tunebook. Leer de tunes het liefst op gehoor; de bladmuziek is er om je te helpen. Klik op een tune om hem groter te zien.</p>
+      <div id="book-tabs" class="tabs"></div>
+      <div class="btns"><a id="book-pdf" class="btn btn-fill" href="#" download data-i18n="downloadBook">DOWNLOAD DIT TUNEBOOK (PDF)</a></div>
+    </div>
+    <div id="book"></div>
+  </section>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer id="contact" class="foot">
+  <div class="band band-r"><h2>CONTACT</h2></div>
+  <div class="foot-body">
+    <a class="foot-mail" href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>
+    <p data-i18n="footText">Vragen, ideeën, of wil je helpen het te laten groeien? Stuur ons een bericht.</p>
+  </div>
+</footer>
+
+<script src="site.js?v=6"></script>
+</body>
+</html>

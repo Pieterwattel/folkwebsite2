@@ -1,0 +1,751 @@
+/* Folk Muziek Utrecht: script for the one-page site (index.html).
+     1. settings and content you can edit (kinds of session, teachers, tunebooks)
+     2. texts: Dutch is in index.html, English below; the language button
+     3. views, chosen by the address (#sessies, #workshops, ...)
+     4. sessions and workshops: loaded from the Apps Script
+     5. lists: home, sessions page, workshops page, sign-up pages
+     6. kinds of session, teachers, tunebooks
+     7. sign-up forms
+     8. instruments that tilt while scrolling (home) */
+
+/* ============================================================
+   1. Settings and content
+   ============================================================ */
+
+// The Apps Script web app (apps-script/Code.gs). Same link as the old site.
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw0r8UrZg8HKXYhMn1ezGbpwxAoUIrd3oBcUaLUkzBrYAbSMIvAypGAaqPGCLT_g2Mg/exec';
+const MAIL = 'folkmuziekutrecht@gmail.com';
+
+// Kinds of session. A session in the sheet belongs to a kind through its "type"
+// column (e.g. "irish"); sessions without a type count as the first kind.
+// To add a kind, copy a block and give it its own id.
+const KINDS = [
+  {
+    id: 'irish',
+    book: 'irish',
+    name: { nl: 'Ierse sessie', en: 'Irish session' },
+    info: {
+      nl: [
+        ['Wat is het?', 'Een sessie met vooral Ierse tunes: jigs, reels, polka\'s en slides. Iemand begint een set van één of meer tunes; een tune speel je meestal drie keer door, en dan gaat de leider van de set door naar de volgende.'],
+        ['Voor wie?', 'Alle niveaus zijn welkom, maar het is aan te raden om al minstens een jaar te spelen. Ervaren spelers zijn ook zeker welkom: juist een mix van niveaus is leuk, zo leren we van elkaar.'],
+        ['De tunes', 'We spelen uit het tunebook van de Ierse sessie. Oefen thuis alvast een paar tunes van level I; er is tijdens de sessie weinig tijd om tunes aan te leren. We spelen zonder bladmuziek, maar neem die de eerste keer gerust mee als dat je rust geeft.'],
+        ['Goed om te weten', 'Alleen akoestische instrumenten, er zijn geen versterkers. Ken je een tune niet? Speel dan heel zacht mee, of luister even. Akkoordspelers: het werkt vaak het best als er één tegelijk speelt.']
+      ],
+      en: [
+        ['What is it?', 'A session of mainly Irish tunes: jigs, reels, polkas and slides. Someone starts a set of one or more tunes; each tune is usually played three times, then the leader of the set moves on to the next one.'],
+        ['Who is it for?', 'All levels are welcome, but we recommend having played for at least a year. Experienced players are very welcome too: a mix of levels is what makes it fun, we learn from each other.'],
+        ['The tunes', 'We play from the Irish session tunebook. Practise a few level I tunes at home; there is little time to teach tunes during the session. We play without sheet music, but feel free to bring it the first time if that helps.'],
+        ['Good to know', 'Acoustic instruments only, there are no amplifiers. Don\'t know a tune? Play very softly, or just listen for a while. Chord players: it often works best with one at a time.']
+      ]
+    }
+  }
+];
+
+// Teachers. `photo` is the part of pieter-en-boet.jpg to show (background position);
+// for a teacher with their own photo, use `img: 'assets/img/name.jpg'` instead.
+const TEACHERS = [
+  {
+    name: 'Pieter',
+    photo: '90% 8%',
+    instruments: { nl: 'gitaar', en: 'guitar' },
+    bio: {
+      nl: 'Pieter speelt gitaar in Odevare en heeft gestudeerd aan het Utrechts Conservatorium. Hij speelt door het hele land, in verschillende bands, en heeft ervaring met lesgeven.',
+      en: 'Pieter plays guitar in Odevare and studied at the Utrecht Conservatory. He plays all over the country, in several bands, and has experience teaching.'
+    }
+  },
+  {
+    name: 'Boet',
+    photo: '22% 17%',
+    instruments: { nl: 'bouzouki · accordeon', en: 'bouzouki · accordion' },
+    bio: {
+      nl: 'Boet speelt bouzouki en accordeon in Celtic Constellation. Hij speelt door het hele land, in verschillende bands, en heeft ervaring met lesgeven.',
+      en: 'Boet plays bouzouki and accordion in Celtic Constellation. He plays all over the country, in several bands, and has experience teaching.'
+    }
+  }
+];
+
+// Tunebooks. `audio` is optional; `session` is the tune's number on thesession.org.
+const BOOKS = [
+  {
+    id: 'irish',
+    name: { nl: 'Ierse sessie', en: 'Irish session' },
+    pdf: 'assets/The-Dutch-Session-Tunebook-2nd-ed.pdf',
+    levels: [
+      { name: 'Level I', note: { nl: 'worden altijd allemaal gespeeld', en: 'always all played' }, tunes: [
+        { name: 'Inisheer', img: 'Inisheer.png', session: 211, audio: 'inisheer.mp3', kind: 'waltz · G' },
+        { name: 'The Kesh', img: 'The Kesh.png', session: 55, audio: 'kesh.mp3', kind: 'jig · G' },
+        { name: "Egan's Polka", img: "Egan's polka.png", session: 39, audio: 'egans-polka.mp3', kind: 'polka · D' }
+      ] },
+      { name: 'Level II', tunes: [
+        { name: "John Ryan's", img: "John Ryan's.png", session: 441, kind: 'polka · D' },
+        { name: 'The Butterfly', img: 'The Butterfly.png', session: 10, kind: 'slip jig · Em' },
+        { name: 'Out on the Ocean', img: 'Out on the Ocean.png', session: 108, kind: 'jig · G' },
+        { name: "Morrison's", img: "Morrison's.png", session: 71, kind: 'jig · Em' },
+        { name: 'The Silver Spear', img: 'The Silver Spear.png', session: 182, kind: 'reel · D' }
+      ] },
+      { name: 'Level III', tunes: [
+        { name: "Cooley's", img: "Cooley's.png", session: 1, kind: 'reel · Em' },
+        { name: 'Vankarin', img: 'Vankarin.png', session: 7962, audio: 'vankarin.mp3', kind: 'slängpolska · Am' },
+        { name: 'Banish Misfortune', img: 'Banish Misfortune.png', session: 9, kind: 'jig · Dmix' },
+        { name: 'Return from Helsinki', img: 'Return from Helsinki.png', session: 11091, kind: 'slow reel · D' },
+        { name: 'Drowsy Maggie', img: 'Drowsy Maggie.png', session: 27, kind: 'reel · Em' },
+        { name: 'Superfly', img: 'Superfly.png', session: 9942, kind: 'reel · Bm' },
+        { name: 'The Mouse in the Kitchen', img: 'Mouse in the Kitchen.png', session: 6655, kind: 'jig · A' },
+        { name: 'The Blarney Pilgrim', img: 'Blarney Pilgrim.png', session: 5, kind: 'jig · Dmix' }
+      ] }
+    ]
+  }
+];
+
+// Add ?demo to the address to see example sessions and workshops.
+const DEMO = /[?&]demo\b/.test(location.search);
+const DEMO_DATA = {
+  events: [
+    { id: 'demo-1', event: 'Ierse sessie', type: 'irish', date: '2026-12-14', start: '13:00', end: '14:30', location: 'De Nijverheid, Utrecht', cost: 'gratis / donatie', max: 16, spotsLeft: 9, description: 'In de achterzaal. We beginnen met de tunes van level I, daarna kan alles.' },
+    { id: 'demo-2', event: 'Ierse sessie', type: 'irish', date: '2027-01-11', start: '13:00', end: '14:30', location: 'Utrecht centrum', cost: 'gratis / donatie', max: 16, spotsLeft: 0, full: true },
+    { id: 'demo-3', event: 'Ierse sessie', type: 'irish', date: '2027-02-08', start: '13:00', end: '14:30', location: 'De Nijverheid, Utrecht', cost: 'gratis / donatie' }
+  ],
+  workshops: [
+    { id: 'w-1', workshop: 'Versieringen op de tin whistle', date: '2027-01-24', start: '14:00', end: '16:00', location: 'Utrecht centrum', teacher: 'Pieter', level: 'je kunt een simpele tune spelen', cost: '€15', max: 8, spotsLeft: 3, description: 'Cuts, taps en rolls: de kleine versieringen die een tune Iers laten klinken. We nemen een tune die je al kent en versieren hem stap voor stap.', bring: 'een D-whistle' },
+    { id: 'w-2', workshop: 'Bodhrán voor beginners', date: '2027-02-07', start: '14:00', end: '16:00', location: 'Utrecht centrum', teacher: 'Boet', level: 'iedereen', cost: '€15', max: 10, spotsLeft: 0, full: true, description: 'Leer de bodhrán en de tipper vasthouden, het basisritme van een jig en een reel, en hoe je in een sessie meespeelt zonder de melodie te overstemmen.', bring: '' }
+  ]
+};
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+/* ============================================================
+   2. Texts and the language button
+   ============================================================ */
+
+let lang = 'nl';
+try { if (localStorage.getItem('folkLang') === 'en') lang = 'en'; } catch (e) {}
+
+const T = {
+  nl: {
+    langButton: 'translate to English',
+    pages: { sessies: 'sessies', 'over-sessies': 'over sessies', workshops: 'workshops', docenten: 'docenten',
+             'aanmelden-sessie': 'aanmelden sessie', 'aanmelden-workshop': 'aanmelden workshop', tunes: 'tunes' },
+    loading: 'Laden…',
+    noSessions: 'Er zijn nu geen sessies gepland. Kijk binnenkort weer!',
+    noWorkshops: 'Er zijn nu geen workshops gepland. Kijk binnenkort weer!',
+    loadError: 'Dit kan nu niet geladen worden. Wil je meedoen? Mail naar ' + MAIL + '.',
+    full: 'VOL',
+    spotsLeft: 'nog {n} van de {max} plekken vrij',
+    maxPeople: 'max {max} mensen',
+    with: 'met {name}',
+    level: 'Niveau: {x}',
+    bring: 'Neem mee: {x}',
+    teacher: 'Docent',
+    tunebookOf: 'tunebook: {x}',
+    aboutKind: 'over de {x}',
+    nextOf: 'Volgende {x}: {list}.',
+    noneOf: 'Er is nu geen {x} gepland.',
+    mailTeacher: 'MAIL {name}',
+    hisWorkshops: 'WORKSHOPS',
+    moreTeachers: 'binnenkort meer docenten',
+    soon: 'MEER TUNEBOOKS VOLGEN',
+    listen: 'luister op thesession.org',
+    sheet: 'bladmuziek openen',
+    close: 'sluiten',
+    errChooseS: 'Kies minstens één sessie.',
+    errChooseW: 'Kies minstens één workshop.',
+    errReturning: 'Laat ons weten of je al eens bij een sessie bent geweest.',
+    errName: 'Vul je naam in.',
+    errEmail: 'Vul een geldig e-mailadres in.',
+    errInstrument: 'Laat ons weten welk instrument je speelt.',
+    fullOne: 'Sorry, deze is al vol.',
+    fullMany: 'Sorry, deze zijn al vol.',
+    thanks: 'Dankjewel, we hebben je aanmelding ontvangen! :)',
+    alreadyFull: ' (Al vol, dus niet aangemeld: {list}.)',
+    errNetwork: 'Je aanmelding kon niet verstuurd worden. Controleer je verbinding en probeer het opnieuw.',
+    errGeneric: 'Sorry, er ging iets mis en je aanmelding is niet opgeslagen. Je kunt je ook aanmelden via ' + MAIL + '.',
+    sending: 'VERSTUREN…',
+    days: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
+    months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
+  },
+  en: {
+    langButton: 'vertaal naar Nederlands',
+    pages: { sessies: 'sessions', 'over-sessies': 'about sessions', workshops: 'workshops', docenten: 'teachers',
+             'aanmelden-sessie': 'join a session', 'aanmelden-workshop': 'join a workshop', tunes: 'tunes' },
+    loading: 'Loading…',
+    noSessions: 'No sessions planned right now. Check back soon!',
+    noWorkshops: 'No workshops planned right now. Check back soon!',
+    loadError: "This can't be loaded right now. Want to join? Email " + MAIL + '.',
+    full: 'FULL',
+    spotsLeft: '{n} of {max} places left',
+    maxPeople: 'max {max} people',
+    with: 'with {name}',
+    level: 'Level: {x}',
+    bring: 'Bring: {x}',
+    teacher: 'Teacher',
+    tunebookOf: 'tunebook: {x}',
+    aboutKind: 'about the {x}',
+    nextOf: 'Next {x}: {list}.',
+    noneOf: 'No {x} planned right now.',
+    mailTeacher: 'MAIL {name}',
+    hisWorkshops: 'WORKSHOPS',
+    moreTeachers: 'more teachers soon',
+    soon: 'MORE TUNEBOOKS SOON',
+    listen: 'listen on thesession.org',
+    sheet: 'open the sheet music',
+    close: 'close',
+    errChooseS: 'Please choose at least one session.',
+    errChooseW: 'Please choose at least one workshop.',
+    errReturning: 'Please tell us whether you have been to one of our sessions before.',
+    errName: 'Please enter your name.',
+    errEmail: 'Please enter a valid email address.',
+    errInstrument: 'Please tell us which instrument you play.',
+    fullOne: 'Sorry, this one is already full.',
+    fullMany: 'Sorry, these are already full.',
+    thanks: "Thank you, we've received your sign-up! :)",
+    alreadyFull: ' (Already full, so not signed up: {list}.)',
+    errNetwork: "Your sign-up couldn't be sent. Please check your connection and try again.",
+    errGeneric: "Sorry, something went wrong and your sign-up wasn't saved. You can also sign up by emailing " + MAIL + '.',
+    sending: 'SENDING…',
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  }
+};
+
+// English versions of the texts in index.html (data-i18n). HTML is allowed.
+const MAILA = '<a href="mailto:' + MAIL + '">' + MAIL + '</a>';
+const EN = {
+  navHome: 'HOME', navSessions: 'SESSIONS', navWorkshops: 'WORKSHOPS', navTeachers: 'TEACHERS', navTunes: 'TUNES', navAbout: 'ABOUT US',
+  signUp: 'SIGN UP', moreInfo: 'MORE INFO', teachersMore: 'READ MORE &amp; CONTACT',
+  teachersLead: 'The people who play at our sessions also give lessons and workshops. Read who they are and get in touch with them directly.',
+  about1: "Hi! We're Pieter and Boet. Folk music is a very social and welcoming way to make music together, and it has brought us a lot of joy. We'd love to share that with the people around us.",
+  about2: "We're both active in folk music in the Netherlands. We often play together and in several bands, and perform all over the country. Pieter (guitar) plays in Odevare and studied at the Utrecht Conservatory. Boet plays bouzouki and accordion in Celtic Constellation. We also have experience teaching. But we're looking for another, more playful way to share the music: finding things out together, and a session is the perfect setting for that.",
+  about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Come and play with us!",
+  photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
+  comingSessions: 'COMING SESSIONS', aboutSessionsBtn: 'ABOUT OUR SESSIONS',
+  sessionsNote: "Click a session for more information. Once you sign up, we count on you being there. Can't make it after all? Let us know at " + MAILA + '.',
+  kindsLead: 'We host different kinds of sessions. Choose one to see what to expect.',
+  openTunebook: 'OPEN THE TUNEBOOK',
+  comingWorkshops: 'COMING WORKSHOPS',
+  workshopsNote: 'Click a workshop to see what it is about and who teaches it.',
+  teachersPageLead: 'Looking for lessons, or a workshop for your group? These are the teachers who play at our sessions. Get in touch with whoever suits you.',
+  teachWithUs: 'TEACH WITH US?',
+  teachWithUsText: "Do you play folk music and would you like to give a workshop? We'd love to hear from you at " + MAILA + '.',
+  signupSessionsLead: "Tick the sessions you'd like to join. Once you sign up, we count on you being there.",
+  signupWorkshopsLead: "Tick the workshops you'd like to join. You'll get a confirmation from us by email.",
+  yourDetails: 'YOUR DETAILS',
+  fName: 'Name *', fReturning: 'Have you been to one of our sessions before?', yes: 'Yes', newHere: "No, I'm new",
+  fEmail: 'Email *', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
+  send: 'SEND', cancelNote: "Can't make it after all? Email " + MAILA + '.',
+  tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by ear if you can; the sheet music is there to help. Click a tune to see it bigger.',
+  downloadBook: 'DOWNLOAD THIS TUNEBOOK (PDF)',
+  footText: 'Questions, ideas, or want to help it grow? Send us a message.'
+};
+
+const t = (key, vars) => {
+  let s = T[lang][key];
+  if (vars) Object.keys(vars).forEach((k) => { s = s.split('{' + k + '}').join(vars[k]); });
+  return s;
+};
+const L = (obj) => (obj && typeof obj === 'object' ? obj[lang] || obj.nl : obj || '');
+
+const DUTCH = new Map();
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((n) => {
+    if (!DUTCH.has(n)) DUTCH.set(n, n.innerHTML);
+    n.innerHTML = lang === 'en' ? EN[n.dataset.i18n] : DUTCH.get(n);
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach((n) => {
+    if (!DUTCH.has(n)) DUTCH.set(n, n.alt);
+    n.alt = lang === 'en' ? EN[n.dataset.i18nAlt] : DUTCH.get(n);
+  });
+  $('lang').textContent = t('langButton');
+  showView();
+  renderAll();
+}
+$('lang').addEventListener('click', () => {
+  lang = lang === 'nl' ? 'en' : 'nl';
+  try { localStorage.setItem('folkLang', lang); } catch (e) {}
+  applyLanguage();
+});
+
+/* ============================================================
+   3. Views
+   ============================================================ */
+
+const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'aanmelden-sessie', 'aanmelden-workshop', 'tunes'];
+let currentPage = null;
+
+function showView() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const page = PAGES.includes(hash) ? hash : null;
+  const changed = page !== currentPage;
+  currentPage = page;
+  $('home').hidden = !!page;
+  $('sub').hidden = !page;
+  document.body.classList.toggle('is-home', !page);
+  if (page) {
+    document.querySelectorAll('.page').forEach((s) => { s.hidden = s.dataset.page !== page; });
+    $('page-name').textContent = T[lang].pages[page];
+    document.querySelectorAll('.subnav a').forEach((a) => {
+      const target = a.getAttribute('href').slice(1);
+      a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies') ||
+        (page === 'aanmelden-sessie' && target === 'sessies') || (page === 'aanmelden-workshop' && target === 'workshops'));
+    });
+  }
+  if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
+}
+window.addEventListener('hashchange', showView);
+
+// A reload always starts at the top, not where you had scrolled to.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// Only the pages get an address (#workshops ...). Anything else after the # is
+// dropped, so a reload shows the home page from the top.
+if (location.hash && !PAGES.includes(decodeURIComponent(location.hash.slice(1)))) {
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+// Links to a place on the home page or the footer (#home-sessies, #over-ons,
+// #contact ...) just scroll there and leave the address alone.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const id = decodeURIComponent(link.getAttribute('href').slice(1));
+  if (!id || PAGES.includes(id)) return;
+  const spot = document.getElementById(id);
+  if (!spot) return;
+  e.preventDefault();
+  if (currentPage) {           // on a page: back to the home page first
+    history.pushState(null, '', location.pathname + location.search);
+    showView();
+    spot.scrollIntoView({ behavior: 'instant' });
+  } else {
+    spot.scrollIntoView({ behavior: 'smooth' });
+  }
+});
+window.addEventListener('popstate', showView);
+
+/* ============================================================
+   4. Sessions and workshops from the Apps Script
+   ============================================================ */
+
+let data = { events: [], workshops: [] };
+let state = 'loading';    // loading | ok | error
+const CACHE_KEY = 'folkData2';
+
+async function loadData() {
+  if (DEMO) { data = DEMO_DATA; state = 'ok'; renderAll(); return; }
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+    if (c && Date.now() - c.time < 10 * 60 * 1000) { data = c.data; state = 'ok'; renderAll(); }
+  } catch (e) {}
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error);
+    data = { events: json.events || [], workshops: json.workshops || [] };
+    state = 'ok';
+    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data })); } catch (e) {}
+  } catch (err) {
+    if (state !== 'ok') state = 'error';
+  }
+  renderAll();
+}
+
+function dateLabel(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const day = new Date(y, m - 1, d).getDay();
+  return T[lang].days[day] + ' ' + d + ' ' + T[lang].months[m - 1];
+}
+const timeLabel = (x) => [x.start, x.end].filter(Boolean).join(' – ');
+const kindOf = (ev) => KINDS.find((k) => k.id === String(ev.type || '').toLowerCase()) || KINDS[0];
+const teacherOf = (name) => TEACHERS.find((x) => x.name.toLowerCase() === String(name || '').trim().toLowerCase());
+
+/* ============================================================
+   5. Lists
+   ============================================================ */
+
+// One line: title + sub-line on the left, two short lines on the right.
+function rowParts(r, x, opts) {
+  const main = el('span', 'row-main');
+  const title = el('span', 'row-title');
+  if (opts.arrow) title.append(el('span', 'arrow'));
+  title.append(opts.title);
+  if (x.full) title.append(el('span', 'tag', t('full')));
+  main.append(title, el('span', 'row-sub' + (opts.arrow ? ' indent' : ''), opts.sub));
+  main.querySelectorAll('span').forEach((s) => { if (s.className.startsWith('row-')) s.style.display = 'block'; });
+  const side = el('span', 'row-side');
+  const s1 = el('span', 'row-side1', opts.side1); s1.style.display = 'block';
+  const s2 = el('span', 'row-side2', opts.side2); s2.style.display = 'block';
+  side.append(s1, s2);
+  r.append(main, side);
+  if (x.full) r.classList.add('is-full');
+  return r;
+}
+function sessionParts(ev) {
+  return { title: dateLabel(ev.date) || ev.event, sub: [timeLabel(ev), ev.event].filter(Boolean).join(' · '),
+           side1: ev.cost, side2: ev.location };
+}
+function workshopParts(ws) {
+  return { title: ws.workshop,
+           sub: [dateLabel(ws.date), timeLabel(ws), ws.teacher && t('with', { name: ws.teacher })].filter(Boolean).join(' · '),
+           side1: ws.cost, side2: ws.level };
+}
+
+function fillList(box, items, kind, mode) {
+  box.textContent = '';
+  if (state === 'loading' && !items.length) { box.append(el('p', 'empty', t('loading'))); return; }
+  if (state === 'error') { box.append(el('p', 'empty', t('loadError'))); return; }
+  if (!items.length) { box.append(el('p', 'empty', t(kind === 'session' ? 'noSessions' : 'noWorkshops'))); return; }
+  items.forEach((x) => {
+    const parts = kind === 'session' ? sessionParts(x) : workshopParts(x);
+    if (mode === 'plain') {
+      box.append(rowParts(el('div', 'row'), x, parts));
+    } else if (mode === 'open') {
+      const btn = rowParts(el('button', 'row'), x, Object.assign({ arrow: true }, parts));
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'false');
+      const detail = kind === 'session' ? sessionDetail(x) : workshopDetail(x);
+      detail.hidden = true;
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        detail.hidden = !open;
+      });
+      box.append(btn, detail);
+    } else {   // pick: tick boxes for the sign-up forms
+      const label = el('label', 'row');
+      const box2 = document.createElement('input');
+      box2.type = 'checkbox';
+      box2.name = 'pick';
+      box2.value = x.id;
+      box2.disabled = !!x.full;
+      label.append(box2);
+      rowParts(label, x, parts);
+      box.append(label);
+    }
+  });
+}
+
+function facts(list) { return el('p', 'facts', list.filter(Boolean).join('  ·  ')); }
+function spots(x) {
+  if (!(x.max > 0)) return '';
+  return x.spotsLeft != null && !x.full ? t('spotsLeft', { n: x.spotsLeft, max: x.max }) : t('maxPeople', { max: x.max });
+}
+
+function sessionDetail(ev) {
+  const d = el('div', 'detail');
+  if (ev.description) d.append(el('p', null, ev.description));
+  const kind = kindOf(ev);
+  const f = facts([ev.location, spots(ev)]);
+  const a1 = el('a', null, t('aboutKind', { x: L(kind.name) }));
+  a1.href = '#over-sessies';
+  a1.addEventListener('click', () => { currentKind = kind.id; });
+  const a2 = el('a', null, t('tunebookOf', { x: L(kind.name) }));
+  a2.href = '#tunes';
+  a2.addEventListener('click', () => { currentBook = kind.book; });
+  f.append('  ·  ', a1, '  ·  ', a2);
+  d.append(f);
+  return d;
+}
+
+function workshopDetail(ws) {
+  const d = el('div', 'detail');
+  const teacher = teacherOf(ws.teacher);
+  if (teacher) {
+    const fig = el('div', 'teacher');
+    fig.append(face(teacher), el('span', null, teacher.name));
+    d.append(fig);
+  }
+  if (ws.description) d.append(el('p', null, ws.description));
+  d.append(facts([ws.level && t('level', { x: ws.level }), ws.bring && t('bring', { x: ws.bring }), ws.location, spots(ws)]));
+  if (teacher) d.append(el('p', 'note', t('teacher') + ': ' + L(teacher.bio)));
+  return d;
+}
+
+function renderLists() {
+  const ev = data.events || [], ws = data.workshops || [];
+  fillList($('home-sessions'), ev.slice(0, 3), 'session', 'plain');
+  fillList($('home-workshop-list'), ws.slice(0, 3), 'workshop', 'plain');
+  fillList($('sessions-list'), ev, 'session', 'open');
+  fillList($('workshops-list'), ws, 'workshop', 'open');
+  fillList($('pick-sessions'), ev, 'session', 'pick');
+  fillList($('pick-workshops'), ws, 'workshop', 'pick');
+}
+
+/* ============================================================
+   6. Kinds of session, teachers, tunebooks
+   ============================================================ */
+
+let currentKind = KINDS[0].id;
+let currentBook = BOOKS[0].id;
+
+function tabs(box, items, current, onPick, extra) {
+  box.textContent = '';
+  box.setAttribute('role', 'tablist');
+  items.forEach((it) => {
+    const b = el('button', 'tab', L(it.name).toUpperCase());
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(it.id === current));
+    b.addEventListener('click', () => onPick(it.id));
+    box.append(b);
+  });
+  if (extra) { const b = el('button', 'tab', extra); b.disabled = true; box.append(b); }
+}
+
+function renderKinds() {
+  tabs($('kind-tabs'), KINDS, currentKind, (id) => { currentKind = id; renderKinds(); });
+  $('kind-tabs').hidden = KINDS.length < 2;
+  const kind = KINDS.find((k) => k.id === currentKind) || KINDS[0];
+  $('kind-name').textContent = L(kind.name).toUpperCase();
+  const box = $('kind-info');
+  box.textContent = '';
+  L(kind.info).forEach(([h, p]) => box.append(el('h3', null, h), el('p', null, p)));
+  $('kind-tunebook').onclick = () => { currentBook = kind.book; };
+  const next = (data.events || []).filter((ev) => kindOf(ev) === kind).slice(0, 3).map((ev) => dateLabel(ev.date)).filter(Boolean);
+  const name = L(kind.name);
+  $('kind-next').textContent = state !== 'ok' ? '' : next.length ? t('nextOf', { x: lang === 'nl' ? name + 's' : name + 's', list: next.join(', ') }) : t('noneOf', { x: name });
+}
+
+function face(teacher) {
+  const f = el('div', 'face');
+  if (teacher.img) { f.style.backgroundImage = 'url("' + teacher.img + '")'; f.style.backgroundSize = 'cover'; f.style.backgroundPosition = 'center'; }
+  else f.style.backgroundPosition = teacher.photo;
+  f.setAttribute('role', 'img');
+  f.setAttribute('aria-label', teacher.name);
+  return f;
+}
+
+function renderTeachers() {
+  const home = $('home-teachers');
+  home.textContent = '';
+  TEACHERS.forEach((tc) => {
+    const fig = el('figure');
+    const cap = el('figcaption');
+    cap.append(el('b', null, tc.name), el('span', null, L(tc.instruments)));
+    fig.append(face(tc), cap);
+    home.append(fig);
+  });
+  const more = el('figure', 'more');
+  const plus = el('div', 'face');
+  plus.append(el('span', null, '+'));
+  const cap = el('figcaption');
+  cap.append(el('span', null, t('moreTeachers')));
+  more.append(plus, cap);
+  home.append(more);
+
+  const list = $('teachers-list');
+  list.textContent = '';
+  TEACHERS.forEach((tc, i) => {
+    const block = el('div', 'teacher-block' + (i % 2 ? ' flip grey' : ''));
+    const band = el('div', 'band');
+    band.append(el('h2', null, tc.name.toUpperCase()));
+    const body = el('div', 'sec-body');
+    const text = el('div', 't-text');
+    text.append(el('h3', null, L(tc.instruments)), el('p', null, L(tc.bio)));
+    const btns = el('div', 'btns');
+    const mail = el('a', 'btn btn-fill', t('mailTeacher', { name: tc.name.toUpperCase() }));
+    mail.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent((lang === 'nl' ? 'Voor ' : 'For ') + tc.name);
+    const ws = el('a', 'btn', t('hisWorkshops'));
+    ws.href = '#workshops';
+    btns.append(mail, ws);
+    text.append(btns);
+    body.append(face(tc), text);
+    block.append(band, body);
+    list.append(block);
+  });
+}
+
+function renderBook() {
+  tabs($('book-tabs'), BOOKS, currentBook, (id) => { currentBook = id; renderBook(); }, t('soon'));
+  const book = BOOKS.find((b) => b.id === currentBook) || BOOKS[0];
+  $('book-pdf').href = book.pdf;
+  const box = $('book');
+  box.textContent = '';
+  book.levels.forEach((lv, i) => {
+    const sec = el('div', 'level' + (i % 2 ? '' : ' grey'));
+    const band = el('div', 'band');
+    band.append(el('h2', null, lv.name.toUpperCase() + (lv.note ? '  ·  ' + L(lv.note) : '')));
+    const body = el('div', 'sec-body');
+    const grid = el('div', 'tune-grid');
+    lv.tunes.forEach((tune) => {
+      const card = el('button', 'tune-card');
+      card.type = 'button';
+      card.setAttribute('aria-expanded', 'false');
+      const img = el('img', 'sheet');
+      img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
+      img.alt = '';
+      img.loading = 'lazy';
+      const name = el('span', 'tune-name', tune.name);
+      if (tune.audio) name.append(el('span', 'has-audio'));
+      card.append(img, name);
+      card.addEventListener('click', () => openTune(grid, card, tune));
+      grid.append(card);
+    });
+    body.append(grid);
+    sec.append(band, body);
+    box.append(sec);
+  });
+}
+
+function closeTune() {
+  document.querySelectorAll('.tune-open').forEach((n) => n.remove());
+  document.querySelectorAll('.tune-card[aria-expanded="true"]').forEach((c) => c.setAttribute('aria-expanded', 'false'));
+}
+function openTune(grid, card, tune) {
+  const wasOpen = card.getAttribute('aria-expanded') === 'true';
+  closeTune();
+  if (wasOpen) return;
+  card.setAttribute('aria-expanded', 'true');
+  const panel = el('div', 'tune-open');
+  const img = el('img');
+  img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
+  img.alt = tune.name;
+  const side = el('div', 't-side');
+  side.append(el('h3', null, tune.name), el('p', 'note', tune.kind || ''));
+  if (tune.audio) {
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = 'assets/audio/' + tune.audio;
+    side.append(audio);
+  }
+  const links = el('div', 'links');
+  if (tune.session) {
+    const a = el('a', null, t('listen') + ' >');
+    a.href = 'https://thesession.org/tunes/' + tune.session;
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    links.append(a);
+  }
+  const s = el('a', null, t('sheet') + ' >');
+  s.href = img.src; s.target = '_blank';
+  links.append(s);
+  side.append(links);
+  const x = el('button', 'close', '×');
+  x.type = 'button';
+  x.setAttribute('aria-label', t('close'));
+  x.addEventListener('click', () => { closeTune(); card.focus(); });
+  panel.append(img, side, x);
+  // put the panel under the row the card is in
+  const cards = [...grid.querySelectorAll('.tune-card')];
+  const top = card.offsetTop;
+  let last = card;
+  cards.forEach((c) => { if (c.offsetTop === top) last = c; });
+  last.after(panel);
+}
+window.addEventListener('resize', () => { if (document.querySelector('.tune-open')) closeTune(); });
+
+function renderAll() {
+  renderLists();
+  renderKinds();
+  renderTeachers();
+  if (!document.querySelector('.tune-open')) renderBook();
+}
+
+/* ============================================================
+   7. Sign-up forms
+   ============================================================ */
+
+function setupForm(form, kind) {
+  const msg = form.querySelector('.msg');
+  const submit = form.querySelector('[type=submit]');
+  const show = (cls, text) => { msg.className = 'msg ' + cls; msg.textContent = text; };
+  if (kind === 'session') {
+    form.addEventListener('change', () => {
+      form.classList.toggle('is-new', (form.querySelector('[name=returning]:checked') || {}).value === 'no');
+    });
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    show('', '');
+    const fd = new FormData(form);
+    const v = (k) => String(fd.get(k) || '').trim();
+    const ids = fd.getAll('pick');
+    const isNew = kind === 'workshop' || v('returning') === 'no';
+    if (!ids.length) return show('err', t(kind === 'session' ? 'errChooseS' : 'errChooseW'));
+    if (kind === 'session' && !v('returning')) return show('err', t('errReturning'));
+    if (!v('name')) { form.name.focus(); return show('err', t('errName')); }
+    if (isNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { form.email.focus(); return show('err', t('errEmail')); }
+    if (isNew && !v('instrument')) { form.instrument.focus(); return show('err', t('errInstrument')); }
+
+    const payload = kind === 'session'
+      ? { events: ids, returning: !isNew, name: v('name'), email: isNew ? v('email') : '', instrument: isNew ? v('instrument') : '',
+          experience: isNew ? v('experience') : '', note: isNew ? v('note') : '', website: v('website') }
+      : { kind: 'workshop', workshops: ids, name: v('name'), email: v('email'), instrument: v('instrument'), note: v('note'), website: v('website') };
+
+    submit.disabled = true;
+    const label = submit.innerHTML;
+    submit.textContent = t('sending');
+    try {
+      let res;
+      if (DEMO) { await new Promise((r) => setTimeout(r, 600)); res = { ok: true }; }
+      else {
+        // text/plain keeps this a "simple" request, so the browser skips the CORS preflight.
+        const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        res = await r.json();
+      }
+      if (!res.ok) {
+        if (res.full && res.full.length) { sessionStorage.removeItem(CACHE_KEY); loadData(); return show('err', t(res.full.length === 1 ? 'fullOne' : 'fullMany')); }
+        throw new Error('not saved');
+      }
+      show('ok', t('thanks') + (res.full && res.full.length ? t('alreadyFull', { list: res.full.join('; ') }) : ''));
+      form.reset();
+      form.classList.remove('is-new');
+      if (!DEMO) { sessionStorage.removeItem(CACHE_KEY); loadData(); }
+    } catch (err) {
+      show('err', t(err instanceof TypeError ? 'errNetwork' : 'errGeneric'));
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = label;
+    }
+  });
+}
+setupForm($('form-sessions'), 'session');
+setupForm($('form-workshops'), 'workshop');
+
+/* ============================================================
+   8. Instruments tilt in small steps while scrolling (home)
+   ============================================================ */
+
+// Same as on the old site: each instrument jumps straight to its next angle
+// after a bit of scrolling (no easing); when scrolling fast it doesn't flip
+// through the angles too quickly.
+(function wobble() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const arcs = [[-6, 8, -2, 5, -8, 1, 7, -4, 3, -7], [-8, 3, -5, 8, -2, 6, -7, 1, 7, -4], [5, -7, 2, -4, 8, -1, -6, 4, -3, 6], [-4, 6, -8, 2, 5, -6, 1, 7, -3, 3]];
+  const items = [...document.querySelectorAll('#home .inst')].map((el, i) => (
+    { el: el, arc: arcs[i % 4], stride: [66, 80, 60, 90][i % 4], offset: [4, 0, 2, 6][i % 4] }));
+  if (!items.length) return;
+  let last = window.scrollY;
+  let lastTime = performance.now();
+  const progress = items.map((item) => last / item.stride);
+  const turnFor = (item, steps) => (steps <= 0 ? 0 : item.arc[(steps - 1 + item.offset) % item.arc.length]);
+
+  window.addEventListener('scroll', () => {
+    const scroll = window.scrollY;
+    const now = performance.now();
+    const gap = Math.max(now - lastTime, 16);
+    const delta = scroll - last;
+    last = scroll;
+    lastTime = now;
+    if (currentPage) return;
+    const fast = Math.abs(delta) / gap > 0.8;
+    if (scroll <= 0) progress.fill(0);
+    else items.forEach((item, i) => {
+      const requested = delta / item.stride;
+      progress[i] += fast ? Math.sign(requested) * Math.min(Math.abs(requested), gap / 450) : requested;
+    });
+    items.forEach((item, i) => {
+      const turn = turnFor(item, Math.floor(progress[i]));
+      item.el.style.transform = turn === 0 ? '' : 'rotate(' + turn + 'deg)';
+    });
+  }, { passive: true });
+})();
+
+/* ---------- start ---------- */
+applyLanguage();
+loadData();
