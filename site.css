@@ -197,7 +197,7 @@ label.row .row-main { flex: 1; }
 .hero { position: relative; background: var(--yellow); overflow: hidden; padding-bottom: calc(290 * var(--u)); }  /* room below for the whistle circle */
 /* the group photo: 40% of the window on a computer, centred; room below for the whistle circle */
 .home-photo { position: relative; z-index: 1; padding: 0 var(--pad); }
-.home-photo img { display: block; width: 60vw; height: auto; margin: 0 auto; }
+.home-photo img { display: block; width: 60vw; height: auto; margin: 0 auto; border-radius: 1em; }
 @media (max-width: 760px) { .home-photo img { width: 100%; } }
 .hero-in { position: relative; width: calc(1600 * var(--h)); height: calc(1260 * var(--h)); margin: 0 auto; }
 .hero-c { position: absolute; border-radius: 50%; background: var(--maroon); }
