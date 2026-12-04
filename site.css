@@ -152,8 +152,10 @@ button.row:hover .row-title { color: var(--maroon); }
   transition: transform .15s;
 }
 .row[aria-expanded="true"] .arrow { transform: rotate(90deg); }
-.row-sub.indent { padding-left: 1.05em; }
-.detail { padding: .8em 0 1em 1.05em; border-bottom: 2px solid var(--line); overflow: hidden; }
+.row-more { display: block; margin-top: .25em; color: var(--maroon); font-weight: 700; font-size: .85em; letter-spacing: .03em; }
+button.row:hover .row-more .more-text { text-decoration: underline; }
+.row-more .arrow { margin-right: .45em; }
+.detail { padding: .4em 0 1em 0; border-bottom: 2px solid var(--line); overflow: hidden; }
 .detail p { margin: 0 0 .6em; }
 .detail .facts { color: var(--maroon); font-weight: 700; font-size: .9em; }
 .detail .teacher { float: right; width: 9em; text-align: center; margin: 0 0 .5em 1em; font-weight: 700; font-size: .9em; }
@@ -312,27 +314,51 @@ label.row .row-main { flex: 1; }
 .teacher-block .btns { margin-top: 1em; }
 .teacher-block .t-bio { margin: 1.2em 0 0; }
 
-/* sign-up forms */
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1em calc(80 * var(--u)); }
+/* sign-up form: a white band that stays at the bottom of the screen while you
+   look at the list, and comes to rest above the footer (like the old site) */
+.panel {
+  position: sticky; bottom: 0; z-index: 10;
+  max-height: 85vh; overflow-y: auto;
+  background: #fff; border-top: max(2px, calc(4 * var(--u))) solid var(--ink);
+  padding: 16px var(--pad) 18px;
+  font-size: .95em;
+}
+.f-row { display: grid; gap: 12px 22px; align-items: end; }
+.f-first { grid-template-columns: 1.3fr 1fr; }
+.f-new { grid-template-columns: repeat(3, 1fr); margin-top: 12px; }
+.f-new .f-wide { grid-column: 1 / -1; }
+.f-new .f-wide2 { grid-column: span 2; }
+.f-end { display: flex; align-items: center; gap: 12px 22px; margin-top: 14px; }
+.end-text { flex: 1; min-width: 0; }
 .field { display: block; border: 0; margin: 0; padding: 0; min-width: 0; }
-.field > span, .field legend { display: block; font-weight: 700; font-size: .9em; margin-bottom: .3em; padding: 0; }
-.field input {
-  width: 100%; font: inherit; padding: .55em .7em; border: 2px solid var(--ink); border-radius: 0; background: #fff;
+.field > span, .field legend { display: block; font-weight: 700; margin-bottom: 4px; padding: 0; }
+.field input, .field textarea {
+  display: block; width: 100%; font: inherit; padding: .45em .55em; resize: vertical;
+  border: 1px solid var(--line); border-radius: 0; background: #fff; color: var(--ink);
 }
-.field input:focus { outline: 3px solid var(--yellow); outline-offset: 0; }
-.choice { display: flex; gap: .8em; }
-.choice label { flex: 1; position: relative; }
-.choice input { position: absolute; opacity: 0; }
-.choice span {
-  display: block; text-align: center; border: 2px solid var(--ink); padding: .55em .5em; font-weight: 700; cursor: pointer; background: #fff;
+.field input:focus, .field textarea:focus { outline: 2px solid var(--yellow); outline-offset: 0; }
+.choice { display: flex; gap: 10px; flex-wrap: wrap; }
+.choice label {
+  flex: 1 1 140px; display: flex; align-items: center; gap: 8px;
+  padding: .45em .75em; border: 1px solid var(--line); background: #fff; font-weight: 700; cursor: pointer;
 }
-.choice input:checked + span { background: var(--maroon); border-color: var(--maroon); color: #fff; }
-.choice input:focus-visible + span { outline: 3px solid var(--yellow); }
+.choice label:has(input:checked) { background: var(--yellow); }
+.choice input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; }
 .signup:not(.is-new) .only-new { display: none; }
 .hp { position: absolute; left: -9999px; }
-.msg { font-weight: 700; margin: .8em 0 0; min-height: 1em; }
-.msg.ok { color: #2d6a2d; }
-.msg.err { color: #b00020; }
+.submit {
+  flex: none; margin: 0; padding: .8em 1.6em; border: 0; cursor: pointer;
+  background: var(--maroon); color: #fff;
+  font: 700 1.1em Arial, sans-serif; letter-spacing: .04em;
+}
+.submit:hover, .submit:focus-visible { background: #5e1520; }
+.submit:disabled { opacity: .65; cursor: progress; }
+.msg { margin: 0 0 4px; font-weight: 700; }
+.msg:empty { display: none; }
+.msg.ok { width: fit-content; padding: .1em .3em; background: var(--yellow); }
+.msg.err { color: var(--maroon); }
+.cancel { margin: 0; font-size: .88em; color: var(--soft); }
+.cancel a { font-weight: 700; overflow-wrap: anywhere; }
 
 /* tunebook */
 .level .sec-body { padding-top: calc(50 * var(--u)); }
@@ -385,7 +411,13 @@ label.row .row-main { flex: 1; }
   .pickrow { flex-wrap: wrap; gap: 0 1em; padding-bottom: .6em; }
   .pickrow .row { flex-basis: 100%; }
   .pick { margin-left: 1.05em; }
-  .fields { grid-template-columns: 1fr; }
+  .panel { max-height: 70vh; padding: 12px 14px; font-size: .9em; }
+  .f-row { gap: 8px 10px; }
+  .f-first { grid-template-columns: 1fr; }
+  .f-new { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+  .f-new .f-wide, .f-new .f-wide2 { grid-column: 1 / -1; }
+  .f-end { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 10px; }
+  .choice label { padding: .3em .6em; }
   .teacher-block .sec-body, .teacher-block.flip .sec-body { flex-direction: column; align-items: center; }
   .tune-grid { grid-template-columns: repeat(2, 1fr); }
   .tune-open { flex-direction: column; }

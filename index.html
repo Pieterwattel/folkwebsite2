@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=14">
+<link rel="stylesheet" href="site.css?v=16">
 </head>
 <!--
   One page with several views, chosen by the address:
@@ -69,7 +69,6 @@
       <p class="lead rows" data-i18n="sessionsLead">We organiseren verschillende soorten sessies, op verschillende plekken in Utrecht. Bekijk welke er zijn en wanneer de volgende is.</p>
       <div class="btns">
         <a class="btn btn-fill" href="#sessies" data-i18n="seeAndJoin">BEKIJKEN &amp; AANMELDEN &rsaquo;</a>
-        <a class="btn" href="#over-sessies" data-i18n="aboutSessionsBtn">OVER ONZE SESSIES</a>
       </div>
     </div>
   </section>
@@ -134,33 +133,34 @@
     <form id="form-sessions" class="signup" novalidate>
       <div class="band"><h2 data-i18n="comingSessions">KOMENDE SESSIES</h2></div>
       <div class="sec-body">
-        <p class="lead" data-i18n="sessionsPageLead">Klik op een sessie voor meer informatie. Wil je komen? Klik op <b>IK KOM</b> bij de sessies van je keuze en vul hieronder je gegevens in.</p>
+        <p class="lead" data-i18n="sessionsPageLead">Klik op <b>MEER INFO</b> bij een sessie om er meer over te lezen. Wil je komen? Klik op <b>IK DOE MEE</b> bij de sessies van je keuze en vul onderaan je gegevens in.</p>
         <div id="sessions-list" class="rows"></div>
-        <div class="btns">
-          <a class="btn" href="#over-sessies" data-i18n="aboutSessionsBtn">OVER ONZE SESSIES</a>
-        </div>
       </div>
-      <div class="grey">
-        <div class="band"><h2 data-i18n="yourDetails">JOUW GEGEVENS</h2></div>
-        <div class="sec-body">
-          <div class="fields">
-            <label class="field"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
-            <fieldset class="field">
-              <legend data-i18n="fReturning">Ben je al eens bij een sessie van ons geweest?</legend>
-              <div class="choice">
-                <label><input type="radio" name="returning" value="yes"><span data-i18n="yes">Ja</span></label>
-                <label><input type="radio" name="returning" value="no"><span data-i18n="newHere">Nee, ik ben nieuw</span></label>
-              </div>
-            </fieldset>
-            <label class="field only-new"><span data-i18n="fEmail">E-mail *</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
-            <label class="field only-new"><span data-i18n="fInstrument">Instrument *</span><input name="instrument" maxlength="200"></label>
-            <label class="field only-new"><span data-i18n="fExperience">Hoe lang speel je al?</span><input name="experience" maxlength="200"></label>
-            <label class="field only-new"><span data-i18n="fNote">Opmerking</span><input name="note" maxlength="500"></label>
-            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <!-- the form: a band that stays at the bottom of the screen while you look -->
+      <div class="panel">
+        <div class="f-row f-first">
+          <fieldset class="field">
+            <legend data-i18n="fReturning">Ben je al eens bij een sessie van ons geweest?</legend>
+            <div class="choice">
+              <label><input type="radio" name="returning" value="yes"> <span data-i18n="yes">Ja</span></label>
+              <label><input type="radio" name="returning" value="no"> <span data-i18n="newHere">Nee, ik ben nieuw</span></label>
+            </div>
+          </fieldset>
+          <label class="field"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
+        </div>
+        <div class="f-row f-new only-new">
+          <label class="field"><span data-i18n="fEmail">E-mail *</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
+          <label class="field"><span data-i18n="fInstrument">Instrument *</span><input name="instrument" maxlength="200"></label>
+          <label class="field"><span data-i18n="fExperience">Hoe lang speel je al?</span><input name="experience" maxlength="200"></label>
+          <label class="field f-wide"><span data-i18n="fNote">Opmerking</span><textarea name="note" rows="2" maxlength="500"></textarea></label>
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="f-end">
+          <button class="submit" type="submit" data-i18n="signMeUp">SCHRIJF ME IN</button>
+          <div class="end-text">
+            <p class="msg" role="status"></p>
+            <p class="cancel" data-i18n="cancelNote">Lukt het toch niet? Mail naar <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
           </div>
-          <button class="btn btn-fill btn-wide" type="submit" data-i18n="send">VERSTUREN</button>
-          <p class="msg" role="status"></p>
-          <p class="note" data-i18n="cancelNote">Lukt het toch niet? Mail naar <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
         </div>
       </div>
     </form>
@@ -190,22 +190,26 @@
     <form id="form-workshops" class="signup" novalidate>
       <div class="band"><h2 data-i18n="comingWorkshops">KOMENDE WORKSHOPS</h2></div>
       <div class="sec-body">
-        <p class="lead" data-i18n="workshopsPageLead">Klik op een workshop om te zien waar hij over gaat en wie hem geeft. Wil je meedoen? Klik op <b>IK DOE MEE</b> en vul hieronder je gegevens in.</p>
+        <p class="lead" data-i18n="workshopsPageLead">Klik op <b>MEER INFO</b> om te zien waar een workshop over gaat en wie hem geeft. Wil je meedoen? Klik op <b>IK DOE MEE</b> en vul onderaan je gegevens in.</p>
         <div id="workshops-list" class="rows"></div>
       </div>
-      <div class="grey">
-        <div class="band"><h2 data-i18n="yourDetails">JOUW GEGEVENS</h2></div>
-        <div class="sec-body">
-          <div class="fields">
-            <label class="field"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
-            <label class="field"><span data-i18n="fEmail">E-mail *</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
-            <label class="field"><span data-i18n="fInstrument">Instrument *</span><input name="instrument" maxlength="200"></label>
-            <label class="field"><span data-i18n="fNote">Opmerking</span><input name="note" maxlength="500"></label>
-            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <!-- the form: a band that stays at the bottom of the screen while you look -->
+      <div class="panel">
+        <div class="f-row f-first">
+          <label class="field"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
+          <label class="field"><span data-i18n="fEmail">E-mail *</span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
+        </div>
+        <div class="f-row f-new">
+          <label class="field"><span data-i18n="fInstrument">Instrument *</span><input name="instrument" maxlength="200"></label>
+          <label class="field f-wide2"><span data-i18n="fNote">Opmerking</span><input name="note" maxlength="500"></label>
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="f-end">
+          <button class="submit" type="submit" data-i18n="signMeUp">SCHRIJF ME IN</button>
+          <div class="end-text">
+            <p class="msg" role="status"></p>
+            <p class="cancel" data-i18n="cancelNote">Lukt het toch niet? Mail naar <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
           </div>
-          <button class="btn btn-fill btn-wide" type="submit" data-i18n="send">VERSTUREN</button>
-          <p class="msg" role="status"></p>
-          <p class="note" data-i18n="cancelNote">Lukt het toch niet? Mail naar <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
         </div>
       </div>
     </form>
@@ -245,6 +249,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=13"></script>
+<script src="site.js?v=15"></script>
 </body>
 </html>

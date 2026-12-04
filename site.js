@@ -138,7 +138,6 @@ const T = {
     noWorkshops: 'Er zijn nu geen workshops gepland. Kijk binnenkort weer!',
     loadError: 'Dit kan nu niet geladen worden. Wil je meedoen? Mail naar ' + MAIL + '.',
     full: 'VOL',
-    iCome: 'IK KOM',
     iJoin: 'IK DOE MEE',
     spotsLeft: 'nog {n} van de {max} plekken vrij',
     maxPeople: 'max {max} mensen',
@@ -184,8 +183,7 @@ const T = {
     noWorkshops: 'No workshops planned right now. Check back soon!',
     loadError: "This can't be loaded right now. Want to join? Email " + MAIL + '.',
     full: 'FULL',
-    iCome: "I'LL COME",
-    iJoin: "I'M IN",
+    iJoin: "I'LL JOIN",
     spotsLeft: '{n} of {max} places left',
     maxPeople: 'max {max} people',
     with: 'with {name}',
@@ -236,18 +234,18 @@ const EN = {
   about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Come and play with us!",
   photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
   comingSessions: 'COMING SESSIONS', aboutSessionsBtn: 'ABOUT OUR SESSIONS',
-  sessionsPageLead: "Click a session for more information. Want to come? Click <b>I'LL COME</b> for the sessions you choose and fill in your details below.",
+  sessionsPageLead: "Click <b>MORE INFO</b> on a session to read more about it. Want to come? Click <b>I'LL JOIN</b> for the sessions you choose and fill in your details at the bottom.",
   kindsLead: 'We host different kinds of sessions. Choose one to see what to expect.',
   openTunebook: 'OPEN THE TUNEBOOK',
   comingWorkshops: 'COMING WORKSHOPS',
-  workshopsPageLead: "Click a workshop to see what it is about and who teaches it. Want to join? Click <b>I'M IN</b> and fill in your details below.",
+  workshopsPageLead: "Click <b>MORE INFO</b> to see what a workshop is about and who teaches it. Want to join? Click <b>I'LL JOIN</b> and fill in your details at the bottom.",
   teachersPageLead: 'Looking for lessons, or a workshop for your group? These are the teachers who play at our sessions. Get in touch with whoever suits you.',
   teachWithUs: 'TEACH WITH US?',
   teachWithUsText: "Do you play folk music and would you like to give a workshop? We'd love to hear from you at " + MAILA + '.',
   yourDetails: 'YOUR DETAILS',
   fName: 'Name *', fReturning: 'Have you been to one of our sessions before?', yes: 'Yes', newHere: "No, I'm new",
   fEmail: 'Email *', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
-  send: 'SEND', cancelNote: "Can't make it after all? Email " + MAILA + '.',
+  send: 'SEND', signMeUp: 'SIGN ME UP', cancelNote: "Can't make it after all? Email " + MAILA + '.',
   tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by ear if you can; the sheet music is there to help. Click a tune to see it bigger.',
   downloadBook: 'DOWNLOAD THIS TUNEBOOK (PDF)',
   footText: 'Questions, ideas, or want to help it grow? Send us a message.'
@@ -406,10 +404,14 @@ const teacherOf = (name) => TEACHERS.find((x) => x.name.toLowerCase() === String
 function rowParts(r, x, opts) {
   const main = el('span', 'row-main');
   const title = el('span', 'row-title');
-  if (opts.arrow) title.append(el('span', 'arrow'));
   title.append(opts.title);
   if (x.full) title.append(el('span', 'tag', t('full')));
-  main.append(title, el('span', 'row-sub' + (opts.arrow ? ' indent' : ''), opts.sub));
+  main.append(title, el('span', 'row-sub', opts.sub));
+  if (opts.more) {
+    const more = el('span', 'row-more');
+    more.append(el('span', 'arrow'), el('span', 'more-text', t('moreAbout')));
+    main.append(more);
+  }
   main.querySelectorAll('span').forEach((s) => { if (s.className.startsWith('row-')) s.style.display = 'block'; });
   const side = el('span', 'row-side');
   const s1 = el('span', 'row-side1', opts.side1); s1.style.display = 'block';
@@ -439,7 +441,7 @@ function fillList(box, items, kind, mode) {
     if (mode === 'plain') {
       box.append(rowParts(el('div', 'row'), x, parts));
     } else if (mode === 'open') {
-      const btn = rowParts(el('button', 'row'), x, Object.assign({ arrow: true }, parts));
+      const btn = rowParts(el('button', 'row'), x, Object.assign({ more: true }, parts));
       btn.type = 'button';
       btn.setAttribute('aria-expanded', 'false');
       const detail = kind === 'session' ? sessionDetail(x) : workshopDetail(x);
@@ -448,6 +450,7 @@ function fillList(box, items, kind, mode) {
         const open = btn.getAttribute('aria-expanded') !== 'true';
         btn.setAttribute('aria-expanded', String(open));
         detail.hidden = !open;
+        btn.querySelector('.more-text').textContent = t(open ? 'lessAbout' : 'moreAbout');
       });
       // the "ik kom" / "ik doe mee" button next to it: choose it for the form below
       const line = el('div', 'pickrow' + (x.full ? ' is-full' : ''));
@@ -457,7 +460,7 @@ function fillList(box, items, kind, mode) {
       tick.name = 'pick';
       tick.value = x.id;
       tick.disabled = !!x.full;
-      pick.append(tick, el('span', null, x.full ? t('full') : t(kind === 'session' ? 'iCome' : 'iJoin')));
+      pick.append(tick, el('span', null, x.full ? t('full') : t('iJoin')));
       line.append(btn, pick);
       box.append(line, detail);
     } else {   // pick: tick boxes for the sign-up forms
