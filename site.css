@@ -274,6 +274,7 @@ label.row .row-main { flex: 1; }
 .teacher-block .t-text { flex: 1; }
 .teacher-block h3 { color: var(--maroon); font-size: 1.15em; margin-bottom: .4em; }
 .teacher-block .btns { margin-top: 1em; }
+.teacher-block .t-bio { margin: 1.2em 0 0; }
 
 /* sign-up forms */
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1em calc(80 * var(--u)); }

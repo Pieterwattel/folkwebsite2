@@ -147,7 +147,8 @@ const T = {
     nextOf: 'Volgende {x}: {list}.',
     noneOf: 'Er is nu geen {x} gepland.',
     mailTeacher: 'MAIL {name}',
-    hisWorkshops: 'WORKSHOPS',
+    moreAbout: 'MEER OVER {name}',
+    lessAbout: 'MINDER OVER {name}',
     moreTeachers: 'binnenkort meer docenten',
     soon: 'MEER TUNEBOOKS VOLGEN',
     listen: 'luister op thesession.org',
@@ -189,7 +190,8 @@ const T = {
     nextOf: 'Next {x}: {list}.',
     noneOf: 'No {x} planned right now.',
     mailTeacher: 'MAIL {name}',
-    hisWorkshops: 'WORKSHOPS',
+    moreAbout: 'MORE ABOUT {name}',
+    lessAbout: 'LESS ABOUT {name}',
     moreTeachers: 'more teachers soon',
     soon: 'MORE TUNEBOOKS SOON',
     listen: 'listen on thesession.org',
@@ -546,14 +548,25 @@ function renderTeachers() {
     band.append(el('h2', null, tc.name.toUpperCase()));
     const body = el('div', 'sec-body');
     const text = el('div', 't-text');
-    text.append(el('h3', null, L(tc.instruments)), el('p', null, L(tc.bio)));
+    // only the instruments; the rest opens with "meer over ..."
+    const bio = el('p', 't-bio', L(tc.bio));
+    bio.hidden = true;
+    bio.id = 'bio-' + i;
     const btns = el('div', 'btns');
-    const mail = el('a', 'btn btn-fill', t('mailTeacher', { name: tc.name.toUpperCase() }));
+    const name = tc.name.toUpperCase();
+    const mail = el('a', 'btn btn-fill', t('mailTeacher', { name: name }));
     mail.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent((lang === 'nl' ? 'Voor ' : 'For ') + tc.name);
-    const ws = el('a', 'btn', t('hisWorkshops'));
-    ws.href = '#workshops';
-    btns.append(mail, ws);
-    text.append(btns);
+    const more = el('button', 'btn', t('moreAbout', { name: name }));
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', bio.id);
+    more.addEventListener('click', () => {
+      bio.hidden = !bio.hidden;
+      more.setAttribute('aria-expanded', String(!bio.hidden));
+      more.textContent = t(bio.hidden ? 'moreAbout' : 'lessAbout', { name: name });
+    });
+    btns.append(mail, more);
+    text.append(el('h3', null, L(tc.instruments)), btns, bio);
     body.append(face(tc), text);
     block.append(band, body);
     list.append(block);
