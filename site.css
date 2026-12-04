@@ -178,7 +178,7 @@ label.row .row-main { flex: 1; }
   text-align: center; font-weight: 700; font-size: calc(110 * var(--h)); line-height: calc(140 * var(--h));
 }
 .hero-nav a { color: var(--ink); text-decoration: none; }
-.hero-nav a:hover { color: var(--maroon); }
+.hero-nav a:hover { color: #fff; }
 
 .sec { position: relative; }
 .circle { position: absolute; border-radius: 50%; z-index: 3; pointer-events: none; }
