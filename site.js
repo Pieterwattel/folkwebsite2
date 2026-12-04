@@ -404,7 +404,7 @@ const teacherOf = (name) => TEACHERS.find((x) => x.name.toLowerCase() === String
 function rowParts(r, x, opts) {
   const main = el('span', 'row-main');
   const title = el('span', 'row-title');
-  title.append(opts.title);
+  title.append(el('span', 'row-name', opts.title));
   if (x.full) title.append(el('span', 'tag', t('full')));
   main.append(title, el('span', 'row-sub', opts.sub));
   if (opts.more) {

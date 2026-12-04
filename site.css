@@ -161,21 +161,15 @@ button.row:hover .row-more .more-text { text-decoration: underline; }
 .detail .teacher { float: right; width: 9em; text-align: center; margin: 0 0 .5em 1em; font-weight: 700; font-size: .9em; }
 .detail .teacher .face { width: 7em; height: 7em; margin: 0 auto .3em; }
 
-/* a row with an "ik kom" button next to it */
+/* a row with a small "ik doe mee" tick box; a chosen one gets a yellow title */
 .pickrow { display: flex; align-items: center; gap: 1em; border-bottom: 2px solid var(--line); }
 .pickrow .row { border-bottom: 0; flex: 1; min-width: 0; }
-.pick { flex: none; position: relative; cursor: pointer; }
-.pick input { position: absolute; opacity: 0; }
-.pick span {
-  display: block; min-width: 7.5em; text-align: center; white-space: nowrap;
-  border: 2px solid var(--maroon); color: var(--maroon); background: #fff;
-  font-weight: 700; font-size: .85em; letter-spacing: .03em; padding: .45em .8em;
-}
-.pick:hover span { background: var(--yellow); }
-.pick input:checked + span { background: var(--maroon); color: #fff; }
-.pick input:checked + span::before { content: '\2713  '; }
-.pick input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 2px; }
-.pick input:disabled + span { border-color: #bbb; color: #999; background: none; cursor: default; }
+.pick { flex: none; display: inline-flex; align-items: center; gap: .45em; cursor: pointer; font-size: .9em; white-space: nowrap; }
+.pick input { width: 1.2em; height: 1.2em; margin: 0; accent-color: var(--maroon); cursor: pointer; }
+.pick input:disabled { cursor: default; }
+.pick:has(input:disabled) { color: #999; cursor: default; }
+.row-name { padding: 0 .15em; margin-left: -.15em; }
+.pickrow:has(input:checked) .row-name { background: var(--yellow); }
 
 /* rows with a tick box (sign-up) */
 label.row { cursor: pointer; align-items: flex-start; }
