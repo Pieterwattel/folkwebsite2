@@ -20,7 +20,7 @@
   --frame: min(100vw, max(60vw, 720px), 1100px);
   --side: calc((100vw - var(--frame)) / 2);
   --u: calc(var(--frame) / 1600);
-  --h: min(calc(var(--frame) * .85 / 1600), calc((100vh - 230 * var(--u)) / 1750));
+  --h: min(calc(var(--frame) * .85 / 1600), calc(100vh / 1750));
   --hs: min(calc(var(--frame) / 1600), 0.42px);
   --pad: max(18px, calc(var(--side) + 80 * var(--u)));
   --fs: clamp(15px, calc(21 * var(--u)), 19px);
@@ -194,7 +194,11 @@ label.row .row-main { flex: 1; }
 /* ============================================================
    HOME
    ============================================================ */
-.hero { position: relative; background: var(--yellow); overflow: hidden; padding-bottom: calc(230 * var(--u)); }  /* room for the whistle circle under the menu */
+.hero { position: relative; background: var(--yellow); overflow: hidden; }
+/* the group photo: 40% of the window on a computer, centred; room below for the whistle circle */
+.home-photo { background: var(--yellow); padding: calc(20 * var(--u)) var(--pad) calc(290 * var(--u)); text-align: center; }
+.home-photo img { display: block; width: 40vw; height: auto; margin: 0 auto; }
+@media (max-width: 760px) { .home-photo img { width: 100%; } }
 .hero-in { position: relative; width: calc(1600 * var(--h)); height: calc(1750 * var(--h)); margin: 0 auto; }
 .hero-c { position: absolute; border-radius: 50%; background: var(--maroon); }
 .hero-c1 { left: calc(231 * var(--h)); top: calc(177 * var(--h)); width: calc(544 * var(--h)); height: calc(544 * var(--h)); }
