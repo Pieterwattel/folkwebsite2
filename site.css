@@ -159,6 +159,22 @@ button.row:hover .row-title { color: var(--maroon); }
 .detail .teacher { float: right; width: 9em; text-align: center; margin: 0 0 .5em 1em; font-weight: 700; font-size: .9em; }
 .detail .teacher .face { width: 7em; height: 7em; margin: 0 auto .3em; }
 
+/* a row with an "ik kom" button next to it */
+.pickrow { display: flex; align-items: center; gap: 1em; border-bottom: 2px solid var(--line); }
+.pickrow .row { border-bottom: 0; flex: 1; min-width: 0; }
+.pick { flex: none; position: relative; cursor: pointer; }
+.pick input { position: absolute; opacity: 0; }
+.pick span {
+  display: block; min-width: 7.5em; text-align: center; white-space: nowrap;
+  border: 2px solid var(--maroon); color: var(--maroon); background: #fff;
+  font-weight: 700; font-size: .85em; letter-spacing: .03em; padding: .45em .8em;
+}
+.pick:hover span { background: var(--yellow); }
+.pick input:checked + span { background: var(--maroon); color: #fff; }
+.pick input:checked + span::before { content: '\2713  '; }
+.pick input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.pick input:disabled + span { border-color: #bbb; color: #999; background: none; cursor: default; }
+
 /* rows with a tick box (sign-up) */
 label.row { cursor: pointer; align-items: flex-start; }
 label.row input { width: 1.3em; height: 1.3em; margin: .25em .8em 0 0; accent-color: var(--maroon); flex: none; }
@@ -366,6 +382,9 @@ label.row .row-main { flex: 1; }
   .about-bottom { min-height: 0; padding-bottom: calc(740 * var(--u)); }
   .btns { flex-direction: column; gap: 10px; }
   .row-side { max-width: 40%; }
+  .pickrow { flex-wrap: wrap; gap: 0 1em; padding-bottom: .6em; }
+  .pickrow .row { flex-basis: 100%; }
+  .pick { margin-left: 1.05em; }
   .fields { grid-template-columns: 1fr; }
   .teacher-block .sec-body, .teacher-block.flip .sec-body { flex-direction: column; align-items: center; }
   .tune-grid { grid-template-columns: repeat(2, 1fr); }

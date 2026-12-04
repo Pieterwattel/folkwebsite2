@@ -132,12 +132,14 @@ const T = {
     langLabel: 'translate to English',
     toTop: 'naar boven',
     pages: { sessies: 'sessies', 'over-sessies': 'over sessies', workshops: 'workshops', docenten: 'docenten',
-             'aanmelden-sessie': 'aanmelden sessie', 'aanmelden-workshop': 'aanmelden workshop', tunes: 'tunes' },
+             tunes: 'tunes' },
     loading: 'Laden…',
     noSessions: 'Er zijn nu geen sessies gepland. Kijk binnenkort weer!',
     noWorkshops: 'Er zijn nu geen workshops gepland. Kijk binnenkort weer!',
     loadError: 'Dit kan nu niet geladen worden. Wil je meedoen? Mail naar ' + MAIL + '.',
     full: 'VOL',
+    iCome: 'IK KOM',
+    iJoin: 'IK DOE MEE',
     spotsLeft: 'nog {n} van de {max} plekken vrij',
     maxPeople: 'max {max} mensen',
     with: 'met {name}',
@@ -176,12 +178,14 @@ const T = {
     langLabel: 'vertaal naar Nederlands',
     toTop: 'to the top',
     pages: { sessies: 'sessions', 'over-sessies': 'about sessions', workshops: 'workshops', docenten: 'teachers',
-             'aanmelden-sessie': 'join a session', 'aanmelden-workshop': 'join a workshop', tunes: 'tunes' },
+             tunes: 'tunes' },
     loading: 'Loading…',
     noSessions: 'No sessions planned right now. Check back soon!',
     noWorkshops: 'No workshops planned right now. Check back soon!',
     loadError: "This can't be loaded right now. Want to join? Email " + MAIL + '.',
     full: 'FULL',
+    iCome: "I'LL COME",
+    iJoin: "I'M IN",
     spotsLeft: '{n} of {max} places left',
     maxPeople: 'max {max} people',
     with: 'with {name}',
@@ -224,7 +228,7 @@ const EN = {
   signUp: 'SIGN UP', moreInfo: 'MORE INFO',
   sessionsLead: 'We host different kinds of sessions, at different places in Utrecht. See which ones there are and when the next one is.',
   workshopsLead: "Besides the sessions we also give workshops, on an instrument, a style or a few tunes. See what's planned.",
-  seeSessions: 'SEE THE SESSIONS &rsaquo;', seeWorkshops: 'SEE THE WORKSHOPS &rsaquo;', seeTeachers: 'SEE THE TEACHERS &rsaquo;',
+  seeAndJoin: 'VIEW &amp; SIGN UP &rsaquo;', seeTeachers: 'SEE THE TEACHERS &rsaquo;',
   signUpSession: 'SIGN UP FOR A SESSION', signUpWorkshop: 'SIGN UP FOR A WORKSHOP',
   teachersLead: 'The people who play at our sessions also give lessons and workshops. Read who they are and get in touch with them directly.',
   about1: "Hi! We're Pieter and Boet. Folk music is a very social and welcoming way to make music together, and it has brought us a lot of joy. We'd love to share that with the people around us.",
@@ -232,16 +236,14 @@ const EN = {
   about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Come and play with us!",
   photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
   comingSessions: 'COMING SESSIONS', aboutSessionsBtn: 'ABOUT OUR SESSIONS',
-  sessionsNote: "Click a session for more information. Once you sign up, we count on you being there. Can't make it after all? Let us know at " + MAILA + '.',
+  sessionsPageLead: "Click a session for more information. Want to come? Click <b>I'LL COME</b> for the sessions you choose and fill in your details below.",
   kindsLead: 'We host different kinds of sessions. Choose one to see what to expect.',
   openTunebook: 'OPEN THE TUNEBOOK',
   comingWorkshops: 'COMING WORKSHOPS',
-  workshopsNote: 'Click a workshop to see what it is about and who teaches it.',
+  workshopsPageLead: "Click a workshop to see what it is about and who teaches it. Want to join? Click <b>I'M IN</b> and fill in your details below.",
   teachersPageLead: 'Looking for lessons, or a workshop for your group? These are the teachers who play at our sessions. Get in touch with whoever suits you.',
   teachWithUs: 'TEACH WITH US?',
   teachWithUsText: "Do you play folk music and would you like to give a workshop? We'd love to hear from you at " + MAILA + '.',
-  signupSessionsLead: "Tick the sessions you'd like to join. Once you sign up, we count on you being there.",
-  signupWorkshopsLead: "Tick the workshops you'd like to join. You'll get a confirmation from us by email.",
   yourDetails: 'YOUR DETAILS',
   fName: 'Name *', fReturning: 'Have you been to one of our sessions before?', yes: 'Yes', newHere: "No, I'm new",
   fEmail: 'Email *', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
@@ -285,11 +287,14 @@ $('lang').addEventListener('click', () => {
    3. Views
    ============================================================ */
 
-const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'aanmelden-sessie', 'aanmelden-workshop', 'tunes'];
+const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'tunes'];
+// old addresses of the sign-up pages: signing up is now on the page itself
+const OLD = { 'aanmelden-sessie': 'sessies', 'aanmelden-workshop': 'workshops' };
 let currentPage = null;
 
 function showView() {
-  const hash = decodeURIComponent(location.hash.slice(1));
+  let hash = decodeURIComponent(location.hash.slice(1));
+  if (OLD[hash]) { hash = OLD[hash]; history.replaceState(null, '', '#' + hash); }
   const page = PAGES.includes(hash) ? hash : null;
   const changed = page !== currentPage;
   currentPage = page;
@@ -301,8 +306,7 @@ function showView() {
     $('page-name').textContent = T[lang].pages[page];
     document.querySelectorAll('.subnav a').forEach((a) => {
       const target = a.getAttribute('href').slice(1);
-      a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies') ||
-        (page === 'aanmelden-sessie' && target === 'sessies') || (page === 'aanmelden-workshop' && target === 'workshops'));
+      a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies'));
     });
   }
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -333,7 +337,7 @@ window.addEventListener('hashchange', showView);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // Only the pages get an address (#workshops ...). Anything else after the # is
 // dropped, so a reload shows the home page from the top.
-if (location.hash && !PAGES.includes(decodeURIComponent(location.hash.slice(1)))) {
+if (location.hash && !PAGES.includes(decodeURIComponent(location.hash.slice(1))) && !OLD[decodeURIComponent(location.hash.slice(1))]) {
   history.replaceState(null, '', location.pathname + location.search);
 }
 
@@ -445,7 +449,17 @@ function fillList(box, items, kind, mode) {
         btn.setAttribute('aria-expanded', String(open));
         detail.hidden = !open;
       });
-      box.append(btn, detail);
+      // the "ik kom" / "ik doe mee" button next to it: choose it for the form below
+      const line = el('div', 'pickrow' + (x.full ? ' is-full' : ''));
+      const pick = el('label', 'pick');
+      const tick = document.createElement('input');
+      tick.type = 'checkbox';
+      tick.name = 'pick';
+      tick.value = x.id;
+      tick.disabled = !!x.full;
+      pick.append(tick, el('span', null, x.full ? t('full') : t(kind === 'session' ? 'iCome' : 'iJoin')));
+      line.append(btn, pick);
+      box.append(line, detail);
     } else {   // pick: tick boxes for the sign-up forms
       const label = el('label', 'row');
       const box2 = document.createElement('input');
@@ -500,8 +514,6 @@ function renderLists() {
   const ev = data.events || [], ws = data.workshops || [];
   fillList($('sessions-list'), ev, 'session', 'open');
   fillList($('workshops-list'), ws, 'workshop', 'open');
-  fillList($('pick-sessions'), ev, 'session', 'pick');
-  fillList($('pick-workshops'), ws, 'workshop', 'pick');
 }
 
 /* ============================================================
