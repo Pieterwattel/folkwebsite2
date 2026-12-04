@@ -222,7 +222,6 @@ const MAILA = '<a href="mailto:' + MAIL + '">' + MAIL + '</a>';
 const EN = {
   navHome: 'HOME', navSessions: 'SESSIONS', navWorkshops: 'WORKSHOPS', navTeachers: 'TEACHERS', navTunes: 'TUNES', navAbout: 'ABOUT US',
   signUp: 'SIGN UP', moreInfo: 'MORE INFO',
-  tagline: 'Play folk music together in Utrecht',
   sessionsLead: 'We host different kinds of sessions, at different places in Utrecht. See which ones there are and when the next one is.',
   workshopsLead: "Besides the sessions we also give workshops, on an instrument, a style or a few tunes. See what's planned.",
   seeSessions: 'SEE THE SESSIONS &rsaquo;', seeWorkshops: 'SEE THE WORKSHOPS &rsaquo;', seeTeachers: 'SEE THE TEACHERS &rsaquo;',

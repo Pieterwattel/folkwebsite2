@@ -194,12 +194,8 @@ label.row .row-main { flex: 1; }
 .hero-title span { display: block; }
 .hero-line { position: absolute; left: 0; top: calc(1198 * var(--h)); width: calc(720 * var(--h)); height: 2px; background: #d6a014; }
 .hero-nav {
-  position: absolute; left: 0; right: 0; top: calc(1375 * var(--h));
-  text-align: center; font-weight: 700; font-size: calc(110 * var(--h)); line-height: calc(125 * var(--h));
-}
-.hero-tag {
-  position: absolute; left: 0; top: calc(1215 * var(--h)); width: calc(760 * var(--h)); margin: 0;
-  font-weight: 700; font-size: calc(56 * var(--h)); line-height: 1.2; color: var(--ink);
+  position: absolute; left: 0; right: 0; top: calc(1330 * var(--h));
+  text-align: center; font-weight: 700; font-size: calc(110 * var(--h)); line-height: calc(140 * var(--h));
 }
 .hero-nav a { color: var(--ink); text-decoration: none; }
 .hero-nav a:hover { color: #fff; }
@@ -360,7 +356,6 @@ label.row .row-main { flex: 1; }
 @media (max-width: 760px) {
   /* circles stay as decoration, text runs below / beside them */
   .shape-whistle, .shape-bodhran { display: none; }
-  .hero-tag { font-size: 13px; line-height: 1.15; width: 62%; }
   /* the drums sit higher, inside the workshops part, so they don't cover the DOCENTEN title */
   .c-bodhran { top: calc(-600 * var(--u)); }
   .c-bodhran2 { top: calc(-300 * var(--u)); }
