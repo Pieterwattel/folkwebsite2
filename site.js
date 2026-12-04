@@ -290,6 +290,7 @@ const EN = {
   about2: "We're both active in folk music in the Netherlands. We often play together and in several bands, and perform all over the country. Pieter (guitar) plays in Odevare and studied at the Utrecht Conservatory. Boet plays bouzouki and accordion in Celtic Constellation. We also have experience teaching. But we're looking for another, more playful way to share the music: finding things out together, and a session is the perfect setting for that.",
   about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Come and play with us!",
   photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
+  groupAlt: 'A folk session: musicians with fiddle, accordion, guitar, bodhrán and harp around a table',
   comingSessions: 'COMING SESSIONS', aboutSessionsBtn: 'ABOUT OUR SESSIONS',
   sessionsPageLead: "Click <b>MORE INFO</b> on a session to read more about it. Want to come? Click <b>I'LL JOIN</b> for the sessions you choose and fill in your details at the bottom.",
   kindsLead: 'We host different kinds of sessions. Choose one to see what to expect.',
