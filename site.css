@@ -266,6 +266,7 @@ label.row .row-main { flex: 1; }
 #kind-info p { margin-bottom: 1.1em; }
 
 /* teachers page */
+.teacher-block .sec-body::after { display: none; }   /* the clearfix would be an extra flex item (and an extra gap) */
 .teacher-block .sec-body { display: flex; gap: calc(80 * var(--u)); align-items: flex-start; }
 .teacher-block.flip .sec-body { flex-direction: row-reverse; }
 .teacher-block .face { width: max(130px, calc(380 * var(--u))); height: max(130px, calc(380 * var(--u))); flex: none; }
