@@ -24,18 +24,67 @@ const KINDS = [
     id: 'irish',
     book: 'irish',
     name: { nl: 'Ierse sessie', en: 'Irish session' },
+    // Texts from the previous site. Each section: [title, [paragraphs]]; HTML is allowed.
     info: {
       nl: [
-        ['Wat is het?', 'Een sessie met vooral Ierse tunes: jigs, reels, polka\'s en slides. Iemand begint een set van één of meer tunes; een tune speel je meestal drie keer door, en dan gaat de leider van de set door naar de volgende.'],
-        ['Voor wie?', 'Alle niveaus zijn welkom, maar het is aan te raden om al minstens een jaar te spelen. Ervaren spelers zijn ook zeker welkom: juist een mix van niveaus is leuk, zo leren we van elkaar.'],
-        ['De tunes', 'We spelen uit het tunebook van de Ierse sessie. Oefen thuis alvast een paar tunes van level I; er is tijdens de sessie weinig tijd om tunes aan te leren. We spelen zonder bladmuziek, maar neem die de eerste keer gerust mee als dat je rust geeft.'],
-        ['Goed om te weten', 'Alleen akoestische instrumenten, er zijn geen versterkers. Ken je een tune niet? Speel dan heel zacht mee, of luister even. Akkoordspelers: het werkt vaak het best als er één tegelijk speelt.']
+        ["Wat is het?", [
+          "Heb jij zin om op een vrijere manier samen muziek te spelen met anderen, een keer iets anders dan een orkest of een bandje? Kom de frisse folkmuziek ontdekken in Utrecht!",
+          "<strong>Alle niveaus welkom.</strong> Maar het is aan te raden om al minstens <strong>1 jaar</strong> te spelen.",
+          "We zullen vooral <strong>Ierse tunes</strong> spelen, maar er is ook zeker ruimte voor andere stijlen volksmuziek. We staan open voor van alles.",
+          "Wanneer je wilt komen, <a href=\"#sessies\">meld je dan aan</a>. Wanneer we een aanmelding hebben, gaan we ervan uit dat je komt. Wanneer het toch niet lukt, laat het dan even weten via <a href=\"mailto:folkmuziekutrecht@gmail.com\">folkmuziekutrecht@gmail.com</a>."
+        ]],
+        ["Hoe werkt het?", [
+          "Folkmuziek bestaat in basis uit <strong>“tunes”</strong>: melodieën die meerdere mensen kennen, en dan samen spelen. Om ervoor te zorgen dat je sowieso iets hebt om te spelen hebben we <a href=\"#tunes\">wat tunes voor je verzameld</a>. Maar als je al bezig bent met volksmuziek en je neemt zelf wat tunes mee, heel erg leuk! Er is vast iemand die met je mee kan spelen. <strong>In principe spelen we de muziek zonder bladmuziek.</strong> Als die stap wat te groot voor je is, neem de bladmuziek de eerste keer gerust mee als dat je wat rust geeft. Maar het is veel leuker en interessanter om het zonder te doen, en we raden aan om het dus de volgende keer thuis te laten.",
+          "Er zijn instrumenten die <strong>melodieën</strong> spelen (tunes), en er zijn instrumenten die <strong>akkoorden</strong> spelen (gitaar, bouzouki, linkerhand van de accordeon). Omdat de akkoorden vaak ter plekke bedacht worden, kun je iets anders spelen dan de anderen, daarom is het vaak beter om <strong>1 persoon</strong> te hebben die akkoorden speelt. Als de akkoorden ergens staan opgeschreven speelt iedereen hetzelfde, en dan werkt het dus wel om met meerdere mensen akkoorden te spelen.",
+          "Als iemand een tune begint te spelen, begint deze een <strong>set</strong>, 1 of meer tunes achter elkaar. Een tune speel je meestal 3 keer door, en dan gaat de leider van de set de volgende tune spelen. Als je de tune niet kent, speel dan niet mee, of speel heel zacht mee op de achtergrond, zodat de rest de muziek nog goed kan horen."
+        ]],
+        ["Moet ik iets voorbereiden?", [
+          "Het is zeker een goed idee om alvast <strong>wat tunes te oefenen</strong> voordat je naar de sessie komt. Er zal niet veel tijd zijn om je de tunes aan te leren. Iemand kan je misschien wel even helpen, maar de focus ligt op <strong>samen spelen</strong>.",
+          "<a href=\"#tunes\">Hier hebben we een verzameling tunes neergezet!</a>"
+        ]],
+        ["Ik denk dat dit misschien nog te moeilijk voor me is..", [
+          "Je kunt een tune altijd langzamer spelen. Inisheer is specifiek erg mooi als die langzaam gespeeld wordt. Als je dat onder de knie hebt kun je iemand anders bij de sessie vragen of die Inisheer langzaam voor je wil starten. Het is een sessie dus je hoeft het niet alleen te doen, we spelen allemaal mee!",
+          "Er staan ook akkoorden boven de melodieën, misschien kun je die wel al spelen? Als je geen akkoorden instrument hebt, dan kun je ook nog kijken of je de toon van het akkoord kunt spelen, dus voor een D een D toon, voor een Em een E toon.",
+          "En als je toch een tune tegenkomt bij de sessie die je niet kent, kun je altijd de toon aanhouden van de toonsoort waar de tune in staat. Dus bij The Kesh [G] kun je een G spelen, en daar kun je dan ook vanuit experimenteren met ritme en andere tonen.",
+          "Als je er toch niet helemaal uitkomt kun je ons mailen op <a href=\"mailto:folkmuziekutrecht@gmail.com\">folkmuziekutrecht@gmail.com</a>.",
+          "De eerste tune is ook echt de moeilijkste. Het is echt niet makkelijk om je eerste tune te leren. Die leren is een echte prestatie die best wat erkenning verdient. Als je Inisheer eenmaal hebt, ben ik ervan overtuigd dat je Egan's Polka kunt leren. Als je die hebt, ken je al 2 tunes! Dan heb je het tunes-leren wel al echt onder de knie."
+        ]],
+        ["Wat als ik al meer ervaring heb?", [
+          "Wanneer je meer ervaren bent, ben je ook zeker welkom. We denken dat het juist interessant is om <strong>een mix te hebben van niveaus</strong>, zo leren we ook van elkaar. En sommige tunes zullen rustig gespeeld worden, zodat iedereen mee kan doen, en af en toe zullen er vooral ervaren spelers spelen, bij onbekendere of snellere tunes. En dat beide kunnen gebeuren, vinden wij juist leuk!"
+        ]],
+        ["Zal ik mijn elektrische gitaar meenemen?", [
+          "Deze folksessie is bedoeld voor akoestische instrumenten. Er zullen geen versterkers of microfoons aanwezig zijn."
+        ]]
       ],
       en: [
-        ['What is it?', 'A session of mainly Irish tunes: jigs, reels, polkas and slides. Someone starts a set of one or more tunes; each tune is usually played three times, then the leader of the set moves on to the next one.'],
-        ['Who is it for?', 'All levels are welcome, but we recommend having played for at least a year. Experienced players are very welcome too: a mix of levels is what makes it fun, we learn from each other.'],
-        ['The tunes', 'We play from the Irish session tunebook. Practise a few level I tunes at home; there is little time to teach tunes during the session. We play without sheet music, but feel free to bring it the first time if that helps.'],
-        ['Good to know', 'Acoustic instruments only, there are no amplifiers. Don\'t know a tune? Play very softly, or just listen for a while. Chord players: it often works best with one at a time.']
+        ["What is it?", [
+          "Do you feel like playing music together with others in a freer way, something other than an orchestra or a band? Come and discover fresh folk music in Utrecht!",
+          "<strong>All levels welcome.</strong> But it is advisable to have been playing for at least <strong>1 year</strong>.",
+          "We will mainly play <strong>Irish tunes</strong>, but there is certainly room for other styles of folk music. We are open to all sorts of things.",
+          "If you would like to come, please <a href=\"#sessies\">sign up</a>. Once we have a signup, we will assume that you are coming. If it turns out you cannot make it, please let us know at <a href=\"mailto:folkmuziekutrecht@gmail.com\">folkmuziekutrecht@gmail.com</a>."
+        ]],
+        ["How does it work?", [
+          "Folk music is basically made up of <strong>“tunes”</strong>, melodies that several people know and then play together. To make sure you have something to play, we have <a href=\"#tunes\">collected some tunes for you</a>. But if you are already playing folk music and you bring some tunes yourself, that is very welcome! There is bound to be someone who can play along with you. <strong>The session is supposed to be played without sheet music, using your ears! :)</strong> If it helps you to feel a bit more confident, it is understandable to bring some sheet music for the first time, but we will encourage you to leave it at home the next time. Also it is much more fun and exciting like this, really!",
+          "There are instruments that play <strong>melodies</strong> (tunes), and instruments that play <strong>chords</strong> (guitar, bouzouki, the left hand of the accordion). Because the chords are often made up on the spot, you can end up playing something different from the others, so it is often better to have <strong>1 person</strong> playing chords. If the chords are written down somewhere, everyone plays the same thing, and then it does work to have several people playing chords.",
+          "When someone starts playing a tune, they start a <strong>set</strong>, 1 or more tunes in a row. You usually play a tune 3 times through, and then the leader of the set starts the next tune. If you don't know the tune, don't play along, or play very quietly in the background, so the others can still hear the music well."
+        ]],
+        ["Should I prepare anything?", [
+          "It is certainly a good idea to <strong>practise some tunes</strong> before you come to the session. There will not be much time to teach you the tunes. Someone might be able to help you briefly, but the focus is on <strong>playing together</strong>.",
+          "<a href=\"#tunes\">We have put a collection of tunes here!</a>"
+        ]],
+        ["I think this might still be too difficult for me..", [
+          "You can always play a tune more slowly. Inisheer is especially beautiful when it is played slowly. Once you have that down, you can ask someone else at the session to start Inisheer slowly for you. It is a session, so you do not have to do it on your own. We all play along!",
+          "There are also chords written above the melodies. Maybe you can already play those? If you do not have a chord instrument, you can also try playing the note of the chord, so a D for a D chord, and an E for an Em chord.",
+          "And if you come across a tune at the session that you don't know, you can always hold the note of the key the tune is in. So for The Kesh [G] you can play a G, and from there you can also experiment with rhythm and other notes.",
+          "If you still cannot quite work it out, you can email us at <a href=\"mailto:folkmuziekutrecht@gmail.com\">folkmuziekutrecht@gmail.com</a>.",
+          "Also, the first tune is definitely the hardest. It is definitely not easy to learn your first tune. Learning it is a real achievement that deserves some recognition. Once you have Inisheer though, I am convinced you could learn Egan's Polka. Once you have that one you already know 2 tunes! Now you are basically in."
+        ]],
+        ["What if I already have more experience?", [
+          "If you are more experienced, you are very welcome too. We think it is especially interesting to have <strong>a mix of levels</strong>, so we also learn from each other. Some tunes will be played calmly, so everyone can join in, and now and then mainly experienced players will play, on less familiar or faster tunes. We like that both of those things can happen!"
+        ]],
+        ["Should I bring my electric guitar?", [
+          "This folk session is meant for acoustic instruments. There will be no amplifiers or microphones."
+        ]]
       ]
     }
   }
@@ -596,7 +645,14 @@ function renderKinds() {
   $('kind-name').textContent = L(kind.name).toUpperCase();
   const box = $('kind-info');
   box.textContent = '';
-  L(kind.info).forEach(([h, p]) => box.append(el('h3', null, h), el('p', null, p)));
+  L(kind.info).forEach(([h, ps]) => {
+    box.append(el('h3', null, h));
+    [].concat(ps).forEach((html) => {
+      const p = el('p');
+      p.innerHTML = html;    // our own texts (KINDS above), with <strong> and links
+      box.append(p);
+    });
+  });
   $('kind-tunebook').onclick = () => { currentBook = kind.book; };
   const next = (data.events || []).filter((ev) => kindOf(ev) === kind).slice(0, 3).map((ev) => dateLabel(ev.date)).filter(Boolean);
   const name = L(kind.name);
