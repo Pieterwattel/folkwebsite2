@@ -189,6 +189,7 @@ label.row .row-main { flex: 1; }
 .c-whistle .inst { width: 54%; left: 23%; top: 22%; }
 .c-violin { background: var(--yellow); width: calc(670 * var(--u)); height: calc(670 * var(--u)); right: calc(var(--side) - 425 * var(--u)); top: calc(-289 * var(--u)); }
 .c-violin .inst { height: 54%; left: 13%; top: 23%; }
+@media (min-width: 761px) { .c-violin .inst { left: 50%; top: 50%; translate: -50% -50%; } }   /* desktop: the whole circle shows, so the violin sits in the middle */
 .c-bodhran { background: var(--maroon); width: calc(544 * var(--u)); height: calc(544 * var(--u)); right: calc(var(--side) + 335 * var(--u)); top: calc(-369 * var(--u)); }
 .c-bodhran .inst { width: 61%; left: 19.5%; top: 34%; }
 .c-bodhran2 { background: var(--maroon); width: calc(364 * var(--u)); height: calc(364 * var(--u)); right: calc(var(--side) + 123 * var(--u)); top: calc(-70 * var(--u)); }
