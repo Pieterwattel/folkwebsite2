@@ -312,7 +312,6 @@ const EN = {
   keepTitle: 'Keep me posted',
   keepSub: 'Can\'t make it now? We\'ll email you when there are new sessions.',
   keepPick: 'YES PLEASE',
-  sessionsPageLead: "Click <b>MORE INFO</b> on a session to read more about it. Want to come? Click <b>I'LL JOIN</b> for the sessions you choose and fill in your details at the bottom. Can't make it now? Choose <b>keep me posted</b> below the sessions.",
   kindsLead: 'We host different kinds of sessions. Choose one to see what to expect.',
   openTunebook: 'OPEN THE TUNEBOOK',
   comingWorkshops: 'COMING WORKSHOPS',
