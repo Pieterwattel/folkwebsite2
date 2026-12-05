@@ -489,15 +489,18 @@ function rowParts(r, x, opts) {
     main.append(more);
   }
   main.querySelectorAll('span').forEach((s) => { if (s.className.startsWith('row-')) s.style.display = 'block'; });
-  const side = el('span', 'row-side');
-  const s1 = el('span', 'row-side1', opts.side1); s1.style.display = 'block';
-  const s2 = el('span', 'row-side2', opts.side2); s2.style.display = 'block';
-  side.append(s1, s2);
-  r.append(main, side);
+  r.append(main);
+  if (opts.side1 || opts.side2) {    // sessions show no cost / places in the overview (that is under MEER INFO)
+    const side = el('span', 'row-side');
+    const s1 = el('span', 'row-side1', opts.side1); s1.style.display = 'block';
+    const s2 = el('span', 'row-side2', opts.side2); s2.style.display = 'block';
+    side.append(s1, s2);
+    r.append(side);
+  }
   if (x.full) r.classList.add('is-full');
   return r;
 }
-// The overview: what it is, when, the cost and how many places are left.
+// The overview. Sessions: just the name, date and time. Workshops also show the cost and places left.
 function spotsShort(x) {
   if (x.full || x.spotsLeft == null) return '';
   return x.spotsLeft === 1 ? t('spotShort') : t('spotsShort', { n: x.spotsLeft });
@@ -507,8 +510,7 @@ function sessionName(ev) {
   return kind ? L(kind.name) : (ev.event || L(KINDS[0].name));
 }
 function sessionParts(ev) {
-  return { title: sessionName(ev), sub: [dateLabel(ev.date), timeLabel(ev)].filter(Boolean).join(' · '),
-           side1: ev.cost, side2: spotsShort(ev) };
+  return { title: sessionName(ev), sub: [dateLabel(ev.date), timeLabel(ev)].filter(Boolean).join(' · ') };
 }
 function workshopParts(ws) {
   return { title: ws.workshop,
