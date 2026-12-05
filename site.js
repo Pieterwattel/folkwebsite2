@@ -735,27 +735,43 @@ function renderBook() {
   });
 }
 
+// A tune opens full size over the page (a <dialog>): Esc, the × or a click
+// next to it closes it again.
+const tuneBox = $('tune-dialog');
 function closeTune() {
-  document.querySelectorAll('.tune-open').forEach((n) => n.remove());
-  document.querySelectorAll('.tune-card[aria-expanded="true"]').forEach((c) => c.setAttribute('aria-expanded', 'false'));
+  if (tuneBox.open) tuneBox.close();
 }
+tuneBox.addEventListener('close', () => {
+  tuneBox.querySelectorAll('audio').forEach((au) => au.pause());
+  const card = document.querySelector('.tune-card[aria-expanded="true"]');
+  if (card) { card.setAttribute('aria-expanded', 'false'); card.focus(); }
+});
+tuneBox.addEventListener('click', (e) => { if (e.target === tuneBox) closeTune(); });   // the dark part around it
+
 function openTune(grid, card, tune) {
-  const wasOpen = card.getAttribute('aria-expanded') === 'true';
   closeTune();
-  if (wasOpen) return;
   card.setAttribute('aria-expanded', 'true');
-  const panel = el('div', 'tune-open');
-  const img = el('img');
+  const box = $('tune-dialog-in');
+  box.textContent = '';
+  const head = el('div', 't-head');
+  const titles = el('div');
+  titles.append(el('h3', null, tune.name));
+  if (tune.kind) titles.append(el('p', 'note', tune.kind));
+  const x = el('button', 'close', '×');
+  x.type = 'button';
+  x.setAttribute('aria-label', t('close'));
+  x.addEventListener('click', closeTune);
+  head.append(titles, x);
+  const img = el('img', 't-sheet');
   img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
   img.alt = tune.name;
-  const side = el('div', 't-side');
-  side.append(el('h3', null, tune.name), el('p', 'note', tune.kind || ''));
+  box.append(head, img);
   if (tune.audio) {
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.preload = 'none';
     audio.src = 'assets/audio/' + tune.audio;
-    side.append(audio);
+    box.append(audio);
   }
   const links = el('div', 'links');
   if (tune.session) {
@@ -767,26 +783,17 @@ function openTune(grid, card, tune) {
   const s = el('a', null, t('sheet') + ' >');
   s.href = img.src; s.target = '_blank';
   links.append(s);
-  side.append(links);
-  const x = el('button', 'close', '×');
-  x.type = 'button';
-  x.setAttribute('aria-label', t('close'));
-  x.addEventListener('click', () => { closeTune(); card.focus(); });
-  panel.append(img, side, x);
-  // put the panel under the row the card is in
-  const cards = [...grid.querySelectorAll('.tune-card')];
-  const top = card.offsetTop;
-  let last = card;
-  cards.forEach((c) => { if (c.offsetTop === top) last = c; });
-  last.after(panel);
+  box.append(links);
+  tuneBox.setAttribute('aria-label', tune.name);
+  tuneBox.showModal();
+  x.focus();
 }
-window.addEventListener('resize', () => { if (document.querySelector('.tune-open')) closeTune(); });
 
 function renderAll() {
   renderLists();
   renderKinds();
   renderTeachers();
-  if (!document.querySelector('.tune-open')) renderBook();
+  if (!tuneBox.open) renderBook();
 }
 
 /* ============================================================
