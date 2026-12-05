@@ -820,6 +820,11 @@ function renderTotmHome() {
   a.onclick = () => { currentBook = TUNE_OF_MONTH.book; };
 }
 
+// Only one recording at a time: starting one stops the others.
+document.addEventListener('play', (e) => {
+  document.querySelectorAll('audio, video').forEach((m) => { if (m !== e.target && !m.paused) m.pause(); });
+}, true);
+
 // A tune opens full size over the page (a <dialog>): Esc, the × or a click
 // next to it closes it again.
 const tuneBox = $('tune-dialog');
