@@ -231,6 +231,7 @@ const T = {
     fullOne: 'Sorry, deze is al vol.',
     fullMany: 'Sorry, deze zijn al vol.',
     thanks: 'Dankjewel, we hebben je aanmelding ontvangen! :)',
+    thanksPosted: 'Dankjewel! We houden je op de hoogte van nieuwe sessies. :)',
     alreadyFull: ' (Al vol, dus niet aangemeld: {list}.)',
     errNetwork: 'Je aanmelding kon niet verstuurd worden. Controleer je verbinding en probeer het opnieuw.',
     errGeneric: 'Sorry, er ging iets mis en je aanmelding is niet opgeslagen. Je kunt je ook aanmelden via ' + MAIL + '.',
@@ -282,6 +283,7 @@ const T = {
     fullOne: 'Sorry, this one is already full.',
     fullMany: 'Sorry, these are already full.',
     thanks: "Thank you, we've received your sign-up! :)",
+    thanksPosted: "Thank you! We'll keep you posted about new sessions. :)",
     alreadyFull: ' (Already full, so not signed up: {list}.)',
     errNetwork: "Your sign-up couldn't be sent. Please check your connection and try again.",
     errGeneric: "Sorry, something went wrong and your sign-up wasn't saved. You can also sign up by emailing " + MAIL + '.',
@@ -307,7 +309,8 @@ const EN = {
   photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
   groupAlt: 'A folk session: musicians with fiddle, accordion, guitar, bodhrán and harp around a table',
   comingSessions: 'COMING SESSIONS', aboutSessionsBtn: 'ABOUT OUR SESSIONS',
-  sessionsPageLead: "Click <b>MORE INFO</b> on a session to read more about it. Want to come? Click <b>I'LL JOIN</b> for the sessions you choose and fill in your details at the bottom.",
+  keepPosted: 'Keep me posted about new sessions, even if I can\'t come now',
+  sessionsPageLead: "Click <b>MORE INFO</b> on a session to read more about it. Want to come? Click <b>I'LL JOIN</b> for the sessions you choose and fill in your details at the bottom. Can't make it now? Tick <b>keep me posted</b> at the bottom and we'll email you about new sessions.",
   kindsLead: 'We host different kinds of sessions. Choose one to see what to expect.',
   openTunebook: 'OPEN THE TUNEBOOK',
   comingWorkshops: 'COMING WORKSHOPS',
@@ -884,7 +887,8 @@ function setupForm(form, kind) {
   const show = (cls, text) => { msg.className = 'msg ' + cls; msg.textContent = text; };
   if (kind === 'session') {
     form.addEventListener('change', () => {
-      form.classList.toggle('is-new', (form.querySelector('[name=returning]:checked') || {}).value === 'no');
+      // newcomers, and people who want to be kept posted, give their details
+      form.classList.toggle('is-new', (form.querySelector('[name=returning]:checked') || {}).value === 'no' || form.updates.checked);
     });
   }
   form.addEventListener('submit', async (e) => {
@@ -893,15 +897,16 @@ function setupForm(form, kind) {
     const fd = new FormData(form);
     const v = (k) => String(fd.get(k) || '').trim();
     const ids = fd.getAll('pick');
-    const isNew = kind === 'workshop' || v('returning') === 'no';
-    if (!ids.length) return show('err', t(kind === 'session' ? 'errChooseS' : 'errChooseW'));
-    if (kind === 'session' && !v('returning')) return show('err', t('errReturning'));
+    const posted = kind === 'session' && v('updates') === 'yes';     // "keep me posted", with or without a session
+    const isNew = kind === 'workshop' || v('returning') === 'no' || posted;
+    if (!ids.length && !posted) return show('err', t(kind === 'session' ? 'errChooseS' : 'errChooseW'));
+    if (kind === 'session' && ids.length && !v('returning')) return show('err', t('errReturning'));
     if (!v('name')) { form.name.focus(); return show('err', t('errName')); }
     if (isNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { form.email.focus(); return show('err', t('errEmail')); }
     if (isNew && !v('instrument')) { form.instrument.focus(); return show('err', t('errInstrument')); }
 
     const payload = kind === 'session'
-      ? { events: ids, returning: !isNew, name: v('name'), email: isNew ? v('email') : '', instrument: isNew ? v('instrument') : '',
+      ? { events: ids, updates: posted, returning: v('returning') === 'yes', name: v('name'), email: isNew ? v('email') : '', instrument: isNew ? v('instrument') : '',
           experience: isNew ? v('experience') : '', note: isNew ? v('note') : '', website: v('website') }
       : { kind: 'workshop', workshops: ids, name: v('name'), email: v('email'), instrument: v('instrument'), note: v('note'), website: v('website') };
 
@@ -920,7 +925,7 @@ function setupForm(form, kind) {
         if (res.full && res.full.length) { sessionStorage.removeItem(CACHE_KEY); loadData(); return show('err', t(res.full.length === 1 ? 'fullOne' : 'fullMany')); }
         throw new Error('not saved');
       }
-      show('ok', t('thanks') + (res.full && res.full.length ? t('alreadyFull', { list: res.full.join('; ') }) : ''));
+      show('ok', t(ids.length ? 'thanks' : 'thanksPosted') + (res.full && res.full.length ? t('alreadyFull', { list: res.full.join('; ') }) : ''));
       form.reset();
       form.classList.remove('is-new');
       if (!DEMO) { sessionStorage.removeItem(CACHE_KEY); loadData(); }

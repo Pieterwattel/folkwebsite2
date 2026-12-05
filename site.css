@@ -348,6 +348,9 @@ label.row .row-main { flex: 1; }
 .choice label:has(input:checked) { background: var(--yellow); }
 .choice input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; }
 .signup:not(.is-new) .only-new { display: none; }
+.keep-posted { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 0 12px; padding: .35em .7em; border: 1px solid var(--line); font-weight: 700; cursor: pointer; }
+.keep-posted:has(input:checked) { background: var(--yellow); }
+.keep-posted input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; flex: none; }
 .hp { position: absolute; left: -9999px; }
 .submit {
   flex: none; margin: 0; padding: .8em 1.6em; border: 0; cursor: pointer;
@@ -357,7 +360,7 @@ label.row .row-main { flex: 1; }
 .submit:hover, .submit:focus-visible { background: #5e1520; }
 .submit:disabled { opacity: .65; cursor: progress; }
 /* grey until at least one session / workshop is ticked, then red */
-.signup:not(:has(input[name=pick]:checked)) .submit { background: #a3a3a0; }
+.signup:not(:has(input[name=pick]:checked)):not(:has(input[name=updates]:checked)) .submit { background: #a3a3a0; }
 .msg { margin: 0 0 4px; font-weight: 700; }
 .msg:empty { display: none; }
 .msg.ok { width: fit-content; padding: .1em .3em; background: var(--yellow); }
