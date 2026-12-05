@@ -175,6 +175,8 @@ p { margin: 0 0 1em; }
 .pick { flex: none; display: inline-flex; align-items: center; gap: .45em; cursor: pointer; font-size: .9em; white-space: nowrap; }
 .pick input { width: 1.2em; height: 1.2em; margin: 0; accent-color: var(--maroon); cursor: pointer; }
 .pick input:disabled { cursor: default; }
+.pick:has(.pick-spots) { display: inline-grid; grid-template-columns: auto auto; column-gap: .45em; row-gap: .1em; }
+.pick-spots { grid-column: 2; font-size: .8em; font-weight: 400; color: #666; }
 .pick:has(input:disabled) { color: #999; cursor: default; }
 .row-name { padding: 0 .15em; margin-left: -.15em; }
 .pickrow:has(input:checked) .row-name { background: var(--yellow); }

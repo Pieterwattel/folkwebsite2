@@ -562,6 +562,9 @@ function fillList(box, items, kind, mode) {
       tick.value = x.id;
       tick.disabled = !!x.full;
       pick.append(tick, el('span', null, x.full ? t('full') : t('iJoin')));
+      // sessions: the places left, under IK DOE MEE (workshops show them in the row already)
+      const left = kind === 'session' ? spotsShort(x) : '';
+      if (left) pick.append(el('span', 'pick-spots', left));
       line.append(btn, pick);
       box.append(line, detail);
     } else {   // pick: tick boxes for the sign-up forms
