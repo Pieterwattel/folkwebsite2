@@ -201,7 +201,10 @@ label.row .row-main { flex: 1; }
 /* the group photo: 40% of the window on a computer, centred; room below for the whistle circle */
 .home-photo { position: relative; z-index: 1; padding: 0 var(--pad); }
 .home-photo img { display: block; width: 60vw; height: auto; margin: 0 auto; border-radius: 1em; }
-@media (max-width: 760px) { .home-photo img { width: 100%; } }
+@media (max-width: 760px) {
+  .home-photo img { width: 100%; }
+  .hero { padding-top: 14px; }   /* the title doesn't touch the top of the screen */
+}
 .hero-in { position: relative; width: calc(1600 * var(--h)); height: calc(1260 * var(--h)); margin: 0 auto; }
 .hero-c { position: absolute; border-radius: 50%; background: var(--maroon); }
 .hero-c1 { left: calc(231 * var(--h)); top: calc(177 * var(--h)); width: calc(544 * var(--h)); height: calc(544 * var(--h)); }
@@ -274,17 +277,20 @@ label.row .row-main { flex: 1; }
    SUBPAGES
    ============================================================ */
 .subhead {
+  --sl: max(150px, calc(560 * var(--hs)));   /* where the title starts, right of the circles */
   position: relative; height: calc(472 * var(--hs)); min-height: 130px;
   background: var(--yellow) url(assets/img/header-bg.png) left top / auto 100% no-repeat;
 }
 .subhead-title {
-  position: absolute; left: max(150px, calc(560 * var(--hs))); top: 26%;
+  position: absolute; left: var(--sl); top: 26%;
   color: #fff; text-decoration: none; font-weight: 700;
-  font-size: max(20px, calc(96 * var(--hs))); line-height: 1; white-space: nowrap;
+  font-size: min(max(20px, calc(96 * var(--hs))), calc((100vw - var(--sl) - 64px) / 12.2));   /* always fits on one line */
+  line-height: 1; white-space: nowrap;
 }
 .subhead-page {
-  position: absolute; left: max(150px, calc(560 * var(--hs))); top: 55%; margin: 0;
-  font-weight: 700; font-size: max(28px, calc(110 * var(--hs))); line-height: 1; white-space: nowrap;
+  position: absolute; left: var(--sl); top: 55%; margin: 0;
+  font-weight: 700; font-size: min(max(28px, calc(110 * var(--hs))), calc((100vw - var(--sl) - 12px) / 9));   /* "- about sessions -" fits too */
+  line-height: 1; white-space: nowrap;
 }
 .subnav {
   border-top: max(2px, calc(4 * var(--u))) solid var(--ink);
@@ -416,7 +422,7 @@ label.row .row-main { flex: 1; }
 .foot { position: relative; z-index: 1; }
 .foot .band { background: #fff; }
 .foot-body { background: var(--yellow); text-align: center; padding: calc(120 * var(--u)) 20px calc(130 * var(--u)); }
-.foot-mail { display: inline-block; color: var(--ink); font-weight: 700; font-size: max(20px, calc(62 * var(--u))); text-decoration: none; word-break: break-all; }
+.foot-mail { display: inline-block; color: var(--ink); font-weight: 700; font-size: min(max(20px, calc(62 * var(--u))), calc((100vw - 40px) / 15)); text-decoration: none; overflow-wrap: anywhere; }   /* the address fits on one line */
 .foot-mail:hover { color: var(--maroon); }
 .foot-body p { margin: .8em 0 0; }
 
