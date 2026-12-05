@@ -210,8 +210,8 @@ label.row .row-main { flex: 1; }
 .hero-photo { min-height: 260px; }
 .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
 /* the next session: a red circle with the whistle on the left, over the edge of the photo */
-.next { --inst: 190px; --inst-left: max(-40px, calc(var(--side) - 40px)); position: relative; padding: 22px var(--pad) max(40px, calc(80 * var(--u))) calc(var(--inst-left) + var(--inst) + 30px); min-height: 220px; }
-.next-inst { position: absolute; left: var(--inst-left); top: -14px; z-index: 3; width: var(--inst); height: var(--inst); border-radius: 50%; background: var(--maroon); display: flex; align-items: center; justify-content: center; }
+.next { --inst: 190px; --inst-left: 28px; position: relative; padding: 22px var(--pad) max(40px, calc(80 * var(--u))) calc(var(--inst-left) + var(--inst) + 30px); min-height: 160px; }
+.next-inst { position: absolute; left: var(--inst-left); top: calc(var(--inst) / -2);   /* its middle is on the edge of the photo */ z-index: 3; width: var(--inst); height: var(--inst); border-radius: 50%; background: var(--maroon); display: flex; align-items: center; justify-content: center; }
 .next-inst img { width: 62%; height: 62%; object-fit: contain; transform: rotate(-8deg); }
 .next-title { text-align: right; font-size: clamp(26px, 2.7vw, 36px); line-height: 1.1; text-transform: uppercase; margin: 0 0 18px; }
 .next-card { display: flex; align-items: center; gap: 28px; border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; }
@@ -227,8 +227,8 @@ label.row .row-main { flex: 1; }
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero-text { padding: 26px 18px 28px; }
   .hero-name { font-size: 58px; }
-  .next { --inst: 120px; --inst-left: -30px; padding-left: 18px; min-height: 0; }
-  .next-title { min-height: 92px; padding-top: 12px; }
+  .next { --inst: 120px; --inst-left: -22px; padding-left: 18px; min-height: 0; }   /* a little past the edge of the screen */
+  .next-title { min-height: 50px; padding-top: 6px; }
   .hero-photo { min-height: 0; }
   .hero-photo img { height: 250px; }
   .next-card { flex-wrap: wrap; gap: 14px 18px; padding: 16px; }
