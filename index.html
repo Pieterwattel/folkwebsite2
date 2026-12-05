@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=32">
+<link rel="stylesheet" href="site.css?v=33">
 </head>
 <!--
   One page with several views, chosen by the address:
@@ -138,12 +138,21 @@
     <form id="form-sessions" class="signup" novalidate>
       <div class="band"><h2 data-i18n="comingSessions">KOMENDE SESSIES</h2></div>
       <div class="sec-body">
-        <p class="lead" data-i18n="sessionsPageLead">Klik op <b>MEER INFO</b> bij een sessie om er meer over te lezen. Wil je komen? Klik op <b>IK DOE MEE</b> bij de sessies van je keuze en vul onderaan je gegevens in. Kun je nu niet? Vink onderaan <b>houd me op de hoogte</b> aan, dan mailen we je over nieuwe sessies.</p>
+        <p class="lead" data-i18n="sessionsPageLead">Klik op <b>MEER INFO</b> bij een sessie om er meer over te lezen. Wil je komen? Klik op <b>IK DOE MEE</b> bij de sessies van je keuze en vul onderaan je gegevens in. Kun je nu niet? Kies dan <b>houd me op de hoogte</b> onder de sessies.</p>
         <div id="sessions-list" class="rows"></div>
+        <!-- "keep me posted": the last line of the list, chosen like a session -->
+        <div class="rows">
+          <div class="pickrow keep-row">
+            <div class="row"><span class="row-main">
+              <span class="row-title"><span class="row-name" data-i18n="keepTitle">Houd me op de hoogte</span></span>
+              <span class="row-sub" data-i18n="keepSub">Kun je nu niet? Dan mailen we je als er nieuwe sessies zijn.</span>
+            </span></div>
+            <label class="pick"><input type="checkbox" name="updates" value="yes"> <span data-i18n="keepPick">JA GRAAG</span></label>
+          </div>
+        </div>
       </div>
       <!-- the form: a band that stays at the bottom of the screen while you look -->
       <div class="panel">
-        <label class="keep-posted"><input type="checkbox" name="updates" value="yes"> <span data-i18n="keepPosted">Houd me op de hoogte van nieuwe sessies, ook als ik nu niet kan</span></label>
         <div class="f-row f-first">
           <fieldset class="field">
             <legend data-i18n="fReturning">Ben je al eens bij een sessie van ons geweest?</legend>
@@ -258,6 +267,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=30"></script>
+<script src="site.js?v=31"></script>
 </body>
 </html>

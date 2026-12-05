@@ -354,9 +354,7 @@ label.row .row-main { flex: 1; }
 .choice label:has(input:checked) { background: var(--yellow); }
 .choice input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; }
 .signup:not(.is-new) .only-new { display: none; }
-.keep-posted { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 0 12px; padding: .35em .7em; border: 1px solid var(--line); font-weight: 700; cursor: pointer; }
-.keep-posted:has(input:checked) { background: var(--yellow); }
-.keep-posted input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; flex: none; }
+.keep-row .row-main > span { display: block; }
 .hp { position: absolute; left: -9999px; }
 .submit {
   flex: none; margin: 0; padding: .8em 1.6em; border: 0; cursor: pointer;
