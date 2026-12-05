@@ -120,7 +120,7 @@ const BOOKS = [
     name: { nl: 'Ierse sessie', en: 'Irish session' },
     pdf: 'assets/The-Dutch-Session-Tunebook-2nd-ed.pdf',
     levels: [
-      { name: 'Level I', note: { nl: 'worden altijd allemaal gespeeld', en: 'always all played' }, tunes: [
+      { name: 'Level I', note: { nl: 'spelen we op deze sessie altijd allemaal', en: 'always all played at this session' }, tunes: [
         { name: 'Inisheer', img: 'Inisheer.png', session: 211, audio: 'inisheer.mp3', kind: 'waltz · G' },
         { name: 'The Kesh', img: 'The Kesh.png', session: 55, audio: 'kesh.mp3', kind: 'jig · G' },
         { name: "Egan's Polka", img: "Egan's polka.png", session: 39, audio: 'egans-polka.mp3', kind: 'polka · D' }
@@ -145,6 +145,17 @@ const BOOKS = [
     ]
   }
 ];
+
+// The tune of the month: shown at the top of the tunebook, marked in it and
+// on the home page. Change `name` (as written in BOOKS) and the text each month.
+const TUNE_OF_MONTH = {
+  book: 'irish',
+  name: 'Vankarin',
+  text: {
+    nl: 'Deze maand leren we samen <b>Vankarin</b>, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.',
+    en: 'This month we learn <b>Vankarin</b> together, a Swedish slängpolska. Listen to it a few times, play along with the recording, and we will play it at the next session.'
+  }
+};
 
 // Add ?demo to the address to see example sessions and workshops.
 const DEMO = /[?&]demo\b/.test(location.search);
@@ -196,6 +207,9 @@ const T = {
     lKind: 'Soort sessie', lTunes: 'Tunes', lTeacher: 'Docent', lLevel: 'Niveau', lBring: 'Neem mee',
     readKind: 'lees meer over de {x}',
     seeBook: 'bekijk het tunebook',
+    totm: 'TUNE VAN DE MAAND',
+    totmOpen: 'BLADMUZIEK GROOT BEKIJKEN ›',
+    totmHome: 'Tune van de maand: {x}. Luister en speel mee ›',
     with: 'met {name}',
     level: 'Niveau: {x}',
     bring: 'Neem mee: {x}',
@@ -245,6 +259,9 @@ const T = {
     lKind: 'Kind of session', lTunes: 'Tunes', lTeacher: 'Teacher', lLevel: 'Level', lBring: 'Bring',
     readKind: 'read more about the {x}',
     seeBook: 'open the tunebook',
+    totm: 'TUNE OF THE MONTH',
+    totmOpen: 'VIEW THE SHEET MUSIC LARGE ›',
+    totmHome: 'Tune of the month: {x}. Listen and play along ›',
     with: 'with {name}',
     level: 'Level: {x}',
     bring: 'Bring: {x}',
@@ -709,10 +726,14 @@ function renderBook() {
   $('book-pdf').href = book.pdf;
   const box = $('book');
   box.textContent = '';
+  const totm = tuneOfMonth();
+  if (totm && book.id === TUNE_OF_MONTH.book) box.append(totmBlock(totm));
   book.levels.forEach((lv, i) => {
     const sec = el('div', 'level' + (i % 2 ? '' : ' grey'));
     const band = el('div', 'band');
-    band.append(el('h2', null, lv.name.toUpperCase() + (lv.note ? '  ·  ' + L(lv.note) : '')));
+    const h2 = el('h2', null, lv.name.toUpperCase());
+    if (lv.note) h2.append('  ', el('span', 'band-note', L(lv.note)));
+    band.append(h2);
     const body = el('div', 'sec-body');
     const grid = el('div', 'tune-grid');
     lv.tunes.forEach((tune) => {
@@ -726,6 +747,7 @@ function renderBook() {
       const name = el('span', 'tune-name', tune.name);
       if (tune.audio) name.append(el('span', 'has-audio'));
       card.append(img, name);
+      if (tune === totm) { card.classList.add('is-totm'); card.prepend(el('span', 'totm-mark', '★ ' + t('totm'))); }
       card.addEventListener('click', () => openTune(grid, card, tune));
       grid.append(card);
     });
@@ -733,6 +755,69 @@ function renderBook() {
     sec.append(band, body);
     box.append(sec);
   });
+}
+
+function tuneOfMonth() {
+  const book = BOOKS.find((b) => b.id === TUNE_OF_MONTH.book);
+  if (!book) return null;
+  for (const lv of book.levels) {
+    const tune = lv.tunes.find((x) => x.name === TUNE_OF_MONTH.name);
+    if (tune) return tune;
+  }
+  return null;
+}
+
+// The yellow block at the top of the tunebook: title and text, the sheet
+// music, then the recording and a button to see it full size.
+function totmBlock(tune) {
+  const sec = el('div', 'totm');
+  const band = el('div', 'band');
+  band.append(el('h2', null, '★ ' + t('totm')));
+  const body = el('div', 'sec-body');
+  const head = el('div', 'totm-head');
+  head.append(el('h3', null, tune.name));
+  if (tune.kind) head.append(el('p', 'note', tune.kind));
+  const p = el('p', 'totm-text');
+  p.innerHTML = L(TUNE_OF_MONTH.text);     // our own text, with <b>
+  const sheet = el('button', 'totm-sheet');
+  sheet.type = 'button';
+  sheet.setAttribute('aria-label', t('totmOpen'));
+  const img = el('img');
+  img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
+  img.alt = tune.name;
+  sheet.append(img);
+  const open = el('button', 'btn btn-fill', t('totmOpen'));
+  open.type = 'button';
+  const show = () => {
+    const card = document.querySelector('.tune-card.is-totm');
+    if (card) openTune(null, card, tune);
+  };
+  sheet.addEventListener('click', show);
+  open.addEventListener('click', show);
+  body.append(head, p, sheet);
+  if (tune.audio) {
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'none';
+    audio.src = 'assets/audio/' + tune.audio;
+    body.append(audio);
+  }
+  const btns = el('div', 'btns');
+  btns.append(open);
+  body.append(btns);
+  sec.append(band, body);
+  return sec;
+}
+
+// The link on the home page.
+function renderTotmHome() {
+  const a = $('totm-home');
+  const tune = tuneOfMonth();
+  a.hidden = !tune;
+  if (!tune) return;
+  a.textContent = '';
+  a.append(el('span', 'totm-star', '★'), el('span', null, t('totmHome', { x: tune.name })));
+  a.onclick = () => { currentBook = TUNE_OF_MONTH.book; };
 }
 
 // A tune opens full size over the page (a <dialog>): Esc, the × or a click
@@ -755,6 +840,7 @@ function openTune(grid, card, tune) {
   box.textContent = '';
   const head = el('div', 't-head');
   const titles = el('div');
+  if (tune === tuneOfMonth()) titles.append(el('p', 'totm-label', '★ ' + t('totm')));
   titles.append(el('h3', null, tune.name));
   if (tune.kind) titles.append(el('p', 'note', tune.kind));
   const x = el('button', 'close', '×');
@@ -794,6 +880,7 @@ function renderAll() {
   renderKinds();
   renderTeachers();
   if (!tuneBox.open) renderBook();
+  renderTotmHome();
 }
 
 /* ============================================================
