@@ -444,12 +444,14 @@ let data = { events: [], workshops: [] };
 let state = 'loading';    // loading | ok | error
 const CACHE_KEY = 'folkData2';
 
+// The lists say "Laden…" until the sheet has answered, so you never see
+// (and tick) sessions that are out of date. The last answer is only used
+// when the sheet can't be reached.
 async function loadData() {
   if (DEMO) { data = DEMO_DATA; state = 'ok'; renderAll(); return; }
-  try {
-    const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-    if (c && Date.now() - c.time < 10 * 60 * 1000) { data = c.data; state = 'ok'; renderAll(); }
-  } catch (e) {}
+  data = { events: [], workshops: [] };
+  state = 'loading';
+  renderAll();
   try {
     const res = await fetch(SCRIPT_URL);
     const json = await res.json();
@@ -458,7 +460,10 @@ async function loadData() {
     state = 'ok';
     try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data })); } catch (e) {}
   } catch (err) {
-    if (state !== 'ok') state = 'error';
+    let c = null;
+    try { c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
+    if (c && Date.now() - c.time < 10 * 60 * 1000) { data = c.data; state = 'ok'; }
+    else state = 'error';
   }
   renderAll();
 }
