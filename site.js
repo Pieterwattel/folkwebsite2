@@ -366,7 +366,12 @@ $('lang').addEventListener('click', () => {
    3. Views
    ============================================================ */
 
-const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'tunes', 'over-ons', 'contact'];
+// The teachers are not shown yet: no Docenten page, and no teacher photo or bio
+// with a workshop. To show them again, set this to true and put the two
+// Docenten links back in the menus in index.html.
+const SHOW_TEACHERS = false;
+const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'tunes', 'over-ons', 'contact']
+  .filter((p) => SHOW_TEACHERS || p !== 'docenten');
 // the title and the line under it, at the top of each page
 const PAGE_HEAD = {
   sessies: { nl: ['Sessies', 'Kies je sessies en meld je onderaan aan.'], en: ['Sessions', 'Choose your sessions and sign up at the bottom.'] },
@@ -641,7 +646,7 @@ function sessionDetail(ev) {
 
 function workshopDetail(ws) {
   const d = el('div', 'detail');
-  const teacher = teacherOf(ws.teacher);
+  const teacher = SHOW_TEACHERS ? teacherOf(ws.teacher) : null;
   if (teacher) {
     const fig = el('div', 'teacher');
     fig.append(face(teacher), el('span', null, teacher.name));
