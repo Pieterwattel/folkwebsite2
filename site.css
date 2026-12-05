@@ -195,7 +195,8 @@ label.row .row-main { flex: 1; }
    only the next session. Everything else is in the menu. */
 .kicker { margin: 0 0 12px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--maroon); }
 .hero { display: grid; grid-template-columns: 1fr 1fr; background: var(--yellow); min-height: min(560px, calc(100vh - 64px)); }
-.hero-text { display: flex; flex-direction: column; justify-content: center; padding: 40px 48px 120px var(--pad); }   /* room at the bottom for the top half of the whistle circle */
+.hero-text { display: flex; flex-direction: column; justify-content: center; padding: 40px 48px 52px var(--pad); }
+.hero-text > * { z-index: 4; }   /* the text and buttons stay on top of the whistle circle */
 /* the name in big white letters, with two red circles behind it (sizes in em, so they grow with the letters) */
 .hero-name { position: relative; font-size: clamp(48px, 6vw, 86px); margin: 0 0 .3em; }
 .hero-name h1 { position: relative; color: #fff; font-size: 1em; line-height: .98; letter-spacing: -.01em; text-transform: uppercase; }
@@ -223,6 +224,14 @@ label.row .row-main { flex: 1; }
 .next-info b { display: block; color: var(--ink); font-size: 1.25em; }
 .next-info span { display: block; }
 .next-info .next-full { color: var(--maroon); font-weight: 700; }
+/* a half-wide window: a bit more room for the text, so the two buttons stay side by side */
+@media (min-width: 761px) and (max-width: 1150px) {
+  .hero { grid-template-columns: 11fr 9fr; }
+  .hero-text { padding-right: 30px; }
+  .hero-btns .btn { padding: 8px 14px; font-size: 14px; }
+  .next { --inst: 160px; --inst-left: 20px; }
+  .next-card { gap: 20px; padding: 18px 20px; }
+}
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero-text { padding: 26px 18px 28px; }
