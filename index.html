@@ -8,16 +8,18 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=34">
+<link rel="stylesheet" href="site.css?v=35">
 </head>
 <!--
   One page with several views, chosen by the address:
-    (none)               home
+    (none)               home: title, group photo and the menu to the pages
     #sessies             coming sessions (click one for more) and signing up for them
     #over-sessies        what the kinds of sessions are like
     #workshops           coming workshops (click one for more) and signing up for them
     #docenten            teachers
     #tunes               tunebooks
+    #over-ons            about us
+    #contact             contact
   Dutch texts are in this file; English ones are in site.js (EN).
   Elements with data-i18n="key" are switched by the language button.
   Sessions, workshops, session kinds, teachers and tunebooks are filled in by site.js.
@@ -26,24 +28,9 @@
 
 <button id="lang" class="lang" type="button" aria-label="translate to English">EN</button>
 
-<!-- menu that stays at the top once you scroll past the header -->
+<!-- bar that stays at the top once you scroll past the header of a page -->
 <nav id="topbar" class="topbar" aria-label="Menu">
   <a class="tb-title" href="#" data-top="home">FOLK MUZIEK UTRECHT</a>
-  <span class="tb-links tb-home">
-    <a href="#home-sessies" data-i18n="navSessions">SESSIES</a>
-    <a href="#home-workshops" data-i18n="navWorkshops">WORKSHOPS</a>
-    <a href="#home-docenten" data-i18n="navTeachers">DOCENTEN</a>
-    <a href="#over-ons" data-i18n="navAbout">OVER ONS</a>
-    <a href="#contact">CONTACT</a>
-  </span>
-  <span class="tb-links tb-sub">
-    <a href="#sessies" data-i18n="navSessions">SESSIES</a>
-    <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a>
-    <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a>
-    <a href="#tunes" data-i18n="navTunes">TUNES</a>
-    <a href="#over-ons" data-i18n="navAbout">OVER ONS</a>
-    <a href="#contact">CONTACT</a>
-  </span>
   <a class="tb-up" href="#" data-top="up" aria-label="naar boven">&uarr;</a>
 </nav>
 
@@ -61,61 +48,11 @@
       <img src="assets/img/group-photo.jpg" width="1600" height="472" alt="Een folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond een tafel" data-i18n-alt="groupAlt">
     </div>
     <nav class="hero-nav">
-      <a href="#home-sessies" data-i18n="navSessions">SESSIES</a> / <a href="#home-workshops" data-i18n="navWorkshops">WORKSHOPS</a> / <a href="#home-docenten" data-i18n="navTeachers">DOCENTEN</a> /<br>
+      <a href="#sessies" data-i18n="navSessions">SESSIES</a> / <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a> / <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a> /<br>
       <a href="#over-ons" data-i18n="navAbout">OVER ONS</a> / <a href="#contact">CONTACT</a>
     </nav>
   </header>
 
-  <section id="home-sessies" class="sec sec-sessions">
-    <div class="circle c-whistle"><img class="inst" src="assets/img/whistle.png" alt=""></div>
-    <div class="band band-r"><h2 data-i18n="navSessions">SESSIES</h2></div>
-    <div class="sec-body">
-      <div class="shape shape-whistle" aria-hidden="true"></div>
-      <p class="lead rows" data-i18n="sessionsLead">We organiseren verschillende soorten sessies, op verschillende plekken in Utrecht. Bekijk welke er zijn en wanneer de volgende is.</p>
-      <div class="btns">
-        <a class="btn btn-fill" href="#sessies" data-i18n="seeAndJoin">BEKIJKEN &amp; AANMELDEN &rsaquo;</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="home-workshops" class="sec sec-workshops grey">
-    <div class="circle c-violin"><img class="inst" src="assets/img/violin.png" alt=""></div>
-    <div class="band"><h2 data-i18n="navWorkshops">WORKSHOPS</h2></div>
-    <div class="sec-body">
-      <div class="shape shape-violin" aria-hidden="true"></div>
-      <p class="lead rows" data-i18n="workshopsLead">Naast de sessies geven we ook workshops, over een instrument, een stijl of een paar tunes. Bekijk wat er op de planning staat.</p>
-      <div class="btns">
-        <a class="btn btn-fill" href="#workshops" data-i18n="seeAndJoin">BEKIJKEN &amp; AANMELDEN &rsaquo;</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="home-docenten" class="sec sec-teachers">
-    <div class="circle c-bodhran"><img class="inst" src="assets/img/bodhran.png" alt=""></div>
-    <div class="circle c-bodhran2"></div>
-    <div class="band"><h2 data-i18n="navTeachers">DOCENTEN</h2></div>
-    <div class="sec-body">
-      <div class="shape shape-bodhran" aria-hidden="true"></div>
-      <p class="lead" data-i18n="teachersLead">De mensen die bij onze sessies spelen, geven ook les en workshops. Lees wie ze zijn en neem direct contact op.</p>
-      <div class="btns">
-        <a class="btn btn-fill" href="#docenten" data-i18n="seeTeachers">BEKIJK DE DOCENTEN &rsaquo;</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="over-ons" class="sec sec-about grey">
-    <div class="circle c-guitar"><img class="inst" src="assets/img/guitar.png" alt=""></div>
-    <div class="band band-c"><h2 data-i18n="navAbout">OVER ONS</h2></div>
-    <div class="sec-body">
-      <p data-i18n="about1">Hoi! Wij zijn Pieter en Boet. Folkmuziek is een heel sociale en gastvrije manier om samen muziek te maken, en het heeft ons veel plezier gebracht. Dat willen we graag delen met de mensen om ons heen.</p>
-      <img class="about-photo" src="assets/img/pieter-en-boet.jpg" width="458" height="300" alt="Boet (accordeon) en Pieter (gitaar) spelen op een podium" data-i18n-alt="photoAlt">
-      <p data-i18n="about2">We zijn allebei actief in de volksmuziek in Nederland. We spelen vaak samen en in verschillende bands, en doen optredens door het hele land. Pieter (gitaar) speelt in Odevare en heeft gestudeerd aan het Utrechts Conservatorium. Boet speelt bouzouki en accordeon in Celtic Constellation. Daarnaast hebben we ervaring in het geven van lessen. Maar we zoeken ook naar een andere, speelse manier om de muziek te delen: samen een beetje uitzoeken en ontdekken, en een sessie is daar de perfecte setting voor.</p>
-      <div class="about-bottom">
-        <div class="shape shape-guitar" aria-hidden="true"></div>
-        <p data-i18n="about3">Voorlopig doen we het met z'n tweeën, maar we zouden het graag zien groeien: meer sessies, op meer plekken, en meer mensen die deze muziek ontdekken. Klinkt dat goed? Kom met ons spelen!</p>
-      </div>
-    </div>
-  </section>
 </div>
 
 <!-- ===================== SUBPAGES ===================== -->
@@ -123,15 +60,8 @@
   <header class="subhead">
     <a class="subhead-title" href="#">FOLK MUZIEK UTRECHT</a>
     <p class="subhead-page">- <span id="page-name">sessies</span> -</p>
+    <img id="page-inst" class="subhead-inst" src="assets/img/whistle.png" alt="">
   </header>
-  <nav class="subnav">
-    <a href="#" data-i18n="navHome">HOME</a><span>·</span>
-    <a href="#sessies" data-i18n="navSessions">SESSIES</a><span>·</span>
-    <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a><span>·</span>
-    <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a><span>·</span>
-    <a href="#tunes" data-i18n="navTunes">TUNES</a><span>·</span>
-    <a href="#over-ons" data-i18n="navAbout">OVER ONS</a>
-  </nav>
 
   <!-- coming sessions: look and sign up on the same page -->
   <section class="page" data-page="sessies">
@@ -252,13 +182,30 @@
     </div>
     <div id="book"></div>
   </section>
+  <!-- about us -->
+  <section class="page" data-page="over-ons">
+    <div class="sec-body">
+      <p data-i18n="about1">Hoi! Wij zijn Pieter en Boet. Folkmuziek is een heel sociale en gastvrije manier om samen muziek te maken, en het heeft ons veel plezier gebracht. Dat willen we graag delen met de mensen om ons heen.</p>
+      <img class="about-photo" src="assets/img/pieter-en-boet.jpg" width="458" height="300" alt="Boet (accordeon) en Pieter (gitaar) spelen op een podium" data-i18n-alt="photoAlt">
+      <p data-i18n="about2">We zijn allebei actief in de volksmuziek in Nederland. We spelen vaak samen en in verschillende bands, en doen optredens door het hele land. Pieter (gitaar) speelt in Odevare en heeft gestudeerd aan het Utrechts Conservatorium. Boet speelt bouzouki en accordeon in Celtic Constellation. Daarnaast hebben we ervaring in het geven van lessen. Maar we zoeken ook naar een andere, speelse manier om de muziek te delen: samen een beetje uitzoeken en ontdekken, en een sessie is daar de perfecte setting voor.</p>
+      <p data-i18n="about3">Voorlopig doen we het met z'n tweeën, maar we zouden het graag zien groeien: meer sessies, op meer plekken, en meer mensen die deze muziek ontdekken. Klinkt dat goed? Kom met ons spelen!</p>
+    </div>
+  </section>
+
+  <!-- contact -->
+  <section class="page page-contact" data-page="contact">
+    <div class="foot-body">
+      <a class="foot-mail" href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>
+      <p data-i18n="footText">Vragen, ideeën, of wil je helpen het te laten groeien? Stuur ons een bericht.</p>
+    </div>
+  </section>
 </div>
 
 <!-- a tune from the tunebook, opened over the page (filled by site.js) -->
 <dialog id="tune-dialog" class="tune-dialog"><div id="tune-dialog-in" class="tune-dialog-in"></div></dialog>
 
 <!-- ===================== FOOTER ===================== -->
-<footer id="contact" class="foot">
+<footer id="footer" class="foot">
   <div class="band"><h2>CONTACT</h2></div>
   <div class="foot-body">
     <a class="foot-mail" href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>
@@ -266,6 +213,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=34"></script>
+<script src="site.js?v=35"></script>
 </body>
 </html>

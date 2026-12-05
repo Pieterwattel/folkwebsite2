@@ -6,7 +6,7 @@
      5. lists: home, sessions page, workshops page, sign-up pages
      6. kinds of session, teachers, tunebooks
      7. sign-up forms
-     8. instruments that tilt while scrolling (home) */
+     8. the instrument at the top of a page tilts while scrolling */
 
 /* ============================================================
    1. Settings and content
@@ -192,7 +192,7 @@ const T = {
     langLabel: 'translate to English',
     toTop: 'naar boven',
     pages: { sessies: 'sessies', 'over-sessies': 'over sessies', workshops: 'workshops', docenten: 'docenten',
-             tunes: 'tunes' },
+             tunes: 'tunes', 'over-ons': 'over ons', contact: 'contact' },
     loading: 'Laden…',
     noSessions: 'Er zijn nu geen sessies gepland. Kijk binnenkort weer!',
     noWorkshops: 'Er zijn nu geen workshops gepland. Kijk binnenkort weer!',
@@ -244,7 +244,7 @@ const T = {
     langLabel: 'vertaal naar Nederlands',
     toTop: 'to the top',
     pages: { sessies: 'sessions', 'over-sessies': 'about sessions', workshops: 'workshops', docenten: 'teachers',
-             tunes: 'tunes' },
+             tunes: 'tunes', 'over-ons': 'about us', contact: 'contact' },
     loading: 'Loading…',
     noSessions: 'No sessions planned right now. Check back soon!',
     noWorkshops: 'No workshops planned right now. Check back soon!',
@@ -362,7 +362,12 @@ $('lang').addEventListener('click', () => {
    3. Views
    ============================================================ */
 
-const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'tunes'];
+const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'tunes', 'over-ons', 'contact'];
+// the instrument in the red circle at the top of each page
+const PAGE_INST = {
+  sessies: 'whistle', 'over-sessies': 'whistle', workshops: 'violin', docenten: 'bodhran',
+  tunes: 'violin', 'over-ons': 'guitar', contact: 'guitar'
+};
 // old addresses of the sign-up pages: signing up is now on the page itself
 const OLD = { 'aanmelden-sessie': 'sessies', 'aanmelden-workshop': 'workshops' };
 let currentPage = null;
@@ -379,10 +384,9 @@ function showView() {
   if (page) {
     document.querySelectorAll('.page').forEach((s) => { s.hidden = s.dataset.page !== page; });
     $('page-name').textContent = T[lang].pages[page];
-    document.querySelectorAll('.subnav a').forEach((a) => {
-      const target = a.getAttribute('href').slice(1);
-      a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies'));
-    });
+    $('page-inst').src = 'assets/img/' + PAGE_INST[page] + '.png';
+    $('page-inst').className = 'subhead-inst inst-' + PAGE_INST[page];
+    $('footer').hidden = page === 'contact';   // the contact page is the footer already
   }
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
   updateTopbar();
@@ -390,7 +394,7 @@ function showView() {
 
 // The menu bar at the top shows once the header is out of view.
 function updateTopbar() {
-  const head = currentPage ? document.querySelector('.subnav') : document.querySelector('.hero');
+  const head = currentPage ? document.querySelector('.subhead') : document.querySelector('.hero');
   $('topbar').classList.toggle('show', head.getBoundingClientRect().bottom < 0);
 }
 window.addEventListener('scroll', updateTopbar, { passive: true });
@@ -416,8 +420,8 @@ if (location.hash && !PAGES.includes(decodeURIComponent(location.hash.slice(1)))
   history.replaceState(null, '', location.pathname + location.search);
 }
 
-// Links to a place on the home page or the footer (#home-sessies, #over-ons,
-// #contact ...) just scroll there and leave the address alone.
+// Links to a place on a page (not a page itself) just scroll there and leave
+// the address alone.
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#"]');
   if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -959,7 +963,7 @@ setupForm($('form-sessions'), 'session');
 setupForm($('form-workshops'), 'workshop');
 
 /* ============================================================
-   8. Instruments tilt in small steps while scrolling (home)
+   8. The instrument at the top of a page tilts in small steps while scrolling
    ============================================================ */
 
 // Same as on the old site: each instrument jumps straight to its next angle
@@ -968,7 +972,7 @@ setupForm($('form-workshops'), 'workshop');
 (function wobble() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const arcs = [[-6, 8, -2, 5, -8, 1, 7, -4, 3, -7], [-8, 3, -5, 8, -2, 6, -7, 1, 7, -4], [5, -7, 2, -4, 8, -1, -6, 4, -3, 6], [-4, 6, -8, 2, 5, -6, 1, 7, -3, 3]];
-  const items = [...document.querySelectorAll('#home .inst')].map((el, i) => (
+  const items = [...document.querySelectorAll('.subhead-inst')].map((el, i) => (
     { el: el, arc: arcs[i % 4], stride: [66, 80, 60, 90][i % 4], offset: [4, 0, 2, 6][i % 4] }));
   if (!items.length) return;
   let last = window.scrollY;
@@ -983,7 +987,7 @@ setupForm($('form-workshops'), 'workshop');
     const delta = scroll - last;
     last = scroll;
     lastTime = now;
-    if (currentPage) return;
+    if (!currentPage) return;
     const fast = Math.abs(delta) / gap > 0.8;
     if (scroll <= 0) progress.fill(0);
     else items.forEach((item, i) => {
