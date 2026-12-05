@@ -208,7 +208,7 @@ const T = {
     lKind: 'Soort sessie', lTunes: 'Tunes', lTeacher: 'Docent', lLevel: 'Niveau', lBring: 'Neem mee',
     readKind: 'lees meer over de {x}',
     seeBook: 'bekijk het tunebook',
-    totm: 'TUNE VAN DE MAAND',
+    totm: 'Tune van de maand',
     totmOpen: 'BLADMUZIEK GROOT BEKIJKEN ›',
     with: 'met {name}',
     level: 'Niveau: {x}',
@@ -261,7 +261,7 @@ const T = {
     lKind: 'Kind of session', lTunes: 'Tunes', lTeacher: 'Teacher', lLevel: 'Level', lBring: 'Bring',
     readKind: 'read more about the {x}',
     seeBook: 'open the tunebook',
-    totm: 'TUNE OF THE MONTH',
+    totm: 'Tune of the month',
     totmOpen: 'VIEW THE SHEET MUSIC LARGE ›',
     with: 'with {name}',
     level: 'Level: {x}',
@@ -322,7 +322,7 @@ const EN = {
   comingWorkshops: 'COMING WORKSHOPS',
   workshopsPageLead: "Click <b>MORE INFO</b> to see what a workshop is about and who teaches it. Want to join? Click <b>I'LL JOIN</b> and fill in your details at the bottom.",
   teachersPageLead: 'Looking for lessons, or a workshop for your group? These are the teachers who play at our sessions. Get in touch with whoever suits you.',
-  teachWithUs: 'TEACH WITH US?',
+  teachWithUs: 'Teach with us?',
   teachWithUsText: "Do you play folk music and would you like to give a workshop? We'd love to hear from you at " + MAILA + '.',
   yourDetails: 'YOUR DETAILS',
   fName: 'Name *', fReturning: 'Have you been to one of our sessions before?', yes: 'Yes', newHere: "No, I'm new",
@@ -693,7 +693,7 @@ function renderKinds() {
   tabs($('kind-tabs'), KINDS, currentKind, (id) => { currentKind = id; renderKinds(); });
   $('kind-tabs').hidden = KINDS.length < 2;
   const kind = KINDS.find((k) => k.id === currentKind) || KINDS[0];
-  $('kind-name').textContent = L(kind.name).toUpperCase();
+  $('kind-name').textContent = L(kind.name);
   const box = $('kind-info');
   box.textContent = '';
   L(kind.info).forEach(([h, ps]) => {
@@ -723,9 +723,9 @@ function renderTeachers() {
   const list = $('teachers-list');
   list.textContent = '';
   TEACHERS.forEach((tc, i) => {
-    const block = el('div', 'teacher-block' + (i % 2 ? ' flip grey' : ''));
+    const block = el('div', 'teacher-block' + (i % 2 ? ' flip' : ' grey'));
     const band = el('div', 'band');
-    band.append(el('h2', null, tc.name.toUpperCase()));
+    band.append(el('h2', null, tc.name));
     const body = el('div', 'sec-body');
     const text = el('div', 't-text');
     // only the instruments; the rest opens with "meer over ..."
@@ -751,6 +751,7 @@ function renderTeachers() {
     block.append(band, body);
     list.append(block);
   });
+  $('teach-with-us').classList.toggle('grey', TEACHERS.length % 2 === 0);   // the next colour in turn
 }
 
 function renderBook() {
@@ -760,11 +761,12 @@ function renderBook() {
   const box = $('book');
   box.textContent = '';
   const totm = tuneOfMonth();
-  if (totm && book.id === TUNE_OF_MONTH.book) box.append(totmBlock(totm));
+  const hasTotm = totm && book.id === TUNE_OF_MONTH.book;
+  if (hasTotm) box.append(totmBlock(totm));
   book.levels.forEach((lv, i) => {
-    const sec = el('div', 'level' + (i % 2 ? '' : ' grey'));
+    const sec = el('div', 'level' + ((i + (hasTotm ? 0 : 1)) % 2 ? ' grey' : ''));
     const band = el('div', 'band');
-    const h2 = el('h2', null, lv.name.toUpperCase());
+    const h2 = el('h2', null, lv.name);
     if (lv.note) h2.append('  ', el('span', 'band-note', L(lv.note)));
     band.append(h2);
     const body = el('div', 'sec-body');
@@ -803,7 +805,7 @@ function tuneOfMonth() {
 // The yellow block at the top of the tunebook: title and text, the sheet
 // music, then the recording and a button to see it full size.
 function totmBlock(tune) {
-  const sec = el('div', 'totm');
+  const sec = el('div', 'totm grey');
   const band = el('div', 'band');
   band.append(el('h2', null, '★ ' + t('totm')));
   const body = el('div', 'sec-body');

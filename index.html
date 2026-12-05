@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=38">
+<link rel="stylesheet" href="site.css?v=40">
 </head>
 <!--
   One page with several views, chosen by the address:
@@ -29,7 +29,7 @@
 <!-- the menu bar: always at the top, on every page -->
 <header id="topbar" class="site-top">
   <a class="brand" href="#" data-top="home"><span class="brand-dot" aria-hidden="true"></span>Folk Muziek Utrecht</a>
-  <nav class="site-nav" aria-label="Menu"><a href="#sessies" data-i18n="navSessions">Sessies</a> <a href="#workshops" data-i18n="navWorkshops">Workshops</a> <a href="#docenten" data-i18n="navTeachers">Docenten</a> <a href="#tunes" data-i18n="navTunes">Tunes</a> <a href="#over-ons" data-i18n="navAbout">Over ons</a> <a href="#contact">Contact</a></nav>
+  <nav class="site-nav" aria-label="Menu"><a href="#sessies" data-i18n="navSessions">Sessies</a><span class="sl" aria-hidden="true">/</span><a href="#workshops" data-i18n="navWorkshops">Workshops</a><span class="sl" aria-hidden="true">/</span><a href="#docenten" data-i18n="navTeachers">Docenten</a><span class="sl" aria-hidden="true">/</span><a href="#tunes" data-i18n="navTunes">Tunes</a><span class="sl" aria-hidden="true">/</span><a href="#over-ons" data-i18n="navAbout">Over ons</a><span class="sl" aria-hidden="true">/</span><a href="#contact">Contact</a></nav>
   <button id="lang" class="lang" type="button" aria-label="translate to English">EN</button>
 </header>
 
@@ -38,8 +38,12 @@
 
   <section class="hero">
     <div class="hero-text">
-      <p class="kicker">Folk Muziek Utrecht</p>
-      <h1 data-i18n="heroTitle">Kom meedoen met de folk. Iedereen is welkom!</h1>
+      <!-- the name, big and white, over two red circles -->
+      <div class="hero-name">
+        <span class="hc hc1" aria-hidden="true"></span><span class="hc hc2" aria-hidden="true"></span>
+        <h1><span>Folk</span> <span>Muziek</span> <span>Utrecht</span></h1>
+      </div>
+      <p class="hero-tag" data-i18n="heroTitle">Kom meedoen met de folk. Iedereen is welkom!</p>
       <p class="hero-lead" data-i18n="heroLead">Kom samen muziek maken! We spelen samen tunes, van beginner tot gevorderd, en met het tunebook kun je thuis alvast oefenen.</p>
       <div class="hero-btns">
         <a class="btn btn-fill" href="#sessies" data-i18n="heroSessions">Bekijk sessies</a>
@@ -53,7 +57,8 @@
 
   <!-- only the next session is on the home page; the rest is in the menu -->
   <section class="next">
-    <p class="kicker" data-i18n="nextSession">Volgende sessie</p>
+    <div class="next-inst" aria-hidden="true"><img src="assets/img/whistle.png" alt=""></div>
+    <h2 class="next-title" data-i18n="nextSession">Volgende sessie</h2>
     <div id="next-session"></div>
   </section>
 
@@ -167,13 +172,13 @@
       <p class="lead" data-i18n="teachersPageLead">Op zoek naar les, of een workshop voor je groep? Dit zijn de docenten die bij onze sessies spelen. Neem contact op met wie bij je past.</p>
     </div>
     <div id="teachers-list"></div>
-    <div class="band"><h2 data-i18n="teachWithUs">LESGEVEN BIJ ONS?</h2></div>
+    <div id="teach-with-us">
+    <div class="band"><h2 data-i18n="teachWithUs">Lesgeven bij ons?</h2></div>
     <div class="sec-body">
       <p data-i18n="teachWithUsText">Speel je folkmuziek en wil je graag een workshop geven? We horen graag van je via <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>.</p>
     </div>
+    </div>
   </section>
-
-
 
   <!-- tunebooks -->
   <section class="page" data-page="tunes">
@@ -214,10 +219,10 @@
       <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>
       <p data-i18n="footText">Vragen, ideeën, of wil je helpen het te laten groeien? Stuur ons een bericht.</p>
     </div>
-    <nav class="foot-nav" aria-label="Menu onderaan"><a href="#sessies" data-i18n="navSessions">Sessies</a> <a href="#workshops" data-i18n="navWorkshops">Workshops</a> <a href="#docenten" data-i18n="navTeachers">Docenten</a> <a href="#tunes" data-i18n="navTunes">Tunes</a> <a href="#over-ons" data-i18n="navAbout">Over ons</a> <a href="#contact">Contact</a></nav>
+    <nav class="foot-nav" aria-label="Menu onderaan"><a href="#sessies" data-i18n="navSessions">Sessies</a><span class="sl" aria-hidden="true">/</span><a href="#workshops" data-i18n="navWorkshops">Workshops</a><span class="sl" aria-hidden="true">/</span><a href="#docenten" data-i18n="navTeachers">Docenten</a><span class="sl" aria-hidden="true">/</span><a href="#tunes" data-i18n="navTunes">Tunes</a><span class="sl" aria-hidden="true">/</span><a href="#over-ons" data-i18n="navAbout">Over ons</a><span class="sl" aria-hidden="true">/</span><a href="#contact">Contact</a></nav>
   </div>
 </footer>
 
-<script src="site.js?v=38"></script>
+<script src="site.js?v=40"></script>
 </body>
 </html>
