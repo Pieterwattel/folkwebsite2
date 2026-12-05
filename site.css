@@ -66,7 +66,13 @@ h1, h2, h3 { margin: 0; }
 .topbar.show { transform: none; visibility: visible; }
 .topbar a { color: var(--ink); text-decoration: none; white-space: nowrap; }
 .topbar a:hover { color: var(--maroon); }
-.tb-up { font-size: 20px; padding: 0 .2em; margin-left: auto; }
+.tb-links { display: flex; gap: 1.1em; margin-left: auto; }
+.tb-up { font-size: 20px; padding: 0 .2em; }
+.topbar a.on, .subnav a.on { color: var(--maroon); }
+@media (max-width: 900px) {
+  .tb-links { display: none; }
+  .tb-up { margin-left: auto; }
+}
 .page, .foot { scroll-margin-top: 50px; }
 @media (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
 
@@ -258,6 +264,15 @@ body.is-home .foot { display: none; }
   font-weight: 700; font-size: min(max(28px, calc(110 * var(--hs))), calc((100vw - var(--sl) - 12px) / 9));   /* "- about sessions -" fits too */
   line-height: 1; white-space: nowrap;
 }
+
+/* the menu under the header: the home page's menu, smaller */
+.subnav {
+  background: var(--yellow); text-align: center; font-weight: 700;
+  font-size: max(14px, calc(34 * var(--u))); line-height: 1.6;
+  padding: 0 14px .6em;
+}
+.subnav a { color: var(--ink); text-decoration: none; white-space: nowrap; }
+.subnav a:hover { color: #fff; }
 
 /* The instrument of the page, in the big red circle of header-bg.png.
    The picture is as high as the header, so 1cqh = 4.72 picture pixels;

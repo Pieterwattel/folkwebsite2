@@ -386,7 +386,11 @@ function showView() {
     $('page-name').textContent = T[lang].pages[page];
     $('page-inst').src = 'assets/img/' + PAGE_INST[page] + '.png';
     $('page-inst').className = 'subhead-inst inst-' + PAGE_INST[page];
-    $('footer').hidden = page === 'contact';   // the contact page is the footer already
+    $('footer').hidden = page === 'contact';
+    document.querySelectorAll('.subnav a, .tb-links a').forEach((a) => {
+      const target = a.getAttribute('href').slice(1);
+      a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies'));
+    });   // the contact page is the footer already
   }
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
   updateTopbar();
@@ -394,7 +398,7 @@ function showView() {
 
 // The menu bar at the top shows once the header is out of view.
 function updateTopbar() {
-  const head = currentPage ? document.querySelector('.subhead') : document.querySelector('.hero');
+  const head = currentPage ? document.querySelector('.subnav') : document.querySelector('.hero');
   $('topbar').classList.toggle('show', head.getBoundingClientRect().bottom < 0);
 }
 window.addEventListener('scroll', updateTopbar, { passive: true });

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=37">
+<link rel="stylesheet" href="site.css?v=38">
 </head>
 <!--
   One page with several views, chosen by the address:
@@ -31,6 +31,7 @@
 <!-- bar that stays at the top once you scroll past the header of a page -->
 <nav id="topbar" class="topbar" aria-label="Menu">
   <a class="tb-title" href="#" data-top="home">FOLK MUZIEK UTRECHT</a>
+  <span class="tb-links"><a href="#sessies" data-i18n="navSessions">SESSIES</a> <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a> <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a> <a href="#tunes" data-i18n="navTunes">TUNES</a> <a href="#over-ons" data-i18n="navAbout">OVER ONS</a> <a href="#contact">CONTACT</a></span>
   <a class="tb-up" href="#" data-top="up" aria-label="naar boven">&uarr;</a>
 </nav>
 
@@ -61,6 +62,10 @@
     <p class="subhead-page">- <span id="page-name">sessies</span> -</p>
     <img id="page-inst" class="subhead-inst" src="assets/img/whistle.png" alt="">
   </header>
+  <!-- the same menu as on the home page, smaller -->
+  <nav class="subnav" aria-label="Menu">
+    <a href="#sessies" data-i18n="navSessions">SESSIES</a> / <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a> / <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a> / <a href="#tunes" data-i18n="navTunes">TUNES</a> / <a href="#over-ons" data-i18n="navAbout">OVER ONS</a> / <a href="#contact">CONTACT</a>
+  </nav>
 
   <!-- coming sessions: look and sign up on the same page -->
   <section class="page" data-page="sessies">
@@ -212,6 +217,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=35"></script>
+<script src="site.js?v=38"></script>
 </body>
 </html>
