@@ -1,0 +1,167 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #ebece8;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.banner {
+  background: #c6a83a url("../assets/img/textile.jpg") center / cover no-repeat;
+  padding: 2.5rem 1rem;
+}
+
+.banner h1 {
+  margin: 0 auto;
+  width: fit-content;
+  background: #FDC81E;
+  padding: 0.3rem 0.7rem;
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+}
+
+.content {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.video-card {
+  background: #fff;
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+h2 {
+  width: fit-content;
+  margin: 0 0 0.8rem;
+  background: #FDC81E;
+  padding: 0.1rem 0.4rem;
+  font-size: 1.3rem;
+}
+
+.video-card img {
+  display: block;
+  width: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.video-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.card {
+  background: #fff;
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+  line-height: 1.45;
+}
+
+.intro p {
+  margin: 0;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: #7a1f2b;
+}
+
+.form-title {
+  width: fit-content;
+  margin: 0;
+  padding: 0.06em 0.2em;
+  background: #FDC81E;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.refuse-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.refuse-form .check {
+  align-self: flex-start;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-weight: 700;
+}
+
+.field input,
+.field textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #111;
+  background: #fff;
+  color: #000;
+}
+
+.form-error {
+  margin: 0;
+  color: #7a1f2b;
+  font-weight: 700;
+}
+
+.form-submit {
+  align-self: flex-start;
+  border: 0;
+  background: #7a1f2b;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.7rem 1.1rem;
+  cursor: pointer;
+}
+
+.form-submit:hover,
+.form-submit:focus-visible {
+  background: #641825;
+}
+
+.form-submit:disabled {
+  opacity: 0.6;
+}
+
+.thanks {
+  margin: 0;
+  font-weight: 700;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.locked {
+  max-width: 860px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-weight: 700;
+}

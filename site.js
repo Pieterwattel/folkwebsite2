@@ -383,7 +383,8 @@ const PAGE_HEAD = {
   contact: { nl: ['Contact', 'We horen graag van je.'], en: ['Contact', "We'd love to hear from you."] }
 };
 // old addresses of the sign-up pages: signing up is now on the page itself
-const OLD = { 'aanmelden-sessie': 'sessies', 'aanmelden-workshop': 'workshops' };
+// old addresses (also from the first site) and the page they go to now
+const OLD = { 'aanmelden-sessie': 'sessies', 'aanmelden-workshop': 'workshops', aanmelden: 'sessies', signup: 'sessies', how: 'over-sessies', about: 'over-ons' };
 let currentPage = null;
 
 function showView() {
