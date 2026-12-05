@@ -327,7 +327,7 @@ const EN = {
   yourDetails: 'YOUR DETAILS',
   fName: 'Name *', fReturning: 'Have you been to one of our sessions before?', yes: 'Yes', newHere: "No, I'm new",
   fEmail: 'Email *', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
-  send: 'SEND', signMeUp: 'SIGN ME UP', cancelNote: "Can't make it after all? Email " + MAILA + '.',
+  send: 'SEND', signMeUp: 'SIGN ME UP', cancelNote: "Signed up but can't come after all? Let us know at " + MAILA + '.',
   tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by ear if you can; the sheet music is there to help. Click a tune to see it bigger.',
   downloadBook: 'DOWNLOAD THIS TUNEBOOK (PDF)',
   footText: 'Questions, ideas, or want to help it grow? Send us a message.'
