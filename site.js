@@ -146,8 +146,8 @@ const BOOKS = [
   }
 ];
 
-// The tune of the month: shown at the top of the tunebook, marked in it and
-// on the home page. Change `name` (as written in BOOKS) and the text each month.
+// The tune of the month (Irish session): shown at the top of that tunebook and
+// marked in it. Change `name` (as written in BOOKS) and the text each month.
 const TUNE_OF_MONTH = {
   book: 'irish',
   name: 'Vankarin',
@@ -209,7 +209,6 @@ const T = {
     seeBook: 'bekijk het tunebook',
     totm: 'TUNE VAN DE MAAND',
     totmOpen: 'BLADMUZIEK GROOT BEKIJKEN ›',
-    totmHome: 'Tune van de maand: {x}. Luister en speel mee ›',
     with: 'met {name}',
     level: 'Niveau: {x}',
     bring: 'Neem mee: {x}',
@@ -261,7 +260,6 @@ const T = {
     seeBook: 'open the tunebook',
     totm: 'TUNE OF THE MONTH',
     totmOpen: 'VIEW THE SHEET MUSIC LARGE ›',
-    totmHome: 'Tune of the month: {x}. Listen and play along ›',
     with: 'with {name}',
     level: 'Level: {x}',
     bring: 'Bring: {x}',
@@ -809,17 +807,6 @@ function totmBlock(tune) {
   return sec;
 }
 
-// The link on the home page.
-function renderTotmHome() {
-  const a = $('totm-home');
-  const tune = tuneOfMonth();
-  a.hidden = !tune;
-  if (!tune) return;
-  a.textContent = '';
-  a.append(el('span', 'totm-star', '★'), el('span', null, t('totmHome', { x: tune.name })));
-  a.onclick = () => { currentBook = TUNE_OF_MONTH.book; };
-}
-
 // Only one recording at a time: starting one stops the others.
 document.addEventListener('play', (e) => {
   document.querySelectorAll('audio, video').forEach((m) => { if (m !== e.target && !m.paused) m.pause(); });
@@ -885,7 +872,6 @@ function renderAll() {
   renderKinds();
   renderTeachers();
   if (!tuneBox.open) renderBook();
-  renderTotmHome();
 }
 
 /* ============================================================

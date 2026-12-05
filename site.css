@@ -391,14 +391,6 @@ label.row .row-main { flex: 1; }
 .tune-card .totm-mark { display: inline-block; margin-bottom: .35em; padding: .1em .45em; background: var(--yellow); font-weight: 700; font-size: .8em; letter-spacing: .03em; }
 .tune-card.is-totm .sheet { border-color: var(--yellow); border-width: 5px; }
 .tune-dialog .totm-label { display: inline-block; margin: 0 0 .3em; padding: .1em .45em; background: var(--yellow); font-weight: 700; font-size: .8em; letter-spacing: .03em; }
-.totm-home-wrap { margin: 1.2em 0 0; }
-.totm-home {
-  display: inline-flex; align-items: center; gap: .6em; padding: .5em .9em;
-  background: var(--yellow); color: var(--ink); font-weight: 700; text-decoration: none;
-  border: 2px solid var(--ink);
-}
-.totm-home:hover { background: var(--ink); color: #fff; }
-.totm-home .totm-star { font-size: 1.3em; line-height: 1; }
 
 /* a tune, opened over the page */
 .tune-dialog {
