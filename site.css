@@ -230,7 +230,6 @@ body.is-home .foot { display: none; }
   letter-spacing: -.01em;
 }
 .hero-title span { display: block; }
-.hero-line { position: absolute; left: 0; top: calc(1198 * var(--h)); width: calc(720 * var(--h)); height: 2px; background: #d6a014; }
 .hero-nav {
   position: relative; z-index: 1;
   text-align: center; font-weight: 700; font-size: calc(88 * var(--h)); line-height: calc(118 * var(--h));
