@@ -203,6 +203,7 @@ const T = {
     maxPeople: 'max {max} mensen',
     spotsShort: 'nog {n} plekken vrij',
     spotShort: 'nog 1 plek vrij',
+    moreSession: 'Meer sessie-info',
     lLocation: 'Locatie', lDate: 'Datum', lTime: 'Tijd', lCost: 'Kosten', lSpots: 'Plekken',
     lKind: 'Soort sessie', lTunes: 'Tunes', lTeacher: 'Docent', lLevel: 'Niveau', lBring: 'Neem mee',
     readKind: 'lees meer over de {x}',
@@ -255,6 +256,7 @@ const T = {
     maxPeople: 'max {max} spots',
     spotsShort: '{n} spots left',
     spotShort: '1 spot left',
+    moreSession: 'More session info',
     lLocation: 'Location', lDate: 'Date', lTime: 'Time', lCost: 'Cost', lSpots: 'Spots',
     lKind: 'Kind of session', lTunes: 'Tunes', lTeacher: 'Teacher', lLevel: 'Level', lBring: 'Bring',
     readKind: 'read more about the {x}',
@@ -296,7 +298,10 @@ const T = {
 // English versions of the texts in index.html (data-i18n). HTML is allowed.
 const MAILA = '<a href="mailto:' + MAIL + '">' + MAIL + '</a>';
 const EN = {
-  navHome: 'HOME', navSessions: 'SESSIONS', navWorkshops: 'WORKSHOPS', navTeachers: 'TEACHERS', navTunes: 'TUNES', navAbout: 'ABOUT US',
+  navHome: 'Home', navSessions: 'Sessions', navWorkshops: 'Workshops', navTeachers: 'Teachers', navTunes: 'Tunes', navAbout: 'About us',
+  heroTitle: 'Come and join the folk. Everyone is welcome!',
+  heroLead: 'Come and make music together! We play tunes together, from beginner to advanced, and with the tunebook you can practise at home.',
+  heroSessions: 'See sessions', heroWhat: 'What is a session?', nextSession: 'Next session',
   signUp: 'SIGN UP', moreInfo: 'MORE INFO',
   sessionsLead: 'We host different kinds of sessions, at different places in Utrecht. See which ones there are and when the next one is.',
   workshopsLead: "Besides the sessions we also give workshops, on an instrument, a style or a few tunes. See what's planned.",
@@ -307,7 +312,7 @@ const EN = {
   about2: "We're both active in folk music in the Netherlands. We often play together and in several bands, and perform all over the country. Pieter (guitar) plays in Odevare and studied at the Utrecht Conservatory. Boet plays bouzouki and accordion in Celtic Constellation. We also have experience teaching. But we're looking for another, more playful way to share the music: finding things out together, and a session is the perfect setting for that.",
   about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Come and play with us!",
   photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
-  groupAlt: 'A folk session: musicians with fiddle, accordion, guitar, bodhrán and harp around a table',
+  groupAlt: 'A full folk session: musicians with fiddle, accordion, guitar, bodhrán and harp around tables',
   comingSessions: 'COMING SESSIONS', aboutSessionsBtn: 'ABOUT OUR SESSIONS',
   keepTitle: 'Keep me posted',
   keepSub: 'Can\'t make it now? We\'ll email you when there are new sessions.',
@@ -348,7 +353,6 @@ function applyLanguage() {
   });
   $('lang').textContent = t('langButton');
   $('lang').setAttribute('aria-label', t('langLabel'));
-  document.querySelector('.tb-up').setAttribute('aria-label', t('toTop'));
   showView();
   renderAll();
 }
@@ -363,10 +367,15 @@ $('lang').addEventListener('click', () => {
    ============================================================ */
 
 const PAGES = ['sessies', 'over-sessies', 'workshops', 'docenten', 'tunes', 'over-ons', 'contact'];
-// the instrument in the red circle at the top of each page
-const PAGE_INST = {
-  sessies: 'whistle', 'over-sessies': 'whistle', workshops: 'violin', docenten: 'bodhran',
-  tunes: 'violin', 'over-ons': 'guitar', contact: 'guitar'
+// the title and the line under it, at the top of each page
+const PAGE_HEAD = {
+  sessies: { nl: ['Sessies', 'Kies je sessies en meld je onderaan aan.'], en: ['Sessions', 'Choose your sessions and sign up at the bottom.'] },
+  'over-sessies': { nl: ['Wat is een sessie?', 'De soorten sessies die we organiseren.'], en: ['What is a session?', 'The kinds of sessions we host.'] },
+  workshops: { nl: ['Workshops', 'Leer iets nieuws, samen met anderen.'], en: ['Workshops', 'Learn something new, together with others.'] },
+  docenten: { nl: ['Docenten', 'Les nemen bij iemand uit de sessie.'], en: ['Teachers', 'Take lessons from someone at the session.'] },
+  tunes: { nl: ['Tunes', 'De tunes die we spelen, om thuis te oefenen.'], en: ['Tunes', 'The tunes we play, to practise at home.'] },
+  'over-ons': { nl: ['Over ons', 'Wie we zijn en waarom we dit doen.'], en: ['About us', 'Who we are and why we do this.'] },
+  contact: { nl: ['Contact', 'We horen graag van je.'], en: ['Contact', "We'd love to hear from you."] }
 };
 // old addresses of the sign-up pages: signing up is now on the page itself
 const OLD = { 'aanmelden-sessie': 'sessies', 'aanmelden-workshop': 'workshops' };
@@ -383,25 +392,20 @@ function showView() {
   document.body.classList.toggle('is-home', !page);
   if (page) {
     document.querySelectorAll('.page').forEach((s) => { s.hidden = s.dataset.page !== page; });
-    $('page-inst').src = 'assets/img/' + PAGE_INST[page] + '.png';
-    $('page-inst').className = 'subhead-inst inst-' + PAGE_INST[page];
-    $('footer').hidden = page === 'contact';
-    document.querySelectorAll('.subnav a, .tb-links a').forEach((a) => {
-      const target = a.getAttribute('href').slice(1);
-      a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies'));
-    });   // the contact page is the footer already
+    const [title, lead] = PAGE_HEAD[page][lang];
+    $('page-title').textContent = title;
+    $('page-lead').textContent = lead;
+    document.title = title + ' | Folk Muziek Utrecht';
+  } else {
+    document.title = 'Folk Muziek Utrecht';
   }
+  // the page you are on is underlined in the menu
+  document.querySelectorAll('.site-nav a').forEach((a) => {
+    const target = a.getAttribute('href').slice(1);
+    a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies'));
+  });
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
-  updateTopbar();
 }
-
-// The menu bar at the top shows once the header is out of view.
-function updateTopbar() {
-  const head = currentPage ? document.querySelector('.subnav') : document.querySelector('.hero');
-  $('topbar').classList.toggle('show', head.getBoundingClientRect().bottom < 0);
-}
-window.addEventListener('scroll', updateTopbar, { passive: true });
-window.addEventListener('resize', updateTopbar);
 document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-top]');
   if (!link) return;
@@ -898,7 +902,32 @@ function openTune(grid, card, tune) {
   x.focus();
 }
 
+// The home page shows only the next session, with a button to the sessions page.
+function renderNext() {
+  const box = $('next-session');
+  box.textContent = '';
+  const ev = (data.events || [])[0];
+  if (state === 'loading') { box.append(el('p', 'empty', t('loading'))); return; }
+  if (state === 'error') { box.append(el('p', 'empty', t('loadError'))); return; }
+  if (!ev || !ev.date) { box.append(el('p', 'empty', t('noSessions'))); return; }
+  const [y, m, d] = ev.date.split('-').map(Number);
+  const card = el('div', 'next-card' + (ev.full ? ' is-full' : ''));
+  const date = el('div', 'next-date');
+  date.append(el('div', 'm', T[lang].months[m - 1].slice(0, 3)), el('div', 'd', String(d)),
+              el('div', 'w', T[lang].days[new Date(y, m - 1, d).getDay()]));
+  const info = el('div', 'next-info');
+  info.append(el('b', null, sessionName(ev)));
+  info.append(el('span', null, [timeLabel(ev), ev.location].filter(Boolean).join(' · ')));
+  const left = ev.full ? t('full') : spotsShort(ev);
+  if (left) info.append(el('span', ev.full ? 'next-full' : null, left));
+  const btn = el('a', 'btn btn-fill', t('moreSession'));
+  btn.href = '#sessies';
+  card.append(date, info, btn);
+  box.append(card);
+}
+
 function renderAll() {
+  renderNext();
   renderLists();
   renderKinds();
   renderTeachers();
@@ -967,45 +996,6 @@ function setupForm(form, kind) {
 }
 setupForm($('form-sessions'), 'session');
 setupForm($('form-workshops'), 'workshop');
-
-/* ============================================================
-   8. The instrument at the top of a page tilts in small steps while scrolling
-   ============================================================ */
-
-// Same as on the old site: each instrument jumps straight to its next angle
-// after a bit of scrolling (no easing); when scrolling fast it doesn't flip
-// through the angles too quickly.
-(function wobble() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const arcs = [[-6, 8, -2, 5, -8, 1, 7, -4, 3, -7], [-8, 3, -5, 8, -2, 6, -7, 1, 7, -4], [5, -7, 2, -4, 8, -1, -6, 4, -3, 6], [-4, 6, -8, 2, 5, -6, 1, 7, -3, 3]];
-  const items = [...document.querySelectorAll('.subhead-inst')].map((el, i) => (
-    { el: el, arc: arcs[i % 4], stride: [66, 80, 60, 90][i % 4], offset: [4, 0, 2, 6][i % 4] }));
-  if (!items.length) return;
-  let last = window.scrollY;
-  let lastTime = performance.now();
-  const progress = items.map((item) => last / item.stride);
-  const turnFor = (item, steps) => (steps <= 0 ? 0 : item.arc[(steps - 1 + item.offset) % item.arc.length]);
-
-  window.addEventListener('scroll', () => {
-    const scroll = window.scrollY;
-    const now = performance.now();
-    const gap = Math.max(now - lastTime, 16);
-    const delta = scroll - last;
-    last = scroll;
-    lastTime = now;
-    if (!currentPage) return;
-    const fast = Math.abs(delta) / gap > 0.8;
-    if (scroll <= 0) progress.fill(0);
-    else items.forEach((item, i) => {
-      const requested = delta / item.stride;
-      progress[i] += fast ? Math.sign(requested) * Math.min(Math.abs(requested), gap / 450) : requested;
-    });
-    items.forEach((item, i) => {
-      const turn = turnFor(item, Math.floor(progress[i]));
-      item.el.style.transform = turn === 0 ? '' : 'rotate(' + turn + 'deg)';
-    });
-  }, { passive: true });
-})();
 
 /* ---------- start ---------- */
 applyLanguage();

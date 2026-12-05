@@ -8,11 +8,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=35">
+<link rel="stylesheet" href="site.css?v=38">
 </head>
 <!--
   One page with several views, chosen by the address:
-    (none)               home: title, group photo and the menu to the pages
+    (none)               home: text and group photo, and the next session
     #sessies             coming sessions (click one for more) and signing up for them
     #over-sessies        what the kinds of sessions are like
     #workshops           coming workshops (click one for more) and signing up for them
@@ -26,50 +26,50 @@
 -->
 <body class="is-home">
 
-<button id="lang" class="lang" type="button" aria-label="translate to English">EN</button>
-
-<!-- bar that stays at the top once you scroll past the header of a page -->
-<nav id="topbar" class="topbar" aria-label="Menu">
-  <a class="tb-title" href="#" data-top="home">FOLK MUZIEK UTRECHT</a>
-  <span class="tb-links"><a href="#sessies" data-i18n="navSessions">SESSIES</a> <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a> <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a> <a href="#tunes" data-i18n="navTunes">TUNES</a> <a href="#over-ons" data-i18n="navAbout">OVER ONS</a> <a href="#contact">CONTACT</a></span>
-  <a class="tb-up" href="#" data-top="up" aria-label="naar boven">&uarr;</a>
-</nav>
+<!-- the menu bar: always at the top, on every page -->
+<header id="topbar" class="site-top">
+  <a class="brand" href="#" data-top="home"><span class="brand-dot" aria-hidden="true"></span>Folk Muziek Utrecht</a>
+  <nav class="site-nav" aria-label="Menu"><a href="#sessies" data-i18n="navSessions">Sessies</a> <a href="#workshops" data-i18n="navWorkshops">Workshops</a> <a href="#docenten" data-i18n="navTeachers">Docenten</a> <a href="#tunes" data-i18n="navTunes">Tunes</a> <a href="#over-ons" data-i18n="navAbout">Over ons</a> <a href="#contact">Contact</a></nav>
+  <button id="lang" class="lang" type="button" aria-label="translate to English">EN</button>
+</header>
 
 <!-- ===================== HOME ===================== -->
 <div id="home" class="view">
 
-  <header class="hero"><div class="hero-in">
-    <div class="hero-c hero-c1"></div>
-    <div class="hero-c hero-c2"></div>
-    <h1 class="hero-title"><span>FOLK</span><span>MUZIEK</span><span>UTRECHT</span></h1>
-  </div>
-    <!-- group photo between the title and the menu -->
-    <div class="home-photo">
-      <img src="assets/img/group-photo.jpg" width="1600" height="472" alt="Een folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond een tafel" data-i18n-alt="groupAlt">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="kicker">Folk Muziek Utrecht</p>
+      <h1 data-i18n="heroTitle">Kom meedoen met de folk. Iedereen is welkom!</h1>
+      <p class="hero-lead" data-i18n="heroLead">Kom samen muziek maken! We spelen samen tunes, van beginner tot gevorderd, en met het tunebook kun je thuis alvast oefenen.</p>
+      <div class="hero-btns">
+        <a class="btn btn-fill" href="#sessies" data-i18n="heroSessions">Bekijk sessies</a>
+        <a class="btn" href="#over-sessies" data-i18n="heroWhat">Wat is een sessie?</a>
+      </div>
     </div>
-    <nav class="hero-nav">
-      <a href="#sessies" data-i18n="navSessions">SESSIES</a> / <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a> / <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a> /<br>
-      <a href="#over-ons" data-i18n="navAbout">OVER ONS</a> / <a href="#contact">CONTACT</a>
-    </nav>
-  </header>
+    <div class="hero-photo">
+      <img src="assets/img/session-full.jpg" width="1400" height="1050" alt="Een volle folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond tafels" data-i18n-alt="groupAlt">
+    </div>
+  </section>
+
+  <!-- only the next session is on the home page; the rest is in the menu -->
+  <section class="next">
+    <p class="kicker" data-i18n="nextSession">Volgende sessie</p>
+    <div id="next-session"></div>
+  </section>
 
 </div>
 
 <!-- ===================== SUBPAGES ===================== -->
 <div id="sub" class="view" hidden>
-  <header class="subhead">
-    <a class="subhead-title" href="#">FOLK MUZIEK UTRECHT</a>
-    <img id="page-inst" class="subhead-inst" src="assets/img/whistle.png" alt="">
-  </header>
-  <!-- the same menu as on the home page, smaller -->
-  <nav class="subnav" aria-label="Menu">
-    <a href="#sessies" data-i18n="navSessions">SESSIES</a> / <a href="#workshops" data-i18n="navWorkshops">WORKSHOPS</a> / <a href="#docenten" data-i18n="navTeachers">DOCENTEN</a> / <a href="#tunes" data-i18n="navTunes">TUNES</a> / <a href="#over-ons" data-i18n="navAbout">OVER ONS</a> / <a href="#contact">CONTACT</a>
-  </nav>
+  <!-- the page title and one line about the page (filled by site.js) -->
+  <div class="page-head">
+    <h1 id="page-title"></h1>
+    <p id="page-lead"></p>
+  </div>
 
   <!-- coming sessions: look and sign up on the same page -->
   <section class="page" data-page="sessies">
     <form id="form-sessions" class="signup" novalidate>
-      <div class="band"><h2 data-i18n="comingSessions">KOMENDE SESSIES</h2></div>
       <div class="sec-body">
         <div id="sessions-list" class="rows"></div>
         <!-- "keep me posted": the last line of the list, chosen like a session -->
@@ -135,7 +135,6 @@
   <!-- coming workshops -->
   <section class="page" data-page="workshops">
     <form id="form-workshops" class="signup" novalidate>
-      <div class="band"><h2 data-i18n="comingWorkshops">KOMENDE WORKSHOPS</h2></div>
       <div class="sec-body">
         <p class="lead" data-i18n="workshopsPageLead">Klik op <b>MEER INFO</b> om te zien waar een workshop over gaat en wie hem geeft. Wil je meedoen? Klik op <b>IK DOE MEE</b> en vul onderaan je gegevens in.</p>
         <div id="workshops-list" class="rows"></div>
@@ -209,13 +208,16 @@
 
 <!-- ===================== FOOTER ===================== -->
 <footer id="footer" class="foot">
-  <div class="band"><h2>CONTACT</h2></div>
-  <div class="foot-body">
-    <a class="foot-mail" href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>
-    <p data-i18n="footText">Vragen, ideeën, of wil je helpen het te laten groeien? Stuur ons een bericht.</p>
+  <div class="foot-in">
+    <div class="foot-who">
+      <b>Folk Muziek Utrecht</b>
+      <a href="mailto:folkmuziekutrecht@gmail.com">folkmuziekutrecht@gmail.com</a>
+      <p data-i18n="footText">Vragen, ideeën, of wil je helpen het te laten groeien? Stuur ons een bericht.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Menu onderaan"><a href="#sessies" data-i18n="navSessions">Sessies</a> <a href="#workshops" data-i18n="navWorkshops">Workshops</a> <a href="#docenten" data-i18n="navTeachers">Docenten</a> <a href="#tunes" data-i18n="navTunes">Tunes</a> <a href="#over-ons" data-i18n="navAbout">Over ons</a> <a href="#contact">Contact</a></nav>
   </div>
 </footer>
 
-<script src="site.js?v=36"></script>
+<script src="site.js?v=37"></script>
 </body>
 </html>
