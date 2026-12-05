@@ -485,7 +485,9 @@ function rowParts(r, x, opts) {
   if (x.full) title.append(el('span', 'tag', t('full')));
   main.append(title, el('span', 'row-sub', opts.sub));
   if (opts.more) {
-    const more = el('span', 'row-more');
+    const more = el('button', 'row-more');
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
     more.append(el('span', 'arrow'), el('span', 'more-text', t('moreAbout')));
     main.append(more);
   }
@@ -529,16 +531,15 @@ function fillList(box, items, kind, mode) {
     if (mode === 'plain') {
       box.append(rowParts(el('div', 'row'), x, parts));
     } else if (mode === 'open') {
-      const btn = rowParts(el('button', 'row'), x, Object.assign({ more: true }, parts));
-      btn.type = 'button';
-      btn.setAttribute('aria-expanded', 'false');
+      const btn = rowParts(el('div', 'row'), x, Object.assign({ more: true }, parts));
       const detail = kind === 'session' ? sessionDetail(x) : workshopDetail(x);
       detail.hidden = true;
-      btn.addEventListener('click', () => {
-        const open = btn.getAttribute('aria-expanded') !== 'true';
-        btn.setAttribute('aria-expanded', String(open));
+      const more = btn.querySelector('.row-more');
+      more.addEventListener('click', () => {
+        const open = more.getAttribute('aria-expanded') !== 'true';
+        more.setAttribute('aria-expanded', String(open));
         detail.hidden = !open;
-        btn.querySelector('.more-text').textContent = t(open ? 'lessAbout' : 'moreAbout');
+        more.querySelector('.more-text').textContent = t(open ? 'lessAbout' : 'moreAbout');
       });
       // the "ik kom" / "ik doe mee" button next to it: choose it for the form below
       const line = el('div', 'pickrow' + (x.full ? ' is-full' : ''));
@@ -564,6 +565,15 @@ function fillList(box, items, kind, mode) {
     }
   });
 }
+
+// A click anywhere on a session (or on "houd me op de hoogte") ticks it,
+// except on MEER INFO, which opens the details.
+document.addEventListener('click', (e) => {
+  const line = e.target.closest('.pickrow');
+  if (!line || e.target.closest('.row-more, .pick, a')) return;
+  const box = line.querySelector('.pick input');
+  if (box && !box.disabled) box.click();
+});
 
 function spots(x) {
   if (!(x.max > 0)) return '';
