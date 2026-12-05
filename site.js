@@ -383,7 +383,6 @@ function showView() {
   document.body.classList.toggle('is-home', !page);
   if (page) {
     document.querySelectorAll('.page').forEach((s) => { s.hidden = s.dataset.page !== page; });
-    $('page-name').textContent = T[lang].pages[page];
     $('page-inst').src = 'assets/img/' + PAGE_INST[page] + '.png';
     $('page-inst').className = 'subhead-inst inst-' + PAGE_INST[page];
     $('footer').hidden = page === 'contact';

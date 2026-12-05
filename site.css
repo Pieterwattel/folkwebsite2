@@ -68,7 +68,7 @@ h1, h2, h3 { margin: 0; }
 .topbar a:hover { color: var(--maroon); }
 .tb-links { display: flex; gap: 1.1em; margin-left: auto; }
 .tb-up { font-size: 20px; padding: 0 .2em; }
-.topbar a.on, .subnav a.on { color: var(--maroon); }
+.topbar a.on { text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 900px) {
   .tb-links { display: none; }
   .tb-up { margin-left: auto; }
@@ -254,14 +254,9 @@ body.is-home .foot { display: none; }
   background: var(--yellow) url(assets/img/header-bg.png) left top / auto 100% no-repeat;
 }
 .subhead-title {
-  position: absolute; left: var(--sl); top: 26%;
+  position: absolute; left: var(--sl); top: 50%; translate: 0 -50%;   /* the page is shown in the menu below, so the name sits in the middle */
   color: #fff; text-decoration: none; font-weight: 700;
   font-size: min(max(20px, calc(96 * var(--hs))), calc((100vw - var(--sl) - 64px) / 12.2));   /* always fits on one line */
-  line-height: 1; white-space: nowrap;
-}
-.subhead-page {
-  position: absolute; left: var(--sl); top: 55%; margin: 0;
-  font-weight: 700; font-size: min(max(28px, calc(110 * var(--hs))), calc((100vw - var(--sl) - 12px) / 9));   /* "- about sessions -" fits too */
   line-height: 1; white-space: nowrap;
 }
 
@@ -273,6 +268,7 @@ body.is-home .foot { display: none; }
 }
 .subnav a { color: var(--ink); text-decoration: none; white-space: nowrap; }
 .subnav a:hover { color: #fff; }
+.subnav a.on { color: var(--ink); text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .2em; }   /* the page you are on */
 
 /* The instrument of the page, in the big red circle of header-bg.png.
    The picture is as high as the header, so 1cqh = 4.72 picture pixels;
