@@ -201,12 +201,12 @@ body.is-home .foot { display: none; }
 .hero {
   position: relative; background: var(--yellow); overflow: hidden; min-height: 100vh;
   display: flex; flex-direction: column; justify-content: space-around;   /* title, photo and menu spread over the screen */
-  --arc: min(90vw, calc(var(--frame) * .8));   /* the circle at the bottom */
+  --arc: min(70vw, calc(var(--frame) * .45));   /* the circle at the bottom */
   padding-bottom: calc(var(--arc) * .2 + 10px);
 }
 /* the top of a big red circle, peeking up at the bottom of the screen */
 .hero::after {
-  content: ''; position: absolute; left: 50%; bottom: calc(var(--arc) * -.8);
+  content: ''; position: absolute; left: 33.33%; bottom: calc(var(--arc) * -.8);
   width: var(--arc); height: var(--arc); translate: -50% 0;
   border-radius: 50%; background: var(--maroon);
 }
