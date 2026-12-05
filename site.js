@@ -481,7 +481,7 @@ function dateLabel(iso) {
   const day = new Date(y, m - 1, d).getDay();
   return T[lang].days[day] + ' ' + d + ' ' + T[lang].months[m - 1];
 }
-const timeLabel = (x) => [x.start, x.end].filter(Boolean).join(' – ');
+const timeLabel = (x) => [x.start, x.end].filter(Boolean).join(' - ');
 const kindOf = (ev) => KINDS.find((k) => k.id === String(ev.type || '').toLowerCase()) || KINDS[0];
 const teacherOf = (name) => TEACHERS.find((x) => x.name.toLowerCase() === String(name || '').trim().toLowerCase());
 
