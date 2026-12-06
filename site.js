@@ -305,7 +305,7 @@ const T = {
 const MAILA = '<a href="mailto:' + MAIL + '">' + MAIL + '</a>';
 const EN = {
   navHome: 'Home', navSessions: 'Sessions', navWorkshops: 'Workshops', navTeachers: 'Teachers', navTunes: 'Tunes', navAbout: 'About us',
-  heroTitle: 'Come and join the folk. Everyone is welcome!',
+  heroTitle: 'Come and join our folk sessions! Everyone is welcome, also to just drop by and watch.',
   heroLead: 'Come and make music together! We play tunes together, from beginner to advanced, and with the tunebook you can practise at home.',
   heroSessions: 'See sessions', heroWhat: 'What is a session?', nextSession: 'Coming up',
   signUp: 'SIGN UP', moreInfo: 'MORE INFO',
