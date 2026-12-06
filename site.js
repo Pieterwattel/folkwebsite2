@@ -204,6 +204,9 @@ const T = {
     spotsShort: 'nog {n} plekken vrij',
     spotShort: 'nog 1 plek vrij',
     moreSession: 'Meer sessie-info',
+    moreInfoBtn: 'Meer info', kindSession: 'Sessie', kindWorkshop: 'Workshop',
+    nothingThisMonth: 'De komende maand staat er nog niets gepland. Dit is de eerstvolgende:',
+    nothingPlanned: 'Er staat nu niets gepland. Kijk binnenkort weer!',
     lLocation: 'Locatie', lDate: 'Datum', lTime: 'Tijd', lCost: 'Kosten', lSpots: 'Plekken',
     lKind: 'Soort sessie', lTunes: 'Tunes', lTeacher: 'Docent', lLevel: 'Niveau', lBring: 'Neem mee',
     readKind: 'lees meer over de {x}',
@@ -257,6 +260,9 @@ const T = {
     spotsShort: '{n} spots left',
     spotShort: '1 spot left',
     moreSession: 'More session info',
+    moreInfoBtn: 'More info', kindSession: 'Session', kindWorkshop: 'Workshop',
+    nothingThisMonth: 'Nothing is planned for the coming month yet. This is the next one:',
+    nothingPlanned: 'Nothing is planned right now. Check back soon!',
     lLocation: 'Location', lDate: 'Date', lTime: 'Time', lCost: 'Cost', lSpots: 'Spots',
     lKind: 'Kind of session', lTunes: 'Tunes', lTeacher: 'Teacher', lLevel: 'Level', lBring: 'Bring',
     readKind: 'read more about the {x}',
@@ -301,7 +307,7 @@ const EN = {
   navHome: 'Home', navSessions: 'Sessions', navWorkshops: 'Workshops', navTeachers: 'Teachers', navTunes: 'Tunes', navAbout: 'About us',
   heroTitle: 'Come and join the folk. Everyone is welcome!',
   heroLead: 'Come and make music together! We play tunes together, from beginner to advanced, and with the tunebook you can practise at home.',
-  heroSessions: 'See sessions', heroWhat: 'What is a session?', nextSession: 'Next session',
+  heroSessions: 'See sessions', heroWhat: 'What is a session?', nextSession: 'Coming up',
   signUp: 'SIGN UP', moreInfo: 'MORE INFO',
   sessionsLead: 'We host different kinds of sessions, at different places in Utrecht. See which ones there are and when the next one is.',
   workshopsLead: "Besides the sessions we also give workshops, on an instrument, a style or a few tunes. See what's planned.",
@@ -911,27 +917,43 @@ function openTune(grid, card, tune) {
 }
 
 // The home page shows only the next session, with a button to the sessions page.
+// The home page shows what is coming up in the next month: sessions and
+// workshops, by date, each with a button to its page. Nothing that month?
+// Then the first one after it.
 function renderNext() {
   const box = $('next-session');
   box.textContent = '';
-  const ev = (data.events || [])[0];
   if (state === 'loading') { box.append(el('p', 'empty', t('loading'))); return; }
   if (state === 'error') { box.append(el('p', 'empty', t('loadError'))); return; }
-  if (!ev || !ev.date) { box.append(el('p', 'empty', t('noSessions'))); return; }
-  const [y, m, d] = ev.date.split('-').map(Number);
-  const card = el('div', 'next-card' + (ev.full ? ' is-full' : ''));
-  const date = el('div', 'next-date');
-  date.append(el('div', 'm', T[lang].months[m - 1].slice(0, 3)), el('div', 'd', String(d)),
-              el('div', 'w', T[lang].days[new Date(y, m - 1, d).getDay()]));
-  const info = el('div', 'next-info');
-  info.append(el('b', null, sessionName(ev)));
-  info.append(el('span', null, [timeLabel(ev), ev.location].filter(Boolean).join(' · ')));
-  const left = ev.full ? t('full') : spotsShort(ev);
-  if (left) info.append(el('span', ev.full ? 'next-full' : null, left));
-  const btn = el('a', 'btn btn-fill', t('moreSession'));
-  btn.href = '#sessies';
-  card.append(date, info, btn);
-  box.append(card);
+  const today = new Date();
+  const iso = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  const from = iso(today);
+  const until = iso(new Date(today.getFullYear(), today.getMonth() + 1, today.getDate()));
+  const all = [
+    ...(data.events || []).map((x) => ({ x: x, kind: 'session' })),
+    ...(data.workshops || []).map((x) => ({ x: x, kind: 'workshop' }))
+  ].filter((a) => a.x.date && a.x.date >= from)
+   .sort((a, b) => (a.x.date + (a.x.start || '')).localeCompare(b.x.date + (b.x.start || '')));
+  let shown = all.filter((a) => a.x.date <= until);
+  if (!all.length) { box.append(el('p', 'empty', t('nothingPlanned'))); return; }
+  if (!shown.length) { box.append(el('p', 'empty', t('nothingThisMonth'))); shown = [all[0]]; }
+  for (const { x, kind } of shown) {
+    const [y, m, d] = x.date.split('-').map(Number);
+    const card = el('div', 'next-card' + (x.full ? ' is-full' : ''));
+    const date = el('div', 'next-date');
+    date.append(el('div', 'm', T[lang].months[m - 1].slice(0, 3)), el('div', 'd', String(d)),
+                el('div', 'w', T[lang].days[new Date(y, m - 1, d).getDay()]));
+    const info = el('div', 'next-info');
+    info.append(el('span', 'next-kind', t(kind === 'session' ? 'kindSession' : 'kindWorkshop')));
+    info.append(el('b', null, kind === 'session' ? sessionName(x) : (x.workshop || x.event || '')));
+    info.append(el('span', null, [timeLabel(x), x.location].filter(Boolean).join(' · ')));
+    const left = x.full ? t('full') : spotsShort(x);
+    if (left) info.append(el('span', x.full ? 'next-full' : null, left));
+    const btn = el('a', 'btn btn-fill', t('moreInfoBtn'));
+    btn.href = kind === 'session' ? '#sessies' : '#workshops';
+    card.append(date, info, btn);
+    box.append(card);
+  }
 }
 
 function renderAll() {
@@ -1008,3 +1030,43 @@ setupForm($('form-workshops'), 'workshop');
 /* ---------- start ---------- */
 applyLanguage();
 loadData();
+
+/* ============================================================
+   The instrument in the red circle on the home page: a different one on every
+   load, and it tilts in small steps while you scroll (like on the old site:
+   it jumps straight to its next angle, and not too quickly when scrolling fast).
+   ============================================================ */
+(function instrument() {
+  const img = document.querySelector('.next-inst img');
+  if (!img) return;
+  const names = ['whistle', 'violin', 'bodhran', 'guitar'];
+  let prev = null;
+  try { prev = sessionStorage.getItem('inst'); } catch (e) { /* no storage: any one */ }
+  const choices = names.filter((n) => n !== prev);   // never the same one twice in a row
+  const name = choices[Math.floor(Math.random() * choices.length)];
+  try { sessionStorage.setItem('inst', name); } catch (e) { /* fine */ }
+  img.src = 'assets/img/' + name + '.png';
+  img.className = 'inst-' + name;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const arc = [-6, 8, -2, 5, -8, 1, 7, -4, 3, -7];
+  const stride = 70;
+  let last = window.scrollY;
+  let lastTime = performance.now();
+  let progress = last / stride;
+  window.addEventListener('scroll', () => {
+    const scroll = window.scrollY;
+    const now = performance.now();
+    const gap = Math.max(now - lastTime, 16);
+    const delta = scroll - last;
+    last = scroll;
+    lastTime = now;
+    if (currentPage) return;   // only on the home page
+    const requested = delta / stride;
+    const fast = Math.abs(delta) / gap > 0.8;
+    progress = scroll <= 0 ? 0 : progress + (fast ? Math.sign(requested) * Math.min(Math.abs(requested), gap / 450) : requested);
+    const steps = Math.floor(progress);
+    const turn = steps <= 0 ? 0 : arc[(steps - 1) % arc.length];
+    img.style.transform = 'rotate(' + (turn - 8) + 'deg)';
+  }, { passive: true });
+})();

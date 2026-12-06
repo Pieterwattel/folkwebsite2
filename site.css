@@ -211,9 +211,10 @@ label.row .row-main { flex: 1; }
 .hero-photo { min-height: 260px; }
 .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
 /* the next session: a red circle with the whistle on the left, over the edge of the photo */
-.next { --inst: 190px; --inst-left: 28px; position: relative; padding: 22px var(--pad) max(40px, calc(80 * var(--u))) calc(var(--inst-left) + var(--inst) + 30px); min-height: 160px; }
+.next { --inst: 190px; --inst-left: -34px; position: relative; padding: 22px var(--pad) max(40px, calc(80 * var(--u))) calc(var(--inst-left) + var(--inst) + 30px); min-height: 160px; }
 .next-inst { position: absolute; left: var(--inst-left); top: calc(var(--inst) / -2);   /* its middle is on the edge of the photo */ z-index: 3; width: var(--inst); height: var(--inst); border-radius: 50%; background: var(--maroon); display: flex; align-items: center; justify-content: center; }
 .next-inst img { width: 62%; height: 62%; object-fit: contain; transform: rotate(-8deg); }
+.next-inst img.inst-guitar, .next-inst img.inst-violin { width: 78%; height: 78%; }
 .next-title { text-align: right; font-size: clamp(26px, 2.7vw, 36px); line-height: 1.1; text-transform: uppercase; margin: 0 0 18px; }
 .next-card { display: flex; align-items: center; gap: 28px; border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; }
 .next-date { flex: none; min-width: 74px; padding-right: 26px; border-right: 1px solid var(--line); text-align: center; }
@@ -224,12 +225,15 @@ label.row .row-main { flex: 1; }
 .next-info b { display: block; color: var(--ink); font-size: 1.25em; }
 .next-info span { display: block; }
 .next-info .next-full { color: var(--maroon); font-weight: 700; }
+.next-info .next-kind { color: var(--maroon); font-weight: 700; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; }
+#next-session { display: grid; gap: 14px; }
+#next-session .empty { margin: 0; }
 /* a half-wide window: a bit more room for the text, so the two buttons stay side by side */
 @media (min-width: 761px) and (max-width: 1150px) {
   .hero { grid-template-columns: 11fr 9fr; }
   .hero-text { padding-right: 30px; }
   .hero-btns .btn { padding: 8px 14px; font-size: 14px; }
-  .next { --inst: 160px; --inst-left: 20px; }
+  .next { --inst: 160px; --inst-left: -28px; }
   .next-card { gap: 20px; padding: 18px 20px; }
 }
 @media (max-width: 760px) {
