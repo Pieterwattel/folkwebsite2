@@ -309,7 +309,7 @@ const EN = {
   heroLead: 'Come and make music together! We play tunes together, from beginner to advanced, and with the tunebook you can practise at home.',
   heroSessions: 'See sessions', heroWhat: 'What is a session?',
   whatText: "At a session we play <strong>tunes</strong> together: melodies that several people know. We play by ear, without sheet music. Someone starts a tune and the others join in; usually a tune is played 3 times through, and then the next one starts. Don't know a tune? Just listen for a bit, or play along quietly. All levels are welcome, and you can also just come to watch and listen. With the <a href=\"#tunes\">tunebook</a> you can practise at home.",
-  whatMore: 'More about sessions', nextSession: 'Coming up',
+  whatMore: 'More about sessions', nextSession: 'Activities in the coming month',
   signUp: 'SIGN UP', moreInfo: 'MORE INFO',
   sessionsLead: 'We host different kinds of sessions, at different places in Utrecht. See which ones there are and when the next one is.',
   workshopsLead: "Besides the sessions we also give workshops, on an instrument, a style or a few tunes. See what's planned.",
