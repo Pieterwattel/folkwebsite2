@@ -1138,6 +1138,7 @@ loadData();
   });
   video.addEventListener('play', () => {
     box.classList.add('playing');
+    video.classList.remove('fade-out');
     play.classList.add('is-pause');
     play.setAttribute('aria-label', lang === 'en' ? 'Pause the video' : 'Pauzeer de video');
     sound.hidden = false;
@@ -1147,7 +1148,17 @@ loadData();
     play.classList.remove('is-pause');
     play.removeAttribute('aria-label');
   });
-  video.addEventListener('ended', () => { video.hidden = true; sound.hidden = true; video.currentTime = 0; });
+  // At the end: fade back to the photo, then rewind so the triangle starts it again.
+  video.addEventListener('ended', () => {
+    sound.hidden = true;
+    video.classList.add('fade-out');
+    setTimeout(() => {
+      if (!video.ended) return;   // started again during the fade
+      video.hidden = true;
+      video.classList.remove('fade-out');
+      video.currentTime = 0;
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
+  });
   // Another page: pause it (no music under the other pages). Back home: it plays on.
   window.addEventListener('hashchange', () => {
     if (currentPage) {
