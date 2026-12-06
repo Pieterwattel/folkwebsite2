@@ -161,7 +161,7 @@ const TUNE_OF_MONTH = {
 const DEMO = /[?&]demo\b/.test(location.search);
 const DEMO_DATA = {
   events: [
-    { id: 'demo-1', event: 'Ierse sessie', type: 'irish', date: '2026-12-14', start: '13:00', end: '14:30', location: 'De Nijverheid, Utrecht', cost: 'gratis / donatie', max: 16, spotsLeft: 9, description: 'In de achterzaal. We beginnen met de tunes van level I, daarna kan alles.' },
+    { id: 'demo-1', event: 'Ierse sessie', type: 'irish', date: '2026-12-14', start: '13:00', end: '14:30', location: 'De Nijverheid, Utrecht', cost: 'gratis / donatie', level: 'beginner & intermediate', max: 16, spotsLeft: 9, description: 'In de achterzaal. We beginnen met de tunes van level I, daarna kan alles.' },
     { id: 'demo-2', event: 'Ierse sessie', type: 'irish', date: '2027-01-11', start: '13:00', end: '14:30', location: 'Utrecht centrum', cost: 'gratis / donatie', max: 16, spotsLeft: 0, full: true },
     { id: 'demo-3', event: 'Ierse sessie', type: 'irish', date: '2027-02-08', start: '13:00', end: '14:30', location: 'De Nijverheid, Utrecht', cost: 'gratis / donatie' }
   ],
@@ -646,6 +646,7 @@ function sessionDetail(ev) {
     ['lLocation', ev.location],
     ['lDate', dateLabel(ev.date)],
     ['lTime', timeLabel(ev)],
+    ['lLevel', ev.level],
     ['lCost', ev.cost],
     ['lSpots', placesText(ev)],
     ['lKind', kindLine],
