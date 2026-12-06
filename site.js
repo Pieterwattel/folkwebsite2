@@ -237,6 +237,8 @@ const T = {
     thanks: 'Dankjewel, we hebben je aanmelding ontvangen! :)',
     thanksPosted: 'Dankjewel! We houden je op de hoogte van nieuwe sessies. :)',
     alreadyFull: ' (Al vol, dus niet aangemeld: {list}.)',
+    signedUpFor: 'Je hebt je aangemeld voor:',
+    noConfirm: 'Je krijgt hierna geen aparte bevestiging meer, dus zet het meteen in je agenda.',
     errNetwork: 'Je aanmelding kon niet verstuurd worden. Controleer je verbinding en probeer het opnieuw.',
     errGeneric: 'Sorry, er ging iets mis en je aanmelding is niet opgeslagen. Je kunt je ook aanmelden via ' + MAIL + '.',
     sending: 'VERSTUREN…',
@@ -293,6 +295,8 @@ const T = {
     thanks: "Thank you, we've received your sign-up! :)",
     thanksPosted: "Thank you! We'll keep you posted about new sessions. :)",
     alreadyFull: ' (Already full, so not signed up: {list}.)',
+    signedUpFor: 'You signed up for:',
+    noConfirm: "You won't get a separate confirmation after this, so put it in your calendar right away.",
     errNetwork: "Your sign-up couldn't be sent. Please check your connection and try again.",
     errGeneric: "Sorry, something went wrong and your sign-up wasn't saved. You can also sign up by emailing " + MAIL + '.',
     sending: 'SENDING…',
@@ -1017,6 +1021,7 @@ function setupForm(form, kind) {
         throw new Error('not saved');
       }
       show('ok', t(ids.length ? 'thanks' : 'thanksPosted') + (res.full && res.full.length ? t('alreadyFull', { list: res.full.join('; ') }) : ''));
+      showSignedUp(msg, ids, kind, res.full || []);
       form.reset();
       form.classList.remove('is-new');
       if (!DEMO) { sessionStorage.removeItem(CACHE_KEY); loadData(); }
@@ -1028,6 +1033,22 @@ function setupForm(form, kind) {
     }
   });
 }
+// Under the thank-you: what they just signed up for, and that no confirmation follows.
+function showSignedUp(msg, ids, kind, full) {
+  const pool = kind === 'session' ? (data.events || []) : (data.workshops || []);
+  const isFull = (x) => full.some((f) => kind === 'session'
+    ? f.indexOf(x.event || '') === 0 && x.date && f.indexOf(' ' + Number(x.date.split('-')[2]) + ' ') > -1 && (!x.start || f.indexOf(x.start) > -1)
+    : f === x.workshop);
+  const items = ids.map((id) => pool.find((x) => String(x.id) === String(id))).filter((x) => x && !isFull(x));
+  if (!items.length) return;
+  const list = el('ul', 'msg-list');
+  for (const x of items) {
+    const title = kind === 'session' ? sessionName(x) : (x.workshop || x.event || '');
+    list.append(el('li', null, [title, dateLabel(x.date), timeLabel(x), x.location].filter(Boolean).join(' · ')));
+  }
+  msg.append(el('span', 'msg-head', t('signedUpFor')), list, el('span', 'msg-note', t('noConfirm')));
+}
+
 setupForm($('form-sessions'), 'session');
 setupForm($('form-workshops'), 'workshop');
 
