@@ -1093,11 +1093,14 @@ loadData();
   const onReady = () => {
     if (ready) return;
     ready = true;
-    if (!still && !currentPage) {
+    if (still) { play.hidden = false; return; }
+    // start 4 seconds after the page opened at the earliest, so the photo is seen first
+    setTimeout(() => {
+      if (currentPage || !video.paused) { play.hidden = false; return; }
       video.hidden = false;
       // the grey sign only comes once it plays (then it shows only with the mouse on the video)
       video.play().then(() => { play.hidden = false; }, () => { video.hidden = true; play.hidden = false; });
-    } else play.hidden = false;
+    }, Math.max(0, 4000 - performance.now()));
   };
   video.addEventListener('canplaythrough', onReady);
   // Some browsers (iPhone) don't load ahead: start anyway once the video is known.
