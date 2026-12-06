@@ -204,7 +204,7 @@ const T = {
     spotsShort: 'nog {n} plekken vrij',
     spotShort: 'nog 1 plek vrij',
     moreSession: 'Meer sessie-info',
-    moreInfoBtn: 'Meer info', kindSession: 'Sessie', kindWorkshop: 'Workshop',
+    moreSessionsBtn: 'Bekijk meer sessies', moreWorkshopsBtn: 'Bekijk meer workshops', kindSession: 'Sessie', kindWorkshop: 'Workshop',
     nothingThisMonth: 'De komende maand staat er nog niets gepland. Dit is de eerstvolgende:',
     nothingPlanned: 'Er staat nu niets gepland. Kijk binnenkort weer!',
     lLocation: 'Locatie', lDate: 'Datum', lTime: 'Tijd', lCost: 'Kosten', lSpots: 'Plekken',
@@ -260,7 +260,7 @@ const T = {
     spotsShort: '{n} spots left',
     spotShort: '1 spot left',
     moreSession: 'More session info',
-    moreInfoBtn: 'More info', kindSession: 'Session', kindWorkshop: 'Workshop',
+    moreSessionsBtn: 'View more sessions', moreWorkshopsBtn: 'View more workshops', kindSession: 'Session', kindWorkshop: 'Workshop',
     nothingThisMonth: 'Nothing is planned for the coming month yet. This is the next one:',
     nothingPlanned: 'Nothing is planned right now. Check back soon!',
     lLocation: 'Location', lDate: 'Date', lTime: 'Time', lCost: 'Cost', lSpots: 'Spots',
@@ -952,7 +952,7 @@ function renderNext() {
     info.append(el('span', null, [timeLabel(x), x.location].filter(Boolean).join(' · ')));
     const left = x.full ? t('full') : spotsShort(x);
     if (left) info.append(el('span', x.full ? 'next-full' : null, left));
-    const btn = el('a', 'btn btn-fill', t('moreInfoBtn'));
+    const btn = el('a', 'btn btn-fill', t(kind === 'session' ? 'moreSessionsBtn' : 'moreWorkshopsBtn'));
     btn.href = kind === 'session' ? '#sessies' : '#workshops';
     card.append(date, info, btn);
     box.append(card);
