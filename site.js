@@ -1127,6 +1127,13 @@ loadData();
     video.muted = !video.muted;
     sound.setAttribute('aria-pressed', String(!video.muted));
   });
+  // the M key does the same (not while typing in a field, and only on the home page)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'm' && e.key !== 'M') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || currentPage || sound.hidden) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    sound.click();
+  });
   video.addEventListener('play', () => {
     box.classList.add('playing');
     play.classList.add('is-pause');
