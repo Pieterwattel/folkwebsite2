@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=56">
+<link rel="stylesheet" href="site.css?v=57">
 </head>
 <!--
   One page with several views, chosen by the address:
@@ -52,10 +52,15 @@
     </div>
     <div class="hero-photo">
       <img src="assets/img/kesh-start.jpg" width="1600" height="900" alt="Een volle folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond tafels" data-i18n-alt="groupAlt">
-      <!-- a video of the session (The Kesh); the photo is its first frame. The play button shows once
-           it has loaded far enough (site.js). No bar with the time: only a grey play / pause sign. -->
-      <video id="hero-video" class="hero-video" playsinline hidden></video>
+      <!-- a video of the session (The Kesh); the photo is its first frame. It starts by itself, without
+           sound, once it has loaded far enough (site.js). No bar with the time: a grey pause / play sign
+           when the mouse is on it, and a button in the corner to turn the sound on. -->
+      <video id="hero-video" class="hero-video" playsinline muted hidden></video>
       <button id="hero-play" class="hero-play" type="button" hidden><span class="vh" data-i18n="playVideo">Speel de video van de sessie af</span></button>
+      <button id="hero-sound" class="hero-sound" type="button" hidden aria-pressed="false">
+        <span class="vh" data-i18n="soundOn">Geluid aan</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="s-off" d="M16 9l6 6M22 9l-6 6"/><path class="s-on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
     </div>
   </section>
 
@@ -227,6 +232,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=47"></script>
+<script src="site.js?v=49"></script>
 </body>
 </html>

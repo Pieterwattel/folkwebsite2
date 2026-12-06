@@ -223,6 +223,15 @@ label.row .row-main { flex: 1; }
 .hero-play.is-pause:hover::after { background: linear-gradient(90deg, #fff 0 36%, transparent 36% 64%, #fff 64%); }
 .hero-photo.playing .hero-play { opacity: 0; }
 .hero-photo.playing:hover .hero-play, .hero-photo.playing .hero-play:focus-visible { opacity: 1; }
+/* the sound button in the corner: a grey speaker, crossed out while the sound is off */
+.hero-sound {
+  position: absolute; right: 14px; bottom: 14px; width: 46px; height: 46px; padding: 9px;
+  border: 0; border-radius: 50%; background: rgba(25, 25, 25, .45); cursor: pointer;
+}
+.hero-sound:hover, .hero-sound:focus-visible { background: rgba(25, 25, 25, .7); }
+.hero-sound svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--grey); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-sound svg path:first-child { fill: var(--grey); }
+.hero-sound[aria-pressed="false"] .s-on, .hero-sound[aria-pressed="true"] .s-off { display: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }   /* cut out the same way as the video, so nothing jumps when it starts */
 /* the next session: a red circle with the whistle on the left, over the edge of the photo */
