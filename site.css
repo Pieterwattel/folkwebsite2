@@ -353,6 +353,7 @@ label.row .row-main { flex: 1; }
 .msg:empty { display: none; }
 .msg.ok { width: fit-content; padding: .1em .3em; background: var(--yellow); }
 .msg.err { color: var(--maroon); }
+.msg-top { display: block; }
 .msg-head, .msg-note { display: block; margin-top: .5em; }
 .msg-list { margin: .2em 0 0; padding-left: 1.2em; font-weight: 400; }
 .msg-note { font-weight: 400; }

@@ -1033,7 +1033,7 @@ function setupForm(form, kind) {
     }
   });
 }
-// Under the thank-you: what they just signed up for, and that no confirmation follows.
+// After signing up: no confirmation follows, what they just signed up for, then the thank-you.
 function showSignedUp(msg, ids, kind, full) {
   const pool = kind === 'session' ? (data.events || []) : (data.workshops || []);
   const isFull = (x) => full.some((f) => kind === 'session'
@@ -1046,7 +1046,9 @@ function showSignedUp(msg, ids, kind, full) {
     const title = kind === 'session' ? sessionName(x) : (x.workshop || x.event || '');
     list.append(el('li', null, [title, dateLabel(x.date), timeLabel(x), x.location].filter(Boolean).join(' · ')));
   }
-  msg.append(el('span', 'msg-head', t('signedUpFor')), list, el('span', 'msg-note', t('noConfirm')));
+  const thanks = msg.textContent;   // the thank-you goes to the bottom, the warning to the top
+  msg.textContent = '';
+  msg.append(el('span', 'msg-top', t('noConfirm')), el('span', 'msg-head', t('signedUpFor')), list, el('span', 'msg-note', thanks));
 }
 
 setupForm($('form-sessions'), 'session');
