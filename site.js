@@ -1153,8 +1153,8 @@ loadData();
    the corner turns the sound on. It can't be paused: while it plays there is
    no pause sign, and a click on it does nothing. Once it has ended, the grey
    play sign on the photo starts it again.
-   With "reduce motion" or data saver on, it doesn't start by itself: then the
-   grey play sign shows on the photo.
+   With "reduce motion" or data saver on, the video isn't loaded at all: just
+   the photo. If the browser won't start it by itself, the photo stays too.
    ============================================================ */
 (function heroVideo() {
   const video = $('hero-video'), play = $('hero-play'), sound = $('hero-sound');
@@ -1163,21 +1163,20 @@ loadData();
   // WebM is smaller; older iPhones only play the MP4
   const SRC = video.canPlayType('video/webm; codecs="vp9, opus"') ? 'assets/video/kesh.webm' : 'assets/video/kesh.mp4';
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  const still = saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // just the photo
   video.muted = true;
   let ready = false;
   let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
   const onReady = () => {
     if (ready) return;
     ready = true;
-    if (still) { play.hidden = false; return; }
     // start 5 seconds after the page opened at the earliest, so the photo is seen first
     setTimeout(() => {
-      if (currentPage) { resumeOnHome = true; play.hidden = false; return; }   // starts once you are back home
-      if (!video.paused) { play.hidden = false; return; }
+      if (currentPage) { resumeOnHome = true; return; }   // starts once you are back home
+      if (!video.paused) return;
       video.hidden = false;
-      // if the browser won't start it, the grey play sign shows on the photo
-      video.play().then(() => { play.hidden = false; }, () => { video.hidden = true; play.hidden = false; });
+      // if the browser won't start it, the photo just stays
+      video.play().catch(() => { video.hidden = true; });
     }, Math.max(0, 5000 - performance.now()));
   };
   video.addEventListener('canplaythrough', onReady);
@@ -1186,7 +1185,7 @@ loadData();
     const ahead = video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0;
     if (ahead < 2) onReady();
   }, 5000), { once: true });
-  const start = () => { video.preload = saveData ? 'metadata' : 'auto'; video.src = SRC; };
+  const start = () => { video.preload = 'auto'; video.src = SRC; };
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 
   let userPaused = false;
@@ -1222,6 +1221,7 @@ loadData();
   // At the end: fade back to the photo, then rewind so the triangle starts it again.
   video.addEventListener('ended', () => {
     sound.hidden = true;
+    play.hidden = false;
     video.classList.add('fade-out');
     setTimeout(() => {
       if (!video.ended) return;   // started again during the fade
