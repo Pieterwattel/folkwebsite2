@@ -1090,13 +1090,15 @@ loadData();
   const still = saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   video.muted = true;
   let ready = false;
+  let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
   const onReady = () => {
     if (ready) return;
     ready = true;
     if (still) { play.hidden = false; return; }
     // start 6 seconds after the page opened at the earliest, so the photo is seen first
     setTimeout(() => {
-      if (currentPage || !video.paused) { play.hidden = false; return; }
+      if (currentPage) { resumeOnHome = true; play.hidden = false; return; }   // starts once you are back home
+      if (!video.paused) { play.hidden = false; return; }
       video.hidden = false;
       // the grey sign only comes once it plays (then it shows only with the mouse on the video)
       video.play().then(() => { play.hidden = false; }, () => { video.hidden = true; play.hidden = false; });
@@ -1137,5 +1139,15 @@ loadData();
     play.removeAttribute('aria-label');
   });
   video.addEventListener('ended', () => { video.hidden = true; sound.hidden = true; video.currentTime = 0; });
-  window.addEventListener('hashchange', () => { if (!video.paused) { userPaused = true; video.pause(); } });   // leaving the home page
+  // Another page: pause it (no music under the other pages). Back home: it plays on.
+  window.addEventListener('hashchange', () => {
+    if (currentPage) {
+      if (!video.paused) { resumeOnHome = true; video.pause(); }
+    } else if (resumeOnHome) {
+      resumeOnHome = false;
+      userPaused = false;
+      video.hidden = false;
+      video.play().catch(() => {});
+    }
+  });
 })();
