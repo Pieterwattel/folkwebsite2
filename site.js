@@ -90,8 +90,8 @@ const KINDS = [
   }
 ];
 
-// Teachers. `photo` is the part of pieter-en-boet.jpg to show (background position);
-// for a teacher with their own photo, use `img: 'assets/img/name.jpg'` instead.
+// Teachers. `photo` is the part of pieter-en-boet.webp to show (background position);
+// for a teacher with their own photo, use `img: 'assets/img/name.webp'` instead.
 const TEACHERS = [
   {
     name: 'Pieter',
@@ -121,26 +121,26 @@ const BOOKS = [
     pdf: 'assets/The-Dutch-Session-Tunebook-2nd-ed.pdf',
     levels: [
       { name: 'Level I', note: { nl: 'spelen we op deze sessie altijd allemaal', en: 'always all played at this session' }, tunes: [
-        { name: 'Inisheer', img: 'Inisheer.png', session: 211, audio: 'inisheer.mp3', kind: 'waltz · G' },
-        { name: 'The Kesh', img: 'The Kesh.png', session: 55, audio: 'kesh.mp3', kind: 'jig · G' },
-        { name: "Egan's Polka", img: "Egan's polka.png", session: 39, audio: 'egans-polka.mp3', kind: 'polka · D' }
+        { name: 'Inisheer', img: 'Inisheer.webp', session: 211, audio: 'inisheer', kind: 'waltz · G' },
+        { name: 'The Kesh', img: 'The Kesh.webp', session: 55, audio: 'kesh', kind: 'jig · G' },
+        { name: "Egan's Polka", img: "Egan's polka.webp", session: 39, audio: 'egans-polka', kind: 'polka · D' }
       ] },
       { name: 'Level II', tunes: [
-        { name: "John Ryan's", img: "John Ryan's.png", session: 441, kind: 'polka · D' },
-        { name: 'The Butterfly', img: 'The Butterfly.png', session: 10, kind: 'slip jig · Em' },
-        { name: 'Out on the Ocean', img: 'Out on the Ocean.png', session: 108, kind: 'jig · G' },
-        { name: "Morrison's", img: "Morrison's.png", session: 71, kind: 'jig · Em' },
-        { name: 'The Silver Spear', img: 'The Silver Spear.png', session: 182, kind: 'reel · D' }
+        { name: "John Ryan's", img: "John Ryan's.webp", session: 441, kind: 'polka · D' },
+        { name: 'The Butterfly', img: 'The Butterfly.webp', session: 10, kind: 'slip jig · Em' },
+        { name: 'Out on the Ocean', img: 'Out on the Ocean.webp', session: 108, kind: 'jig · G' },
+        { name: "Morrison's", img: "Morrison's.webp", session: 71, kind: 'jig · Em' },
+        { name: 'The Silver Spear', img: 'The Silver Spear.webp', session: 182, kind: 'reel · D' }
       ] },
       { name: 'Level III', tunes: [
-        { name: "Cooley's", img: "Cooley's.png", session: 1, kind: 'reel · Em' },
-        { name: 'Vankarin', img: 'Vankarin.png', session: 7962, audio: 'vankarin.mp3', kind: 'slängpolska · Am' },
-        { name: 'Banish Misfortune', img: 'Banish Misfortune.png', session: 9, kind: 'jig · Dmix' },
-        { name: 'Return from Helsinki', img: 'Return from Helsinki.png', session: 11091, kind: 'slow reel · D' },
-        { name: 'Drowsy Maggie', img: 'Drowsy Maggie.png', session: 27, kind: 'reel · Em' },
-        { name: 'Superfly', img: 'Superfly.png', session: 9942, kind: 'reel · Bm' },
-        { name: 'The Mouse in the Kitchen', img: 'Mouse in the Kitchen.png', session: 6655, kind: 'jig · A' },
-        { name: 'The Blarney Pilgrim', img: 'Blarney Pilgrim.png', session: 5, kind: 'jig · Dmix' }
+        { name: "Cooley's", img: "Cooley's.webp", session: 1, kind: 'reel · Em' },
+        { name: 'Vankarin', img: 'Vankarin.webp', session: 7962, audio: 'vankarin', kind: 'slängpolska · Am' },
+        { name: 'Banish Misfortune', img: 'Banish Misfortune.webp', session: 9, kind: 'jig · Dmix' },
+        { name: 'Return from Helsinki', img: 'Return from Helsinki.webp', session: 11091, kind: 'slow reel · D' },
+        { name: 'Drowsy Maggie', img: 'Drowsy Maggie.webp', session: 27, kind: 'reel · Em' },
+        { name: 'Superfly', img: 'Superfly.webp', session: 9942, kind: 'reel · Bm' },
+        { name: 'The Mouse in the Kitchen', img: 'Mouse in the Kitchen.webp', session: 6655, kind: 'jig · A' },
+        { name: 'The Blarney Pilgrim', img: 'Blarney Pilgrim.webp', session: 5, kind: 'jig · Dmix' }
       ] }
     ]
   }
@@ -148,6 +148,9 @@ const BOOKS = [
 
 // The tune of the month (Irish session): shown at the top of that tunebook and
 // marked in it. Change `name` (as written in BOOKS) and the text each month.
+// tune recordings: WebM where the browser plays it (smaller), otherwise the MP3
+const AUDIO_EXT = document.createElement('audio').canPlayType('audio/webm; codecs="opus"') ? '.webm' : '.mp3';
+
 const TUNE_OF_MONTH = {
   book: 'irish',
   name: 'Vankarin',
@@ -416,7 +419,7 @@ function showView() {
     $('page-lead').textContent = lead;
     document.title = title + ' | Folk Muziek Utrecht';
   } else {
-    document.title = 'Folk Muziek Utrecht';
+    document.title = 'Folk Muziek Utrecht | Folksessies en workshops in Utrecht';
   }
   // the page you are on is underlined in the menu
   document.querySelectorAll('.site-nav a').forEach((a) => {
@@ -796,6 +799,8 @@ function renderBook() {
       card.type = 'button';
       card.setAttribute('aria-expanded', 'false');
       const img = el('img', 'sheet');
+      img.loading = 'lazy';
+      img.decoding = 'async';
       img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
       img.alt = '';
       img.loading = 'lazy';
@@ -854,7 +859,7 @@ function totmBlock(tune) {
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.preload = 'none';
-    audio.src = 'assets/audio/' + tune.audio;
+    audio.src = 'assets/audio/' + tune.audio + AUDIO_EXT;
     body.append(audio);
   }
   const btns = el('div', 'btns');
@@ -905,7 +910,7 @@ function openTune(grid, card, tune) {
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.preload = 'none';
-    audio.src = 'assets/audio/' + tune.audio;
+    audio.src = 'assets/audio/' + tune.audio + AUDIO_EXT;
     box.append(audio);
   }
   const links = el('div', 'links');
@@ -964,7 +969,50 @@ function renderNext() {
   }
 }
 
+// The coming sessions and workshops as schema.org Events, so search engines can show them
+// (with date, time and place) in their results.
+function renderEventData() {
+  let tag = document.getElementById('ld-events');
+  if (state !== 'ok' || DEMO) { if (tag) tag.remove(); return; }
+  const today = new Date().toISOString().slice(0, 10);
+  const when = (x, time) => x.date + (time ? 'T' + time : '');
+  const toEvent = (x, kind) => {
+    const ev = {
+      '@type': 'Event',
+      name: (kind === 'session' ? dutchName(x) : (x.workshop || x.event || 'Workshop')) + ' - Folk Muziek Utrecht',
+      startDate: when(x, x.start),
+      eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      organizer: { '@id': 'https://www.folkmuziekutrecht.nl/#org' },
+      url: 'https://www.folkmuziekutrecht.nl/#' + (kind === 'session' ? 'sessies' : 'workshops'),
+      image: 'https://www.folkmuziekutrecht.nl/assets/img/og-image.jpg',
+      description: kind === 'session'
+        ? 'Open folksessie in Utrecht: samen Ierse en andere folktunes spelen. Alle niveaus welkom, aanmelden via de website.'
+        : 'Workshop van Folk Muziek Utrecht. Aanmelden via de website.'
+    };
+    if (x.end) ev.endDate = when(x, x.end);
+    if (x.location) {
+      ev.location = { '@type': 'Place', name: x.location,
+        address: { '@type': 'PostalAddress', streetAddress: x.location, addressLocality: 'Utrecht', addressCountry: 'NL' } };
+    }
+    return ev;
+  };
+  const items = [
+    ...(data.events || []).filter((x) => x.date >= today).map((x) => toEvent(x, 'session')),
+    ...(data.workshops || []).filter((x) => x.date >= today).map((x) => toEvent(x, 'workshop'))
+  ];
+  if (!items.length) { if (tag) tag.remove(); return; }
+  if (!tag) { tag = document.createElement('script'); tag.type = 'application/ld+json'; tag.id = 'ld-events'; document.head.append(tag); }
+  tag.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': items });
+}
+// the Dutch name of a session, whatever language is shown
+function dutchName(ev) {
+  const kind = KINDS.find((k) => k.id === String(ev.type || '').toLowerCase());
+  return kind ? kind.name.nl : (ev.event || KINDS[0].name.nl);
+}
+
 function renderAll() {
+  renderEventData();
   renderNext();
   renderLists();
   renderKinds();
@@ -1072,7 +1120,7 @@ loadData();
   const choices = names.filter((n) => n !== prev);   // never the same one twice in a row
   const name = choices[Math.floor(Math.random() * choices.length)];
   try { sessionStorage.setItem('inst', name); } catch (e) { /* fine */ }
-  img.src = 'assets/img/' + name + '.png';
+  img.src = 'assets/img/' + name + '.webp';
   img.className = 'inst-' + name;
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1111,7 +1159,8 @@ loadData();
   const video = $('hero-video'), play = $('hero-play'), sound = $('hero-sound');
   if (!video || !play || !sound) return;
   const box = video.parentNode;
-  const SRC = 'assets/video/kesh.mp4';
+  // WebM is smaller; older iPhones only play the MP4
+  const SRC = video.canPlayType('video/webm; codecs="vp9, opus"') ? 'assets/video/kesh.webm' : 'assets/video/kesh.mp4';
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const still = saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   video.muted = true;

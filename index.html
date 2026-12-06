@@ -3,13 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Folk Muziek Utrecht</title>
-<meta name="description" content="Folksessies en workshops in Utrecht. Kom samen muziek spelen!">
+<title>Folk Muziek Utrecht | Folksessies en workshops in Utrecht</title>
+<meta name="description" content="Open folksessies en workshops in Utrecht. Speel samen Ierse en andere folktunes, met tunebook en opnames om thuis te oefenen. Alle niveaus welkom, meld je gratis aan.">
+<link rel="canonical" href="https://www.folkmuziekutrecht.nl/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#fdc81e">
+<!-- how the site looks when shared (WhatsApp, Facebook, LinkedIn, X) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Folk Muziek Utrecht">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:url" content="https://www.folkmuziekutrecht.nl/">
+<meta property="og:title" content="Folk Muziek Utrecht | Folksessies en workshops in Utrecht">
+<meta property="og:description" content="Kom samen folkmuziek spelen in Utrecht! Open sessies met Ierse en andere folktunes, voor alle niveaus.">
+<meta property="og:image" content="https://www.folkmuziekutrecht.nl/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Een volle folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond tafels">
+<meta name="twitter:card" content="summary_large_image">
+<!-- the photo at the top and the session data: start fetching them straight away -->
+<link rel="preload" as="image" href="assets/img/kesh-start.webp" fetchpriority="high">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<!-- who we are, for search engines (the coming sessions are added by site.js) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.folkmuziekutrecht.nl/#org",
+      "name": "Folk Muziek Utrecht",
+      "url": "https://www.folkmuziekutrecht.nl/",
+      "logo": "https://www.folkmuziekutrecht.nl/assets/img/apple-touch-icon.png",
+      "image": "https://www.folkmuziekutrecht.nl/assets/img/og-image.jpg",
+      "email": "folkmuziekutrecht@gmail.com",
+      "description": "Open folksessies en workshops in Utrecht, voor muzikanten van alle niveaus.",
+      "areaServed": { "@type": "City", "name": "Utrecht" },
+      "address": { "@type": "PostalAddress", "addressLocality": "Utrecht", "addressCountry": "NL" },
+      "founder": [{ "@type": "Person", "name": "Pieter" }, { "@type": "Person", "name": "Boet" }]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.folkmuziekutrecht.nl/#site",
+      "name": "Folk Muziek Utrecht",
+      "url": "https://www.folkmuziekutrecht.nl/",
+      "inLanguage": "nl",
+      "publisher": { "@id": "https://www.folkmuziekutrecht.nl/#org" }
+    }
+  ]
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="site.css?v=64">
+<link rel="stylesheet" href="site.css?v=65">
 </head>
 <!--
   One page with several views, chosen by the address:
@@ -57,7 +106,7 @@
       </div>
     </div>
     <div class="hero-photo">
-      <img src="assets/img/kesh-start.jpg?v=3" width="1600" height="900" alt="Een volle folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond tafels" data-i18n-alt="groupAlt">
+      <img src="assets/img/kesh-start.webp" fetchpriority="high" width="1600" height="900" alt="Een volle folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond tafels" data-i18n-alt="groupAlt">
       <!-- a video of the session (The Kesh); the photo is its first frame. It starts by itself, without
            sound, once it has loaded far enough (site.js). No bar with the time: a grey pause / play sign
            when the mouse is on it, and a button in the corner to turn the sound on. -->
@@ -72,7 +121,7 @@
 
   <!-- on the home page: what is coming up in the next month; the rest is in the menu -->
   <section class="next">
-    <div class="next-inst" aria-hidden="true"><img src="assets/img/whistle.png" alt=""></div>
+    <div class="next-inst" aria-hidden="true"><img src="assets/img/whistle.webp" alt=""></div>
     <h2 class="next-title" data-i18n="nextSession">Activiteiten komende maand</h2>
     <div id="next-session"></div>
   </section>
@@ -208,7 +257,7 @@
   <section class="page" data-page="over-ons">
     <div class="sec-body">
       <p data-i18n="about1">Hoi! Wij zijn Pieter en Boet. Folkmuziek is een heel sociale en gastvrije manier om samen muziek te maken, en het heeft ons veel plezier gebracht. Dat willen we graag delen met de mensen om ons heen.</p>
-      <img class="about-photo" src="assets/img/pieter-en-boet.jpg" width="458" height="300" alt="Boet (accordeon) en Pieter (gitaar) spelen op een podium" data-i18n-alt="photoAlt">
+      <img class="about-photo" src="assets/img/pieter-en-boet.webp" loading="lazy" decoding="async" width="458" height="300" alt="Boet (accordeon) en Pieter (gitaar) spelen op een podium" data-i18n-alt="photoAlt">
       <p data-i18n="about2">We zijn allebei actief in de volksmuziek in Nederland. We spelen vaak samen en in verschillende bands, en doen optredens door het hele land. Pieter (gitaar) speelt in Odevare en heeft gestudeerd aan het Utrechts Conservatorium. Boet speelt bouzouki en accordeon in Celtic Constellation. Daarnaast hebben we ervaring in het geven van lessen. Maar we zoeken ook naar een andere, speelse manier om de muziek te delen: samen een beetje uitzoeken en ontdekken, en een sessie is daar de perfecte setting voor.</p>
       <p data-i18n="about3">Voorlopig doen we het met z'n tweeën, maar we zouden het graag zien groeien: meer sessies, op meer plekken, en meer mensen die deze muziek ontdekken. Klinkt dat goed? Kom met ons spelen!</p>
     </div>
@@ -238,6 +287,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=65"></script>
+<script src="site.js?v=68"></script>
 </body>
 </html>

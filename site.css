@@ -177,7 +177,7 @@ label.row .row-main { flex: 1; }
 
 /* ---------- faces (teachers) ---------- */
 .face {
-  border-radius: 50%; background: #ddd url(assets/img/pieter-en-boet.jpg) no-repeat;
+  border-radius: 50%; background: #ddd url(assets/img/pieter-en-boet.webp) no-repeat;
   background-size: 254% auto;
 }
 .faces { display: flex; flex-wrap: wrap; gap: 1.5em 3em; margin: 1em 0 .5em; overflow: hidden; }
