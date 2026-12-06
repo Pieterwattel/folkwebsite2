@@ -1150,8 +1150,9 @@ loadData();
    The video on the home page photo (The Kesh, played at a session; the photo
    is its first frame). It loads in the background after the page and starts
    by itself, without sound, once enough is in to play it through. A button in
-   the corner turns the sound on; a click on the video (or the grey sign that
-   shows when the mouse is on it) pauses and plays it.
+   the corner turns the sound on. It can't be paused: while it plays there is
+   no pause sign, and a click on it does nothing. Once it has ended, the grey
+   play sign on the photo starts it again.
    With "reduce motion" or data saver on, it doesn't start by itself: then the
    grey play sign shows on the photo.
    ============================================================ */
@@ -1175,7 +1176,7 @@ loadData();
       if (currentPage) { resumeOnHome = true; play.hidden = false; return; }   // starts once you are back home
       if (!video.paused) { play.hidden = false; return; }
       video.hidden = false;
-      // the grey sign only comes once it plays (then it shows only with the mouse on the video)
+      // if the browser won't start it, the grey play sign shows on the photo
       video.play().then(() => { play.hidden = false; }, () => { video.hidden = true; play.hidden = false; });
     }, Math.max(0, 5000 - performance.now()));
   };
@@ -1189,8 +1190,9 @@ loadData();
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 
   let userPaused = false;
+  // only starts it: there is no pausing (the sign is hidden while it plays)
   const toggle = () => {
-    if (video.paused) { userPaused = false; video.hidden = false; video.play(); } else { userPaused = true; video.pause(); }
+    if (video.paused) { userPaused = false; video.hidden = false; video.play(); }
   };
   // A browser pauses a muted video while the page is in the background: carry on when it's back.
   document.addEventListener('visibilitychange', () => {
@@ -1212,14 +1214,10 @@ loadData();
   video.addEventListener('play', () => {
     box.classList.add('playing');
     video.classList.remove('fade-out');
-    play.classList.add('is-pause');
-    play.setAttribute('aria-label', lang === 'en' ? 'Pause the video' : 'Pauzeer de video');
     sound.hidden = false;
   });
   video.addEventListener('pause', () => {
     box.classList.remove('playing');
-    play.classList.remove('is-pause');
-    play.removeAttribute('aria-label');
   });
   // At the end: fade back to the photo, then rewind so the triangle starts it again.
   video.addEventListener('ended', () => {
