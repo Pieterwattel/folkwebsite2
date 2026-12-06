@@ -1073,13 +1073,17 @@ loadData();
 })();
 
 /* ============================================================
-   The video on the home page photo (Inisheer, played at a session). It loads
-   in the background after the page; once enough is in to play it through, a
-   play button shows on the photo. A click plays it in the photo's place.
+   The video on the home page photo (The Kesh, played at a session; the photo
+   is its first frame). It loads in the background after the page; once enough
+   is in to play it through, a grey play sign shows on the photo. A click plays
+   it in the photo's place; a click on the video (or the pause sign that shows
+   when the mouse is on it) pauses it.
    ============================================================ */
 (function heroVideo() {
   const video = $('hero-video'), play = $('hero-play');
   if (!video || !play) return;
+  const box = video.parentNode;
+  const SRC = 'assets/video/kesh.mp4';
   const show = () => { play.hidden = false; };
   video.addEventListener('canplaythrough', show, { once: true });
   // Some browsers (iPhone, data saver) don't load ahead before a click: then
@@ -1089,13 +1093,24 @@ loadData();
     if (play.hidden && ahead < 2) show();
   }, 5000), { once: true });
   const saveData = navigator.connection && navigator.connection.saveData;
-  const start = () => { video.preload = saveData ? 'metadata' : 'auto'; video.src = 'assets/video/inisheer.mp4'; };
+  const start = () => { video.preload = saveData ? 'metadata' : 'auto'; video.src = SRC; };
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
-  play.addEventListener('click', () => {
-    play.hidden = true;
-    video.hidden = false;
-    video.play();
+
+  const toggle = () => {
+    if (video.paused) { video.hidden = false; video.play(); } else video.pause();
+  };
+  play.addEventListener('click', toggle);
+  video.addEventListener('click', toggle);
+  video.addEventListener('play', () => {
+    box.classList.add('playing');
+    play.classList.add('is-pause');
+    play.setAttribute('aria-label', lang === 'en' ? 'Pause the video' : 'Pauzeer de video');
   });
-  video.addEventListener('ended', () => { video.hidden = true; video.currentTime = 0; play.hidden = false; });
+  video.addEventListener('pause', () => {
+    box.classList.remove('playing');
+    play.classList.remove('is-pause');
+    play.removeAttribute('aria-label');
+  });
+  video.addEventListener('ended', () => { video.hidden = true; video.currentTime = 0; });
   window.addEventListener('hashchange', () => { if (!video.paused) video.pause(); });   // leaving the home page
 })();

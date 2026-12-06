@@ -1,2 +1,7 @@
 apps-script/Code.gs
 design/
+# raw video exports: only the web versions in assets/video go online
+1206/
+kesh/
+kesh 2/
+*.MP3

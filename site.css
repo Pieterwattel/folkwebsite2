@@ -209,19 +209,22 @@ label.row .row-main { flex: 1; }
 .hero-btns { position: relative; display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-btns .btn, .next-card .btn { flex: none; text-transform: uppercase; }
 .hero-photo { min-height: 260px; position: relative; }
-.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }   /* fills the photo area, zoomed in on the middle */
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; cursor: pointer; }   /* fills the photo area, zoomed in on the middle */
+/* play: a grey triangle; while playing, two grey bars to pause (only when the mouse is on the video) */
 .hero-play {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-  width: 88px; height: 88px; border: 3px solid #fff; border-radius: 50%; cursor: pointer;
-  background: var(--maroon); box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
-  animation: play-in .4s ease-out;
+  width: 76px; height: 88px; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .5));
+  transition: opacity .2s;
 }
-.hero-play::after { content: ''; position: absolute; left: 34px; top: 24px; border-left: 30px solid #fff; border-top: 18px solid transparent; border-bottom: 18px solid transparent; }
-.hero-play:hover, .hero-play:focus-visible { background: #5e1520; }
-@keyframes play-in { from { opacity: 0; scale: .7; } }
-@media (prefers-reduced-motion: reduce) { .hero-play { animation: none; } }
+.hero-play::after { content: ''; position: absolute; inset: 0; background: var(--grey); clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
+.hero-play.is-pause::after { inset: 6% 6%; clip-path: none; background: linear-gradient(90deg, var(--grey) 0 36%, transparent 36% 64%, var(--grey) 64%); }
+.hero-play:hover::after, .hero-play:focus-visible::after { background-color: #fff; }
+.hero-play.is-pause:hover::after { background: linear-gradient(90deg, #fff 0 36%, transparent 36% 64%, #fff 64%); }
+.hero-photo.playing .hero-play { opacity: 0; }
+.hero-photo.playing:hover .hero-play, .hero-photo.playing .hero-play:focus-visible { opacity: 1; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
+.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }   /* cut out the same way as the video, so nothing jumps when it starts */
 /* the next session: a red circle with the whistle on the left, over the edge of the photo */
 .next { --inst: 190px; --inst-left: -34px; position: relative; padding: 22px var(--pad) max(40px, calc(80 * var(--u))) calc(var(--inst-left) + var(--inst) + 30px); min-height: 160px; }
 .next-inst { position: absolute; left: var(--inst-left); top: calc(var(--inst) / -2);   /* its middle is on the edge of the photo */ z-index: 3; width: var(--inst); height: var(--inst); border-radius: 50%; background: var(--maroon); display: flex; align-items: center; justify-content: center; }
