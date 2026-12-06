@@ -426,7 +426,12 @@ function showView() {
     const target = a.getAttribute('href').slice(1);
     a.classList.toggle('on', target === page || (page === 'over-sessies' && target === 'sessies'));
   });
-  if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
+  if (changed) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // tell the rest (the home video) that another view shows; going home by the name or a link
+    // only changes the address with pushState, which gives no hashchange
+    document.dispatchEvent(new Event('viewchange'));
+  }
 }
 document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-top]');
@@ -1231,7 +1236,7 @@ loadData();
     }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
   });
   // Another page: pause it (no music under the other pages). Back home: it plays on.
-  window.addEventListener('hashchange', () => {
+  document.addEventListener('viewchange', () => {
     if (currentPage) {
       if (!video.paused) { resumeOnHome = true; video.pause(); }
     } else if (resumeOnHome) {
