@@ -307,7 +307,9 @@ const EN = {
   navHome: 'Home', navSessions: 'Sessions', navWorkshops: 'Workshops', navTeachers: 'Teachers', navTunes: 'Tunes', navAbout: 'About us',
   heroTitle: 'Come and join our folk sessions! Everyone is welcome, also to just drop by and watch.',
   heroLead: 'Come and make music together! We play tunes together, from beginner to advanced, and with the tunebook you can practise at home.',
-  heroSessions: 'See sessions', heroWhat: 'What is a session?', nextSession: 'Coming up',
+  heroSessions: 'See sessions', heroWhat: 'What is a session?',
+  whatText: "At a session we play <strong>tunes</strong> together: melodies that several people know. We play by ear, without sheet music. Someone starts a tune and the others join in; usually a tune is played 3 times through, and then the next one starts. Don't know a tune? Just listen for a bit, or play along quietly. All levels are welcome, and you can also just come to watch and listen. With the <a href=\"#tunes\">tunebook</a> you can practise at home.",
+  whatMore: 'More about sessions', nextSession: 'Coming up',
   signUp: 'SIGN UP', moreInfo: 'MORE INFO',
   sessionsLead: 'We host different kinds of sessions, at different places in Utrecht. See which ones there are and when the next one is.',
   workshopsLead: "Besides the sessions we also give workshops, on an instrument, a style or a few tunes. See what's planned.",
@@ -1156,5 +1158,15 @@ loadData();
       video.hidden = false;
       video.play().catch(() => {});
     }
+  });
+})();
+
+// "Wat is een sessie?" on the home page folds a short explanation open and closed.
+(function whatIsASession() {
+  const btn = $('what-btn'), text = $('what-text');
+  if (!btn || !text) return;
+  btn.addEventListener('click', () => {
+    text.hidden = !text.hidden;
+    btn.setAttribute('aria-expanded', String(!text.hidden));
   });
 })();
