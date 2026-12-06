@@ -920,12 +920,12 @@ function openTune(grid, card, tune) {
   }
   const links = el('div', 'links');
   if (tune.session) {
-    const a = el('a', null, t('listen') + ' >');
+    const a = el('a', null, t('listen'));
     a.href = 'https://thesession.org/tunes/' + tune.session;
     a.target = '_blank'; a.rel = 'noopener noreferrer';
     links.append(a);
   }
-  const s = el('a', null, t('sheet') + ' >');
+  const s = el('a', null, t('sheet'));
   s.href = img.src; s.target = '_blank';
   links.append(s);
   box.append(links);
