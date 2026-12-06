@@ -318,6 +318,7 @@ const EN = {
   about2: "We're both active in folk music in the Netherlands. We often play together and in several bands, and perform all over the country. Pieter (guitar) plays in Odevare and studied at the Utrecht Conservatory. Boet plays bouzouki and accordion in Celtic Constellation. We also have experience teaching. But we're looking for another, more playful way to share the music: finding things out together, and a session is the perfect setting for that.",
   about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Come and play with us!",
   photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
+  playVideo: 'Play the video of the session',
   groupAlt: 'A full folk session: musicians with fiddle, accordion, guitar, bodhrán and harp around tables',
   comingSessions: 'COMING SESSIONS', aboutSessionsBtn: 'ABOUT OUR SESSIONS',
   keepTitle: 'Keep me posted',
@@ -1069,4 +1070,32 @@ loadData();
     const turn = steps <= 0 ? 0 : arc[(steps - 1) % arc.length];
     img.style.transform = 'rotate(' + (turn - 8) + 'deg)';
   }, { passive: true });
+})();
+
+/* ============================================================
+   The video on the home page photo (Inisheer, played at a session). It loads
+   in the background after the page; once enough is in to play it through, a
+   play button shows on the photo. A click plays it in the photo's place.
+   ============================================================ */
+(function heroVideo() {
+  const video = $('hero-video'), play = $('hero-play');
+  if (!video || !play) return;
+  const show = () => { play.hidden = false; };
+  video.addEventListener('canplaythrough', show, { once: true });
+  // Some browsers (iPhone, data saver) don't load ahead before a click: then
+  // show the button anyway once the video is known, and it loads when played.
+  video.addEventListener('loadedmetadata', () => setTimeout(() => {
+    const ahead = video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0;
+    if (play.hidden && ahead < 2) show();
+  }, 5000), { once: true });
+  const saveData = navigator.connection && navigator.connection.saveData;
+  const start = () => { video.preload = saveData ? 'metadata' : 'auto'; video.src = 'assets/video/inisheer.mp4'; };
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+  play.addEventListener('click', () => {
+    play.hidden = true;
+    video.hidden = false;
+    video.play();
+  });
+  video.addEventListener('ended', () => { video.hidden = true; video.currentTime = 0; play.hidden = false; });
+  window.addEventListener('hashchange', () => { if (!video.paused) video.pause(); });   // leaving the home page
 })();
