@@ -1093,11 +1093,11 @@ loadData();
   const onReady = () => {
     if (ready) return;
     ready = true;
-    play.hidden = false;
     if (!still && !currentPage) {
       video.hidden = false;
-      video.play().catch(() => { video.hidden = true; });   // not allowed: the play sign stays
-    }
+      // the grey sign only comes once it plays (then it shows only with the mouse on the video)
+      video.play().then(() => { play.hidden = false; }, () => { video.hidden = true; play.hidden = false; });
+    } else play.hidden = false;
   };
   video.addEventListener('canplaythrough', onReady);
   // Some browsers (iPhone) don't load ahead: start anyway once the video is known.
