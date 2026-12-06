@@ -227,6 +227,9 @@ const T = {
     lessAbout: 'MINDER INFO',
     soon: 'MEER TUNEBOOKS VOLGEN',
     listen: 'luister op thesession.org',
+    moreTunesHead: 'Meer tunes',
+    downloadDutch: 'DOWNLOAD HET DUTCH SESSION TUNEBOOK',
+    toSession: 'NAAR THESESSION.ORG',
     sheet: 'bladmuziek openen',
     close: 'sluiten',
     errChooseS: 'Kies minstens één sessie.',
@@ -285,6 +288,9 @@ const T = {
     lessAbout: 'LESS INFO',
     soon: 'MORE TUNEBOOKS SOON',
     listen: 'listen on thesession.org',
+    moreTunesHead: 'More tunes',
+    downloadDutch: 'DOWNLOAD THE DUTCH SESSION TUNEBOOK',
+    toSession: 'GO TO THESESSION.ORG',
     sheet: 'open the sheet music',
     close: 'close',
     errChooseS: 'Please choose at least one session.',
@@ -345,7 +351,6 @@ const EN = {
   fEmail: 'Email *', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
   send: 'SEND', signMeUp: 'SIGN ME UP', cancelNote: "Signed up but can't come after all? Let us know at " + MAILA + '.',
   tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by ear if you can; the sheet music is there to help. Click a tune to see it bigger.',
-  downloadBook: 'DOWNLOAD THE EXTENDED TUNEBOOK', moreTunes: 'MORE TUNES ON THESESSION.ORG',
   footText: 'Questions, ideas, or want to help it grow? Send us a message.'
 };
 
@@ -785,7 +790,6 @@ function renderTeachers() {
 function renderBook() {
   tabs($('book-tabs'), BOOKS, currentBook, (id) => { currentBook = id; renderBook(); }, t('soon'));
   const book = BOOKS.find((b) => b.id === currentBook) || BOOKS[0];
-  $('book-pdf').href = book.pdf;
   const box = $('book');
   box.textContent = '';
   const totm = tuneOfMonth();
@@ -820,6 +824,22 @@ function renderBook() {
     sec.append(band, body);
     box.append(sec);
   });
+  // At the bottom, only for a book that has one (the Irish session): where to find more tunes.
+  if (book.pdf) {
+    const sec = el('div', 'level' + ((book.levels.length + (hasTotm ? 0 : 1)) % 2 ? ' grey' : ''));
+    const band = el('div', 'band');
+    band.append(el('h2', null, t('moreTunesHead')));
+    const body = el('div', 'sec-body');
+    const btns = el('div', 'btns');
+    const pdf = el('a', 'btn btn-fill', t('downloadDutch'));
+    pdf.href = book.pdf; pdf.download = '';
+    const ts = el('a', 'btn', t('toSession'));
+    ts.href = 'https://thesession.org/tunes'; ts.target = '_blank'; ts.rel = 'noopener';
+    btns.append(pdf, ts);
+    body.append(btns);
+    sec.append(band, body);
+    box.append(sec);
+  }
 }
 
 function tuneOfMonth() {
