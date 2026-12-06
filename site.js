@@ -1180,10 +1180,13 @@ loadData();
       if (currentPage) { resumeOnHome = true; return; }   // starts once you are back home
       if (!video.paused) return;
       video.hidden = false;
-      // if the browser won't start it, the photo just stays
-      video.play().catch(() => { video.hidden = true; });
+      // if the browser won't start it, its first frame just stays (it looks like the photo)
+      video.play().catch(() => {});
     }, Math.max(0, 5000 - performance.now()));
   };
+  // As soon as its first frame is in, show it instead of the photo (still standing still),
+  // so the switch to playing later can't be seen at all.
+  video.addEventListener('loadeddata', () => { if (video.currentTime === 0) video.hidden = false; }, { once: true });
   video.addEventListener('canplaythrough', onReady);
   // Some browsers (iPhone) don't load ahead: start anyway once the video is known.
   video.addEventListener('loadedmetadata', () => setTimeout(() => {
