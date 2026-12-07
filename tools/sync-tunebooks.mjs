@@ -19,6 +19,13 @@
 //       some tunebook.pdf                  a PDF directly in a tunebook: download button
 //   A number at the start ("1 Inisheer", "2. Kesh") sets the order and is not shown;
 //   otherwise the order is alphabetical. Empty tunebooks are not shown.
+//
+// A text file (or Google Doc) called "info" in a folder says the same, more clearly,
+// and wins over the folder name. One "key: value" per line; lines with # are skipped:
+//   tune:          naam, soort, toonsoort, thesession (number or link), volgorde
+//   level:         naam, toelichting (nl), note (en), volgorde
+//   tunebook:      naam (nl), name (en), volgorde
+//   tune of the month: like a tune, plus tekst (nl) and text (en)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,6 +90,41 @@ function twoLang(s) {
   return { nl, en: en || nl };
 }
 
+// "info" files: text file or Google Doc, read once and kept in state.json until changed.
+const DOC = 'application/vnd.google-apps.document';
+const isInfo = (f) => base(f.name).trim().toLowerCase() === 'info' && (f.type === DOC || /^text\//.test(f.type || '') || /\.txt$/i.test(f.name));
+const infos = new Map();    // folder -> { key: value }
+const infoOf = (folder) => infos.get(folder) || {};
+const get = (info, ...keys) => { for (const k of keys) if (info[k]) return info[k]; return ''; };
+
+function parseInfo(text) {
+  const out = {};
+  for (const line of text.replace(/^﻿/, '').split(/\r?\n/)) {
+    const m = line.match(/^\s*([^:#]+?)\s*:\s*(.*?)\s*$/);
+    if (!m || !m[2]) continue;
+    const key = m[1].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ');
+    if (!(key in out)) out[key] = m[2];
+  }
+  return out;
+}
+
+async function readInfos(folder, state, next) {
+  const f = folder.files.find(isInfo);
+  if (f) {
+    let text = state[f.id] && state[f.id].modified === f.modified ? state[f.id].text : null;
+    if (text == null) {
+      console.log('  reading ' + folder.name + '/' + f.name);
+      const buf = f.type === DOC
+        ? await fetchOk('https://docs.google.com/document/d/' + f.id + '/export?format=txt', f.id)
+        : await download(f.id);
+      text = buf.toString('utf8');
+    }
+    next[f.id] = { modified: f.modified, name: f.name, text };
+    infos.set(folder, parseInfo(text));
+  }
+  for (const sub of folder.folders) await readInfos(sub, state, next);
+}
+
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 
@@ -97,8 +139,16 @@ function want(file, kind) {
 }
 
 // One tune from its files (and the folder name, if it has its own folder).
-function tune(label, files) {
+function tune(label, files, extra = {}) {
   const info = parse(label);
+  const name = get(extra, 'naam', 'name');
+  if (name) info.name = name;
+  const kind = [get(extra, 'soort', 'kind', 'type'), get(extra, 'toonsoort', 'key')].filter(Boolean).join(' · ');
+  if (kind) info.kind = kind;
+  const ts = get(extra, 'thesession', 'the session', 'session').match(/(\d+)\D*$/);
+  if (ts) info.session = Number(ts[1]);
+  const order = get(extra, 'volgorde', 'order');
+  if (/^\d+$/.test(order)) info.order = Number(order);
   for (const f of files) {       // kind or number may also be in a file name
     const p = parse(base(f.name));
     if (!info.kind && p.kind) info.kind = p.kind;
@@ -120,7 +170,7 @@ function tune(label, files) {
 
 // Tunes in a folder: each subfolder is a tune, loose files are grouped by name.
 function tunes(folder) {
-  const list = folder.folders.map((f) => tune(f.name, f.files));
+  const list = folder.folders.map((f) => tune(f.name, f.files, infoOf(f)));
   const groups = new Map();
   for (const f of folder.files) {
     if (!IMAGE.test(f.name) && !AUDIO.test(f.name)) continue;
@@ -137,18 +187,34 @@ function tunes(folder) {
 
 function book(folder) {
   const p = parse(folder.name);
+  const bi = infoOf(folder);
   const name = twoLang(p.name);
+  if (get(bi, 'naam')) name.nl = get(bi, 'naam');
+  name.en = get(bi, 'name') || (get(bi, 'naam') ? name.nl : name.en);
+  if (/^\d+$/.test(get(bi, 'volgorde', 'order'))) p.order = Number(get(bi, 'volgorde', 'order'));
   const b = { order: p.order, id: slug(name.en), name, levels: [] };
   for (const sub of folder.folders) {
     if (TOTM.test(sub.name.trim())) {
-      const all = tunes(sub);
-      if (all.length) b.totm = all[0];
+      const ti = infoOf(sub);
+      // the tune of the month is the folder itself (files in it) or one tune folder in it
+      const all = sub.files.some((f) => IMAGE.test(f.name)) && get(ti, 'naam', 'name')
+        ? [tune(get(ti, 'naam', 'name'), sub.files, ti)].filter(Boolean) : tunes(sub);
+      if (all.length) {
+        b.totm = all[0];
+        const text = { nl: get(ti, 'tekst'), en: get(ti, 'text') };
+        if (text.nl || text.en) b.totm.text = text;
+      }
       continue;
     }
+    const li = infoOf(sub);
     const lp = sub.name.split(/\s+-\s+/);
-    const lvName = parse(lp.shift()).name;
-    const lv = { order: parse(sub.name).order, name: lvName, tunes: tunes(sub) };
+    const lvName = get(li, 'naam', 'name') || parse(lp.shift()).name;
+    if (get(li, 'naam', 'name')) lp.shift();
+    const lo = get(li, 'volgorde', 'order');
+    const lv = { order: /^\d+$/.test(lo) ? Number(lo) : parse(sub.name).order, name: lvName, tunes: tunes(sub) };
     if (lp.length) lv.note = twoLang(lp.join(' - '));
+    const nl = get(li, 'toelichting', 'uitleg'), en = get(li, 'note');
+    if (nl || en) lv.note = { nl: nl || en, en: en || nl };
     if (lv.tunes.length) b.levels.push(lv);
   }
   b.levels.sort(byOrder);
@@ -158,7 +224,10 @@ function book(folder) {
 }
 
 async function download(id) {
-  const url = 'https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t';
+  return fetchOk('https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t', id);
+}
+
+async function fetchOk(url, id) {
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) throw new Error('download ' + id + ': HTTP ' + res.status);
   if ((res.headers.get('content-type') || '').includes('text/html')) throw new Error('download ' + id + ': got a web page (is the folder shared with "anyone with the link"?)');
@@ -184,10 +253,11 @@ const strip = (x) => JSON.parse(JSON.stringify(x, (k, v) => (k === 'order' ? und
 
 async function main() {
   const tree = await getTree();
-  const books = tree.folders.map(book).filter((b) => b.levels.length || b.totm).sort(byOrder);
   fs.mkdirSync(FILES, { recursive: true });
   const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {};
   const next = {};
+  await readInfos(tree, state, next);
+  const books = tree.folders.map(book).filter((b) => b.levels.length || b.totm).sort(byOrder);
   let fetched = 0;
   for (const [id, { file, out, kind }] of wanted) {
     const abs = path.join(ROOT, out);
@@ -205,10 +275,10 @@ async function main() {
     fetched++;
   }
   // Paths in the JSON follow what was really written (only differs without sharp).
-  const fix = (p) => { const hit = Object.values(next).find((s) => s.out.replace(/\.[^.]+$/, '') === p.replace(/\.[^.]+$/, '')); return hit ? hit.out : p; };
+  const fix = (p) => { const hit = Object.values(next).find((s) => s.out && s.out.replace(/\.[^.]+$/, '') === p.replace(/\.[^.]+$/, '')); return hit ? hit.out : p; };
   const json = JSON.stringify(strip({ books }), (k, v) => (typeof v === 'string' && v.startsWith('tunebooks/files/') ? fix(v) : v), 1);
   // Remove files that are no longer used.
-  const keep = new Set(Object.values(next).map((s) => path.basename(s.out)));
+  const keep = new Set(Object.values(next).filter((s) => s.out).map((s) => path.basename(s.out)));
   let removed = 0;
   for (const f of fs.readdirSync(FILES)) if (!keep.has(f)) { fs.unlinkSync(path.join(FILES, f)); removed++; }
   const changed = writeIfChanged(JSON_OUT, json + '\n');

@@ -868,7 +868,9 @@ function totmBlock(tune) {
   head.append(el('h3', null, tune.name));
   if (tune.kind) head.append(el('p', 'note', tune.kind));
   const p = el('p', 'totm-text');
-  p.innerHTML = t('totmText', { name: esc(tune.name) });     // our own text, with <b>
+  const own = tune.text && tune.text[lang];   // from the "info" file in Drive: plain text
+  if (own) p.textContent = own;
+  else p.innerHTML = t('totmText', { name: esc(tune.name) });     // our own text, with <b>
   const sheet = el('button', 'totm-sheet');
   sheet.type = 'button';
   sheet.setAttribute('aria-label', t('totmOpen'));

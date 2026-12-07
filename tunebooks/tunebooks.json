@@ -3,13 +3,23 @@
   {
    "id": "irish-session",
    "name": {
-    "nl": "Irish session",
+    "nl": "Ierse sessie",
     "en": "Irish session"
    },
    "levels": [
     {
      "name": "Level I",
      "tunes": [
+      {
+       "name": "Inisheer",
+       "img": "tunebooks/files/1qc_KUABM8MhPTjKnyvtjYa2yVXvB1b3T.webp",
+       "kind": "waltz · G",
+       "session": 211,
+       "audio": {
+        "webm": "tunebooks/files/1vaaOIzt1m40GVvxOG9EElArrs1A1icc6.webm",
+        "mp3": "tunebooks/files/1o2FS0FWQvM-382yf3D4s-Ub-1VG59IN1.mp3"
+       }
+      },
       {
        "name": "The Kesh",
        "img": "tunebooks/files/18zuDKgkvwliDOVgPoCSV9gIsW2fMBUq_.webp",
@@ -29,19 +39,11 @@
         "mp3": "tunebooks/files/1QL_XbmZEZTxCAovq9lLqKeGShC_F7K3c.mp3",
         "webm": "tunebooks/files/1GOCsvt6E_-vVdNSx-Lq3xO9GRIMa3o38.webm"
        }
-      },
-      {
-       "name": "Inisheer",
-       "img": "tunebooks/files/1qc_KUABM8MhPTjKnyvtjYa2yVXvB1b3T.webp",
-       "audio": {
-        "webm": "tunebooks/files/1vaaOIzt1m40GVvxOG9EElArrs1A1icc6.webm",
-        "mp3": "tunebooks/files/1o2FS0FWQvM-382yf3D4s-Ub-1VG59IN1.mp3"
-       }
       }
      ],
      "note": {
-      "nl": "Always all played at this session",
-      "en": "Always all played at this session"
+      "nl": "spelen we op deze sessie altijd allemaal",
+      "en": "always all played at this session"
      }
     },
     {
@@ -140,9 +142,15 @@
    "totm": {
     "name": "Vankarin",
     "img": "tunebooks/files/1LO3RdVr12wvq679KSyBdEuBbM7N1xKI3.webp",
+    "kind": "slängpolska · Am",
+    "session": 7962,
     "audio": {
      "webm": "tunebooks/files/1P-90Mbm7JCYO0Ook8jtK2UN6f0uX9A8V.webm",
      "mp3": "tunebooks/files/1Cvmxq3SRsOKghkovwT4TDAFNUfAIa876.mp3"
+    },
+    "text": {
+     "nl": "Deze maand leren we samen Vankarin, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.",
+     "en": "This month we learn Vankarin together, a Swedish slängpolska. Listen to it a few times, play along with the recording, and we will play it at the next session."
     }
    },
    "pdf": {
