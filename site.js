@@ -1190,6 +1190,10 @@ loadData();
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // just the photo
   video.muted = true;
+  // without sound it plays at half speed (calmer); with the sound on, at normal speed
+  const setSpeed = () => { video.defaultPlaybackRate = video.playbackRate = video.muted ? 0.5 : 1; };
+  setSpeed();
+  video.addEventListener('loadedmetadata', setSpeed);   // a new source resets the speed
   let ready = false;
   let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
   const onReady = () => {
@@ -1229,6 +1233,7 @@ loadData();
   video.addEventListener('click', toggle);
   sound.addEventListener('click', () => {
     video.muted = !video.muted;
+    setSpeed();
     sound.setAttribute('aria-pressed', String(!video.muted));
   });
   // the M key does the same (not while typing in a field, and only on the home page)
