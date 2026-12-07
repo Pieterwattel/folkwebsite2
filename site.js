@@ -161,6 +161,11 @@ const TUNE_OF_MONTH = {
   }
 };
 
+// Maintenance: true = no sessions, workshops or sign-up forms on the site, only a short
+// message (`maintenance` in T). Set back to false when the sheets are ready again.
+// ?demo still shows the example data, so the site can be checked during maintenance.
+const MAINTENANCE = true;
+
 // Add ?demo to the address to see example sessions and workshops.
 const DEMO = /[?&]demo\b/.test(location.search);
 const DEMO_DATA = {
@@ -201,6 +206,7 @@ const T = {
     noSessions: 'Er zijn nu geen sessies gepland. Kijk binnenkort weer!',
     noWorkshops: 'Er zijn nu geen workshops gepland. Kijk binnenkort weer!',
     loadError: 'Dit kan nu niet geladen worden. Wil je meedoen? Mail naar ' + MAIL + '.',
+    maintenance: 'We zijn even bezig met onderhoud. Aanmelden voor sessies en workshops kan binnenkort weer. Vragen? Mail naar ' + MAIL + '.',
     full: 'VOL',
     iJoin: 'IK DOE MEE',
     spotsLeft: 'nog {n} van de {max} plekken vrij',
@@ -262,6 +268,7 @@ const T = {
     noSessions: 'No sessions planned right now. Check back soon!',
     noWorkshops: 'No workshops planned right now. Check back soon!',
     loadError: "This can't be loaded right now. Want to join? Email " + MAIL + '.',
+    maintenance: "We're doing some maintenance. Signing up for sessions and workshops will be possible again soon. Questions? Email " + MAIL + '.',
     full: 'FULL',
     iJoin: "I'LL JOIN",
     spotsLeft: '{n} of {max} spots left',
@@ -429,7 +436,8 @@ function showView() {
   document.body.classList.toggle('is-home', !page);
   if (page) {
     document.querySelectorAll('.page').forEach((s) => { s.hidden = s.dataset.page !== page; });
-    const [title, lead] = PAGE_HEAD[page][lang];
+    let [title, lead] = PAGE_HEAD[page][lang];
+    if (page === 'sessies' && MAINTENANCE && !DEMO) lead = lang === 'nl' ? 'Even onderhoud: binnenkort weer open.' : 'Down for maintenance: back soon.';
     $('page-title').textContent = title;
     $('page-lead').textContent = lead;
     document.title = title + ' | Folk Muziek Utrecht';
@@ -494,7 +502,7 @@ window.addEventListener('popstate', showView);
    ============================================================ */
 
 let data = { events: [], workshops: [] };
-let state = 'loading';    // loading | ok | error
+let state = 'loading';    // loading | ok | error | maintenance
 const CACHE_KEY = 'folkData2';
 
 // The lists say "Laden…" until the sheet has answered, so you never see
@@ -502,6 +510,11 @@ const CACHE_KEY = 'folkData2';
 // when the sheet can't be reached.
 async function loadData() {
   if (DEMO) { data = DEMO_DATA; state = 'ok'; renderAll(); return; }
+  if (MAINTENANCE) {
+    data = { events: [], workshops: [] }; state = 'maintenance';
+    document.body.classList.add('maintenance');
+    renderAll(); return;
+  }
   data = { events: [], workshops: [] };
   state = 'loading';
   renderAll();
@@ -583,6 +596,7 @@ function fillList(box, items, kind, mode) {
   box.textContent = '';
   if (state === 'loading' && !items.length) { box.append(el('p', 'empty', t('loading'))); return; }
   if (state === 'error') { box.append(el('p', 'empty', t('loadError'))); return; }
+  if (state === 'maintenance') { box.append(el('p', 'empty', t('maintenance'))); return; }
   if (!items.length) { box.append(el('p', 'empty', t(kind === 'session' ? 'noSessions' : 'noWorkshops'))); return; }
   items.forEach((x) => {
     const parts = kind === 'session' ? sessionParts(x) : workshopParts(x);
@@ -972,6 +986,7 @@ function renderNext() {
   box.textContent = '';
   if (state === 'loading') { box.append(el('p', 'empty', t('loading'))); return; }
   if (state === 'error') { box.append(el('p', 'empty', t('loadError'))); return; }
+  if (state === 'maintenance') { box.append(el('p', 'empty', t('maintenance'))); return; }
   const today = new Date();
   const iso = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
   const from = iso(today);

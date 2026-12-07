@@ -455,3 +455,8 @@ label.row .row-main { flex: 1; }
   .detail .teacher { width: 7em; }
   .detail .teacher .face { width: 5.5em; height: 5.5em; }
 }
+
+/* Maintenance (MAINTENANCE in site.js): no sign-up forms, only the message */
+.maintenance .signup .panel,
+.maintenance .keep-row,
+.maintenance [data-i18n="workshopsPageLead"] { display: none; }
