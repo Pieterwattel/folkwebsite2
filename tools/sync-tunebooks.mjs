@@ -20,8 +20,10 @@
 //   A number at the start ("1 Inisheer", "2. Kesh") sets the order and is not shown;
 //   otherwise the order is alphabetical. Empty tunebooks are not shown.
 //
-// A text file (or Google Doc) called "info" in a folder says the same, more clearly,
-// and wins over the folder name. One "key: value" per line; lines with # are skipped:
+// A Google Sheet called "info" in a folder says the same, more clearly, and wins
+// over the folder name: column A the field, column B what you fill in (column C and
+// further, and the first row "veld | waarde", are free for notes). A text file or
+// Google Doc called "info" with "field: value" lines also works. The fields:
 //   tune:          naam, soort, toonsoort, thesession (number or link), volgorde
 //   level:         naam, toelichting (nl), note (en), volgorde
 //   tunebook:      naam (nl), name (en), volgorde
@@ -90,9 +92,37 @@ function twoLang(s) {
   return { nl, en: en || nl };
 }
 
-// "info" files: text file or Google Doc, read once and kept in state.json until changed.
+// "info" files: Google Sheet (best), Google Doc or text file. Read once and kept
+// in state.json until they change.
 const DOC = 'application/vnd.google-apps.document';
-const isInfo = (f) => base(f.name).trim().toLowerCase() === 'info' && (f.type === DOC || /^text\//.test(f.type || '') || /\.txt$/i.test(f.name));
+const SHEET = 'application/vnd.google-apps.spreadsheet';
+const isInfo = (f) => base(f.name).trim().toLowerCase() === 'info' && (f.type === SHEET || f.type === DOC || /^text\//.test(f.type || '') || /\.txt$/i.test(f.name));
+const infoRank = (f) => (f.type === SHEET ? 0 : f.type === DOC ? 1 : 2);
+
+// CSV (as Google exports it) -> rows of cells
+function csvRows(text) {
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+// a sheet's columns A and B as "field: value" lines, like a text file
+const sheetText = (csv) => csvRows(csv.replace(/^﻿/, ''))
+  .filter((r) => r[0] && r[0].trim() && r[1] && r[1].trim())
+  .map((r) => r[0].replace(/[:\s]+$/, '').trim() + ': ' + r[1].replace(/\s+/g, ' ').trim()).join('\n');
 const infos = new Map();    // folder -> { key: value }
 const infoOf = (folder) => infos.get(folder) || {};
 const get = (info, ...keys) => { for (const k of keys) if (info[k]) return info[k]; return ''; };
@@ -109,15 +139,14 @@ function parseInfo(text) {
 }
 
 async function readInfos(folder, state, next) {
-  const f = folder.files.find(isInfo);
+  const f = folder.files.filter(isInfo).sort((a, b) => infoRank(a) - infoRank(b))[0];
   if (f) {
     let text = state[f.id] && state[f.id].modified === f.modified ? state[f.id].text : null;
     if (text == null) {
       console.log('  reading ' + folder.name + '/' + f.name);
-      const buf = f.type === DOC
-        ? await fetchOk('https://docs.google.com/document/d/' + f.id + '/export?format=txt', f.id)
-        : await download(f.id);
-      text = buf.toString('utf8');
+      if (f.type === SHEET) text = sheetText((await fetchOk('https://docs.google.com/spreadsheets/d/' + f.id + '/export?format=csv', f.id)).toString('utf8'));
+      else if (f.type === DOC) text = (await fetchOk('https://docs.google.com/document/d/' + f.id + '/export?format=txt', f.id)).toString('utf8');
+      else text = (await download(f.id)).toString('utf8');
     }
     next[f.id] = { modified: f.modified, name: f.name, text };
     infos.set(folder, parseInfo(text));
