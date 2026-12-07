@@ -244,6 +244,8 @@ const T = {
     errReturning: 'Laat ons weten of je al eens eerder bij een activiteit van ons bent geweest.',
     errName: 'Vul je naam in.',
     errEmail: 'Vul een geldig e-mailadres in.',
+    errEmailDomain: 'Op dit e-mailadres kan geen mail aankomen. Zit er een tikfout in?',
+    didYouMean: 'Bedoel je {x}?',
     errInstrument: 'Laat ons weten welk instrument je speelt.',
     fullOne: 'Sorry, deze is al vol.',
     fullMany: 'Sorry, deze zijn al vol.',
@@ -251,7 +253,7 @@ const T = {
     thanksPosted: 'Dankjewel! We houden je op de hoogte van nieuwe sessies. :)',
     alreadyFull: ' (Al vol, dus niet aangemeld: {list}.)',
     signedUpFor: 'Je hebt je aangemeld voor:',
-    noConfirm: 'Je krijgt hierna geen aparte bevestiging meer, dus zet het meteen in je agenda.',
+    noConfirm: 'Je krijgt zo een bevestiging per mail. Niets gekregen? Kijk even in je spam.',
     errNetwork: 'Je aanmelding kon niet verstuurd worden. Controleer je verbinding en probeer het opnieuw.',
     errGeneric: 'Sorry, er ging iets mis en je aanmelding is niet opgeslagen. Je kunt je ook aanmelden via ' + MAIL + '.',
     sending: 'VERSTUREN…',
@@ -306,6 +308,8 @@ const T = {
     errReturning: 'Please tell us whether you have been to one of our activities before.',
     errName: 'Please enter your name.',
     errEmail: 'Please enter a valid email address.',
+    errEmailDomain: "This email address can't receive mail. Is there a typo?",
+    didYouMean: 'Did you mean {x}?',
     errInstrument: 'Please tell us which instrument you play.',
     fullOne: 'Sorry, this one is already full.',
     fullMany: 'Sorry, these are already full.',
@@ -313,7 +317,7 @@ const T = {
     thanksPosted: "Thank you! We'll keep you posted about new sessions. :)",
     alreadyFull: ' (Already full, so not signed up: {list}.)',
     signedUpFor: 'You signed up for:',
-    noConfirm: "You won't get a separate confirmation after this, so put it in your calendar right away.",
+    noConfirm: "You'll get a confirmation by email shortly. Nothing there? Check your spam folder.",
     errNetwork: "Your sign-up couldn't be sent. Please check your connection and try again.",
     errGeneric: "Sorry, something went wrong and your sign-up wasn't saved. You can also sign up by emailing " + MAIL + '.',
     sending: 'SENDING…',
@@ -1094,13 +1098,13 @@ function setupForm(form, kind) {
     if (!ids.length && !posted) return show('err', t(kind === 'session' ? 'errChooseS' : 'errChooseW'));
     if (kind === 'session' && ids.length && !v('returning')) return show('err', t('errReturning'));
     if (!v('name')) { form.name.focus(); return show('err', t('errName')); }
-    if (isNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { form.email.focus(); return show('err', t('errEmail')); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { form.email.focus(); return show('err', t('errEmail')); }   // always: the confirmation goes there
     if (isNew && !v('instrument')) { form.instrument.focus(); return show('err', t('errInstrument')); }
 
     const payload = kind === 'session'
-      ? { events: ids, updates: posted, returning: v('returning') === 'yes', name: v('name'), email: isNew ? v('email') : '', instrument: isNew ? v('instrument') : '',
-          experience: isNew ? v('experience') : '', note: isNew ? v('note') : '', website: v('website') }
-      : { kind: 'workshop', workshops: ids, name: v('name'), email: v('email'), instrument: v('instrument'), note: v('note'), website: v('website') };
+      ? { events: ids, updates: posted, returning: v('returning') === 'yes', name: v('name'), email: v('email'), instrument: isNew ? v('instrument') : '',
+          experience: isNew ? v('experience') : '', note: isNew ? v('note') : '', website: v('website'), lang: lang }
+      : { kind: 'workshop', workshops: ids, name: v('name'), email: v('email'), instrument: v('instrument'), note: v('note'), website: v('website'), lang: lang };
 
     submit.disabled = true;
     const label = submit.innerHTML;
@@ -1114,6 +1118,7 @@ function setupForm(form, kind) {
         res = await r.json();
       }
       if (!res.ok) {
+        if (res.code === 'email') { form.email.focus(); return show('err', t('errEmailDomain')); }
         if (res.full && res.full.length) { sessionStorage.removeItem(CACHE_KEY); loadData(); return show('err', t(res.full.length === 1 ? 'fullOne' : 'fullMany')); }
         throw new Error('not saved');
       }
@@ -1130,7 +1135,7 @@ function setupForm(form, kind) {
     }
   });
 }
-// After signing up: no confirmation follows, what they just signed up for, then the thank-you.
+// After signing up: a confirmation email is on its way, what they just signed up for, then the thank-you.
 function showSignedUp(msg, ids, kind, full) {
   const pool = kind === 'session' ? (data.events || []) : (data.workshops || []);
   const isFull = (x) => full.some((f) => kind === 'session'
@@ -1147,6 +1152,57 @@ function showSignedUp(msg, ids, kind, full) {
   msg.textContent = '';
   msg.append(el('span', 'msg-top', t('noConfirm')), el('span', 'msg-head', t('signedUpFor')), list, el('span', 'msg-note', thanks));
 }
+
+/* ---------- typo check on the email address ----------
+   When the email field is left: a domain that is one or two letters off a
+   well-known one ("gmial.com", "hotmail.con") gets a "Did you mean ...?" under
+   the field; a click on it fixes the address. Nothing is sent anywhere for this.
+   Whether a domain exists at all is checked by the script when signing up. */
+const MAIL_DOMAINS = ['gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.nl', 'outlook.com', 'outlook.nl', 'live.nl', 'live.com',
+  'msn.com', 'yahoo.com', 'icloud.com', 'me.com', 'ziggo.nl', 'kpnmail.nl', 'kpnplanet.nl', 'planet.nl', 'home.nl',
+  'xs4all.nl', 'hetnet.nl', 'chello.nl', 'upcmail.nl', 'telfort.nl', 'casema.nl', 'quicknet.nl', 'solcon.nl',
+  'protonmail.com', 'proton.me', 'pm.me', 'gmx.com', 'gmx.net', 'web.de', 'yahoo.co.uk', 'students.uu.nl', 'uu.nl', 'hu.nl'];
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);   // swapped letters
+    }
+  }
+  return d[a.length][b.length];
+}
+function suggestEmail(value) {
+  const m = String(value).trim().toLowerCase().match(/^([^\s@]+)@([^\s@]+)$/);
+  if (!m) return '';
+  let domain = m[2].replace(/,/g, '.').replace(/\.+$/, '');
+  if (MAIL_DOMAINS.includes(domain)) return domain === m[2] ? '' : m[1] + '@' + domain;   // e.g. "gmail,com"
+  domain = domain.replace(/\.(con|cmo|ocm|co|cm|om|comm)$/, '.com').replace(/\.(nll|nk|ml|n|bl)$/, '.nl');
+  let best = '', bestD = 3;
+  for (const d of MAIL_DOMAINS) {
+    const dist = editDistance(domain, d);
+    if (dist < bestD) { best = d; bestD = dist; }
+  }
+  if (!best && domain !== m[2]) best = domain;   // only the ending was off, e.g. "ziggo.nll"
+  if (!best || best === m[2] || (bestD === 2 && domain.length < 7)) return '';
+  return m[1] + '@' + best;
+}
+document.querySelectorAll('.signup input[name=email]').forEach((input) => {
+  const hint = el('button', 'email-hint');
+  hint.type = 'button';
+  hint.hidden = true;
+  input.after(hint);
+  const check = () => {
+    const better = suggestEmail(input.value);
+    hint.hidden = !better;
+    hint.dataset.value = better;
+    if (better) hint.textContent = t('didYouMean', { x: better });
+  };
+  input.addEventListener('blur', check);
+  input.addEventListener('input', () => { if (!hint.hidden) check(); });
+  hint.addEventListener('click', () => { input.value = hint.dataset.value; hint.hidden = true; input.focus(); });
+});
 
 setupForm($('form-sessions'), 'session');
 setupForm($('form-workshops'), 'workshop');

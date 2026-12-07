@@ -329,7 +329,7 @@ label.row .row-main { flex: 1; }
   font-size: .95em;
 }
 .f-row { display: grid; gap: 12px 22px; align-items: end; }
-.f-first { grid-template-columns: 1.3fr 1fr; }
+.f-first { grid-template-columns: 1.3fr 1fr 1fr; }
 .f-new { grid-template-columns: repeat(3, 1fr); margin-top: 12px; }
 .f-new .f-wide { grid-column: 1 / -1; }
 .f-new .f-wide2 { grid-column: span 2; }
@@ -352,6 +352,16 @@ label.row .row-main { flex: 1; }
 .signup:not(.is-new) .only-new { display: none; }
 .keep-row .row-main > span { display: block; }
 .hp { position: absolute; left: -9999px; }
+/* "Did you mean ...@gmail.com?" under the email field. It hangs below the field
+   (so the fields in the row stay level) and the row makes room for it. */
+.field:has(> .email-hint) { position: relative; }
+.f-row:has(.email-hint:not([hidden])) { padding-bottom: 1.5em; }
+.email-hint {
+  position: absolute; left: 0; top: 100%; white-space: nowrap;
+  display: block; margin: 4px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: .9em; font-weight: 700; color: var(--maroon); text-align: left; text-decoration: underline;
+}
+.email-hint[hidden] { display: none; }
 .submit {
   flex: none; margin: 0; padding: .8em 1.6em; border: 0; border-radius: 6px; cursor: pointer;
   background: var(--maroon); color: #fff;
