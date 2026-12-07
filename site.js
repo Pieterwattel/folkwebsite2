@@ -14,7 +14,7 @@
    ============================================================ */
 
 // The Apps Script web app (apps-script/Code.gs). Same link as the old site.
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuq3lzTguNEcHLiupd9LWOnfjbqP2A9eGvj5yuvNSXrfOY-TcqeMeXSg139cDrepOT/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwf9VUTlpkVLgQ97s3UjYrj3HBYa_nIcK1RwBYgbsOkTRK8b1l_Id0l3MEqWv2W30QW/exec';
 const MAIL = 'folkmuziekutrecht@gmail.com';
 
 // Kinds of session. A session in the sheet belongs to a kind through its "type"
