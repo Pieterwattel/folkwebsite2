@@ -1190,22 +1190,30 @@ loadData();
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // just the photo
   video.muted = true;
-  // without sound it plays at half speed (calmer); with the sound on, at normal speed
+  // The sound button fades in, and only once the video runs at full speed.
+  const showSound = () => {
+    if (!sound.hidden) return;
+    sound.hidden = false;
+    void sound.offsetWidth;   // let it be drawn at opacity 0 first, so the fade runs
+    sound.classList.add('on');
+  };
+  const hideSound = () => { sound.classList.remove('on'); sound.hidden = true; };
+  // A gentle start: without sound it speeds up from almost standing still to normal speed in
+  // 4 s (slow at the start and the end). With the sound on it starts at normal speed.
   let ramp = 0;
-  const setSpeed = () => { cancelAnimationFrame(ramp); video.defaultPlaybackRate = video.playbackRate = video.muted ? 0.5 : 1; };
-  setSpeed();
-  video.addEventListener('loadedmetadata', setSpeed);   // a new source resets the speed
-  // a gentle start: without sound it speeds up from almost standing still to half speed in 2.5 s
+  // ready to start slowly, also before the 'play' event comes in
+  video.defaultPlaybackRate = 0.1;
+  video.addEventListener('pause', () => { cancelAnimationFrame(ramp); if (video.muted) video.playbackRate = 0.1; });
   video.addEventListener('play', () => {
     cancelAnimationFrame(ramp);
-    if (!video.muted) return;
-    const FROM = 0.1, TO = 0.5, TIME = 2500, t0 = performance.now();
+    if (!video.muted) { video.playbackRate = 1; showSound(); return; }
+    const FROM = 0.1, TIME = 4000, t0 = performance.now();
     video.playbackRate = FROM;
     const step = (now) => {
-      if (!video.muted || video.paused) return;
+      if (video.paused) return;
       const k = Math.min(1, (now - t0) / TIME);
-      video.playbackRate = FROM + (TO - FROM) * k * k * (3 - 2 * k);   // slow at the start and the end
-      if (k < 1) ramp = requestAnimationFrame(step);
+      video.playbackRate = FROM + (1 - FROM) * k * k * (3 - 2 * k);
+      if (k < 1) ramp = requestAnimationFrame(step); else showSound();
     };
     ramp = requestAnimationFrame(step);
   });
@@ -1248,7 +1256,6 @@ loadData();
   video.addEventListener('click', toggle);
   sound.addEventListener('click', () => {
     video.muted = !video.muted;
-    setSpeed();
     sound.setAttribute('aria-pressed', String(!video.muted));
   });
   // the M key does the same (not while typing in a field, and only on the home page)
@@ -1261,14 +1268,13 @@ loadData();
   video.addEventListener('play', () => {
     box.classList.add('playing');
     video.classList.remove('fade-out');
-    sound.hidden = false;
   });
   video.addEventListener('pause', () => {
     box.classList.remove('playing');
   });
   // At the end: fade back to the photo, then rewind so the triangle starts it again.
   video.addEventListener('ended', () => {
-    sound.hidden = true;
+    hideSound();
     play.hidden = false;
     video.classList.add('fade-out');
     setTimeout(() => {
