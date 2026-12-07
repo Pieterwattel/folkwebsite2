@@ -114,10 +114,11 @@ const TEACHERS = [
   }
 ];
 
-// Tunebooks: read from tunebooks/tunebooks.json. A GitHub Action copies them
-// every hour from the Drive folder "tunebooks" (how to name the folders and
-// files: see tools/sync-tunebooks.mjs).
-let BOOKS = [];
+// Tunebooks: from tunebooks/tunebooks.js, loaded before this file (a script,
+// so it also works when index.html is opened as a file). A GitHub Action copies
+// them every hour from the Drive folder "tunebooks" (how to name the folders
+// and files: see tools/sync-tunebooks.mjs).
+let BOOKS = (window.TUNEBOOKS && window.TUNEBOOKS.books) || [];
 
 // Tune recordings: WebM where the browser plays it (smaller), otherwise the MP3.
 const WEBM_OK = !!document.createElement('audio').canPlayType('audio/webm; codecs="opus"');
@@ -1191,10 +1192,6 @@ setupForm($('form-workshops'), 'workshop');
 /* ---------- start ---------- */
 applyLanguage();
 loadData();
-fetch('tunebooks/tunebooks.json', { cache: 'no-cache' })
-  .then((r) => r.json())
-  .then((d) => { BOOKS = d.books || []; if (!tuneBox.open) renderBook(); })
-  .catch((err) => console.error('Tunebooks:', err));
 
 /* ============================================================
    8. Home page extras

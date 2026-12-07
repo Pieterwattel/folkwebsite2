@@ -1,4 +1,5 @@
-{
+// Made by tools/sync-tunebooks.mjs from the Drive folder "tunebooks". Do not edit.
+window.TUNEBOOKS = {
  "books": [
   {
    "id": "irish-session",
@@ -159,4 +160,4 @@
    }
   }
  ]
-}
+};

@@ -1,7 +1,7 @@
 // Copies the tunebooks from the Drive folder "tunebooks" to the site.
 //
 // The Apps Script (`SCRIPT_URL?tunebooks=1`) gives the folders and files of that
-// folder. This script turns them into tunebooks/tunebooks.json (what the site
+// folder. This script turns them into tunebooks/tunebooks.js (what the site
 // shows) and downloads the sheet music, recordings and PDFs to tunebooks/files/.
 // Only new or changed files are downloaded; files no longer in Drive are removed.
 // Runs in a GitHub Action (.github/workflows/tunebooks.yml), or by hand:
@@ -38,7 +38,8 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'tunebooks');
 const FILES = path.join(OUT, 'files');
 const STATE = path.join(OUT, 'state.json');
-const JSON_OUT = path.join(OUT, 'tunebooks.json');
+// a script, not JSON, so the site also works when index.html is opened as a file
+const JS_OUT = path.join(OUT, 'tunebooks.js');
 const MAX_WIDTH = 1800;
 
 const IMAGE = /\.(webp|png|jpe?g|gif)$/i;
@@ -349,7 +350,8 @@ async function main() {
   const keep = new Set(Object.values(next).filter((s) => s.out).map((s) => path.basename(s.out)));
   let removed = 0;
   for (const f of fs.readdirSync(FILES)) if (!keep.has(f)) { fs.unlinkSync(path.join(FILES, f)); removed++; }
-  const changed = writeIfChanged(JSON_OUT, json + '\n');
+  const changed = writeIfChanged(JS_OUT, '// Made by tools/sync-tunebooks.mjs from the Drive folder "tunebooks". Do not edit.\nwindow.TUNEBOOKS = ' + json + ';\n');
+  if (fs.existsSync(path.join(OUT, 'tunebooks.json'))) fs.unlinkSync(path.join(OUT, 'tunebooks.json'));   // the old format
   writeIfChanged(STATE, JSON.stringify(next, null, 1) + '\n');
   const n = books.reduce((s, b) => s + b.levels.reduce((x, l) => x + l.tunes.length, 0), 0);
   console.log(books.length + ' tunebook(s), ' + n + ' tune(s); ' + fetched + ' downloaded, ' + removed + ' removed' + (changed ? ', list changed' : ''));
