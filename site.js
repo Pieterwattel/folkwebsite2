@@ -1198,24 +1198,34 @@ loadData();
     sound.classList.add('on');
   };
   const hideSound = () => { sound.classList.remove('on'); sound.hidden = true; };
-  // A gentle start: without sound it speeds up from almost standing still to normal speed in
-  // 4 s (slow at the start and the end). With the sound on it starts at normal speed.
+  // A gentle start: without sound it speeds up to normal speed in 4 s (slow at the start and
+  // the end). Much slower than 0.35 looks choppy (the video has 30 frames a second), so from
+  // the start of the video it also fades in over the photo (its first frame) in 1.5 s: the
+  // movement grows out of the still picture. With the sound on it starts at normal speed.
+  const FROM = 0.35, TIME = 4000, FADE = 1500;
   let ramp = 0;
-  // ready to start slowly, also before the 'play' event comes in
-  video.defaultPlaybackRate = 0.1;
-  video.addEventListener('pause', () => { cancelAnimationFrame(ramp); if (video.muted) video.playbackRate = 0.1; });
+  video.defaultPlaybackRate = FROM;   // ready to start slowly, also before the 'play' event comes in
+  video.addEventListener('pause', () => { clearInterval(ramp); if (video.muted) video.playbackRate = FROM; });
   video.addEventListener('play', () => {
-    cancelAnimationFrame(ramp);
+    clearInterval(ramp);
     if (!video.muted) { video.playbackRate = 1; showSound(); return; }
-    const FROM = 0.1, TIME = 4000, t0 = performance.now();
+    if (video.currentTime < 0.3) {   // only at the start: the photo is the first frame
+      video.style.transition = 'none';
+      video.style.opacity = '0';
+      void video.offsetWidth;
+      video.style.transition = 'opacity ' + FADE + 'ms ease-in-out';
+      video.style.opacity = '';
+      setTimeout(() => { video.style.transition = ''; }, FADE);
+    }
+    const t0 = performance.now();
     video.playbackRate = FROM;
-    const step = (now) => {
-      if (video.paused) return;
-      const k = Math.min(1, (now - t0) / TIME);
+    // a few changes per second: changing the speed on every frame makes some browsers stutter
+    ramp = setInterval(() => {
+      if (video.paused) return clearInterval(ramp);
+      const k = Math.min(1, (performance.now() - t0) / TIME);
       video.playbackRate = FROM + (1 - FROM) * k * k * (3 - 2 * k);
-      if (k < 1) ramp = requestAnimationFrame(step); else showSound();
-    };
-    ramp = requestAnimationFrame(step);
+      if (k === 1) { clearInterval(ramp); showSound(); }
+    }, 150);
   });
   let ready = false;
   let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
