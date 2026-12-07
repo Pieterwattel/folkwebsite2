@@ -1,0 +1,36 @@
+# Copies the tunebooks from the Drive folder "tunebooks" to the site, every hour.
+# Start it by hand: GitHub > Actions > Tunebooks > Run workflow.
+name: Tunebooks
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tunebooks
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install sharp (makes the sheet music smaller)
+        run: npm install --no-save --no-package-lock sharp@0.33
+      - name: Copy from Drive
+        run: node tools/sync-tunebooks.mjs
+      - name: Commit when something changed
+        run: |
+          git add -A tunebooks
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "tunebooks-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Tunebooks bijgewerkt vanuit Drive"
+          git push

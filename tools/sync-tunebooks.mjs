@@ -1,0 +1,220 @@
+// Copies the tunebooks from the Drive folder "tunebooks" to the site.
+//
+// The Apps Script (`SCRIPT_URL?tunebooks=1`) gives the folders and files of that
+// folder. This script turns them into tunebooks/tunebooks.json (what the site
+// shows) and downloads the sheet music, recordings and PDFs to tunebooks/files/.
+// Only new or changed files are downloaded; files no longer in Drive are removed.
+// Runs in a GitHub Action (.github/workflows/tunebooks.yml), or by hand:
+//   node tools/sync-tunebooks.mjs            (from the root of the site)
+//   node tools/sync-tunebooks.mjs tree.json  (use a saved tree instead of the script)
+//
+// How the Drive folder is read:
+//   tunebooks/
+//     Ierse sessie | Irish session/        a tunebook (a tab on the site); "nl | en" is optional
+//       Level I - always all played/       a level; the text after " - " is the note next to it
+//         Inisheer - waltz G - 211/        a tune: name - kind and key - number on thesession.org
+//           Inisheer.png, inisheer.mp3     sheet music (image) and optionally a recording
+//         Kesh - jig G - 55.png            a tune can also be loose files with the same name
+//       Tune of the month/                 the tune of the month, at the top of that tunebook
+//       some tunebook.pdf                  a PDF directly in a tunebook: download button
+//   A number at the start ("1 Inisheer", "2. Kesh") sets the order and is not shown;
+//   otherwise the order is alphabetical. Empty tunebooks are not shown.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, 'tunebooks');
+const FILES = path.join(OUT, 'files');
+const STATE = path.join(OUT, 'state.json');
+const JSON_OUT = path.join(OUT, 'tunebooks.json');
+const MAX_WIDTH = 1800;
+
+const IMAGE = /\.(webp|png|jpe?g|gif)$/i;
+const AUDIO = /\.(webm|mp3|m4a|ogg|opus|wav)$/i;
+const TOTM = /^(tune of the month|tune van de maand)$/i;
+// A key at the end of the kind: "jig G" -> "jig · G"
+const KEY = /^[A-G][#b]?(m|min|maj|mix|dor|lyd|phr)?$/;
+
+function scriptUrl() {
+  if (process.env.SCRIPT_URL) return process.env.SCRIPT_URL;
+  const js = fs.readFileSync(path.join(ROOT, 'site.js'), 'utf8');
+  const m = js.match(/SCRIPT_URL\s*=\s*['"]([^'"]+)['"]/);
+  if (!m) throw new Error('SCRIPT_URL not found in site.js');
+  return m[1];
+}
+
+async function getTree() {
+  if (process.argv[2]) return JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  const res = await fetch(scriptUrl() + '?tunebooks=1', { redirect: 'follow' });
+  const data = await res.json();
+  if (!data.ok) throw new Error('Script: ' + (data.error || res.status));
+  return data.tree;
+}
+
+const base = (name) => name.replace(/\.[^.]+$/, '');
+const ext = (name) => (name.match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
+
+// "2. Inisheer - waltz G - 211" -> { order: 2, name: 'Inisheer', kind: 'waltz · G', session: 211 }
+function parse(raw) {
+  let s = raw.trim();
+  let order = null;
+  const m = s.match(/^(\d+)[.)]?\s+(.*)$/);
+  if (m) { order = Number(m[1]); s = m[2]; }
+  const parts = s.split(/\s+-\s+/).map((x) => x.trim()).filter(Boolean);
+  const out = { order, name: parts.shift() || s };
+  const rest = [];
+  for (const p of parts) {
+    const id = p.match(/^(?:#|thesession\s*)?(\d+)$/i);
+    if (id && !out.session) out.session = Number(id[1]);
+    else rest.push(p);
+  }
+  if (rest.length) {
+    const words = rest.join(' - ').split(/\s+/);
+    const last = words[words.length - 1];
+    out.kind = words.length > 1 && KEY.test(last) ? words.slice(0, -1).join(' ') + ' · ' + last : words.join(' ');
+  }
+  return out;
+}
+
+// "Ierse sessie | Irish session" -> { nl, en }
+function twoLang(s) {
+  const [nl, en] = s.split('|').map((x) => x.trim());
+  return { nl, en: en || nl };
+}
+
+const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+
+const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.name.localeCompare(b.name, 'nl', { sensitivity: 'base' });
+
+const wanted = new Map();   // drive id -> { file, out }
+function want(file, kind) {
+  const e = kind === 'image' && ext(file.name) !== 'webp' && ext(file.name) !== 'gif' ? 'webp' : ext(file.name);
+  const out = 'tunebooks/files/' + file.id + '.' + e;
+  wanted.set(file.id, { file, out, kind });
+  return out;
+}
+
+// One tune from its files (and the folder name, if it has its own folder).
+function tune(label, files) {
+  const info = parse(label);
+  for (const f of files) {       // kind or number may also be in a file name
+    const p = parse(base(f.name));
+    if (!info.kind && p.kind) info.kind = p.kind;
+    if (!info.session && p.session) info.session = p.session;
+  }
+  const img = files.find((f) => IMAGE.test(f.name));
+  if (!img) { console.warn('  no sheet music (image) for "' + label + '", skipped'); return null; }
+  const t = { order: info.order, name: info.name, img: want(img, 'image') };
+  if (info.kind) t.kind = info.kind;
+  if (info.session) t.session = info.session;
+  const audio = {};
+  for (const f of files.filter((x) => AUDIO.test(x.name))) {
+    const e = ext(f.name) === 'webm' || ext(f.name) === 'opus' ? 'webm' : 'mp3';
+    if (!audio[e]) audio[e] = want(f, 'audio');
+  }
+  if (Object.keys(audio).length) t.audio = audio;
+  return t;
+}
+
+// Tunes in a folder: each subfolder is a tune, loose files are grouped by name.
+function tunes(folder) {
+  const list = folder.folders.map((f) => tune(f.name, f.files));
+  const groups = new Map();
+  for (const f of folder.files) {
+    if (!IMAGE.test(f.name) && !AUDIO.test(f.name)) continue;
+    const key = parse(base(f.name)).name.toLowerCase();
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(f);
+  }
+  for (const files of groups.values()) {
+    const named = files.find((f) => IMAGE.test(f.name)) || files[0];
+    list.push(tune(base(named.name), files));
+  }
+  return list.filter(Boolean).sort(byOrder);
+}
+
+function book(folder) {
+  const p = parse(folder.name);
+  const name = twoLang(p.name);
+  const b = { order: p.order, id: slug(name.en), name, levels: [] };
+  for (const sub of folder.folders) {
+    if (TOTM.test(sub.name.trim())) {
+      const all = tunes(sub);
+      if (all.length) b.totm = all[0];
+      continue;
+    }
+    const lp = sub.name.split(/\s+-\s+/);
+    const lvName = parse(lp.shift()).name;
+    const lv = { order: parse(sub.name).order, name: lvName, tunes: tunes(sub) };
+    if (lp.length) lv.note = twoLang(lp.join(' - '));
+    if (lv.tunes.length) b.levels.push(lv);
+  }
+  b.levels.sort(byOrder);
+  const pdf = folder.files.find((f) => /\.pdf$/i.test(f.name));
+  if (pdf) b.pdf = { src: want(pdf, 'pdf'), name: base(pdf.name).replace(/[+_]+/g, ' ') };
+  return b;
+}
+
+async function download(id) {
+  const url = 'https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t';
+  const res = await fetch(url, { redirect: 'follow' });
+  if (!res.ok) throw new Error('download ' + id + ': HTTP ' + res.status);
+  if ((res.headers.get('content-type') || '').includes('text/html')) throw new Error('download ' + id + ': got a web page (is the folder shared with "anyone with the link"?)');
+  return Buffer.from(await res.arrayBuffer());
+}
+
+let sharp = null;
+async function toWebp(buf) {
+  if (sharp === null) {
+    try { sharp = (await import('sharp')).default; } catch { sharp = false; console.warn('  sharp not installed: images are copied as they are'); }
+  }
+  if (!sharp) return null;
+  return sharp(buf).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
+}
+
+function writeIfChanged(file, text) {
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) return false;
+  fs.writeFileSync(file, text);
+  return true;
+}
+
+const strip = (x) => JSON.parse(JSON.stringify(x, (k, v) => (k === 'order' ? undefined : v)));
+
+async function main() {
+  const tree = await getTree();
+  const books = tree.folders.map(book).filter((b) => b.levels.length || b.totm).sort(byOrder);
+  fs.mkdirSync(FILES, { recursive: true });
+  const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {};
+  const next = {};
+  let fetched = 0;
+  for (const [id, { file, out, kind }] of wanted) {
+    const abs = path.join(ROOT, out);
+    if (state[id] && state[id].modified === file.modified && state[id].out === out && fs.existsSync(abs)) { next[id] = state[id]; continue; }
+    console.log('  downloading ' + file.name);
+    let buf = await download(id);
+    let target = out;
+    if (kind === 'image' && !/\.(webp|gif)$/i.test(file.name)) {
+      const webp = await toWebp(buf);
+      if (webp) buf = webp;
+      else target = out.replace(/\.webp$/, '.' + ext(file.name));   // no sharp: keep the original
+    }
+    fs.writeFileSync(path.join(ROOT, target), buf);
+    next[id] = { modified: file.modified, out: target, name: file.name };
+    fetched++;
+  }
+  // Paths in the JSON follow what was really written (only differs without sharp).
+  const fix = (p) => { const hit = Object.values(next).find((s) => s.out.replace(/\.[^.]+$/, '') === p.replace(/\.[^.]+$/, '')); return hit ? hit.out : p; };
+  const json = JSON.stringify(strip({ books }), (k, v) => (typeof v === 'string' && v.startsWith('tunebooks/files/') ? fix(v) : v), 1);
+  // Remove files that are no longer used.
+  const keep = new Set(Object.values(next).map((s) => path.basename(s.out)));
+  let removed = 0;
+  for (const f of fs.readdirSync(FILES)) if (!keep.has(f)) { fs.unlinkSync(path.join(FILES, f)); removed++; }
+  const changed = writeIfChanged(JSON_OUT, json + '\n');
+  writeIfChanged(STATE, JSON.stringify(next, null, 1) + '\n');
+  const n = books.reduce((s, b) => s + b.levels.reduce((x, l) => x + l.tunes.length, 0), 0);
+  console.log(books.length + ' tunebook(s), ' + n + ' tune(s); ' + fetched + ' downloaded, ' + removed + ' removed' + (changed ? ', list changed' : ''));
+}
+
+main().catch((err) => { console.error(err.message || err); process.exit(1); });

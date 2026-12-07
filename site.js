@@ -114,52 +114,15 @@ const TEACHERS = [
   }
 ];
 
-// Tunebooks. `audio` is optional; `session` is the tune's number on thesession.org.
-const BOOKS = [
-  {
-    id: 'irish',
-    name: { nl: 'Ierse sessie', en: 'Irish session' },
-    pdf: 'assets/The-Dutch-Session-Tunebook-2nd-ed.pdf',
-    levels: [
-      { name: 'Level I', note: { nl: 'spelen we op deze sessie altijd allemaal', en: 'always all played at this session' }, tunes: [
-        { name: 'Inisheer', img: 'Inisheer.webp', session: 211, audio: 'inisheer', kind: 'waltz · G' },
-        { name: 'The Kesh', img: 'The Kesh.webp', session: 55, audio: 'kesh', kind: 'jig · G' },
-        { name: "Egan's Polka", img: "Egan's polka.webp", session: 39, audio: 'egans-polka', kind: 'polka · D' }
-      ] },
-      { name: 'Level II', tunes: [
-        { name: "John Ryan's", img: "John Ryan's.webp", session: 441, kind: 'polka · D' },
-        { name: 'The Butterfly', img: 'The Butterfly.webp', session: 10, kind: 'slip jig · Em' },
-        { name: 'Out on the Ocean', img: 'Out on the Ocean.webp', session: 108, kind: 'jig · G' },
-        { name: "Morrison's", img: "Morrison's.webp", session: 71, kind: 'jig · Em' },
-        { name: 'The Silver Spear', img: 'The Silver Spear.webp', session: 182, kind: 'reel · D' }
-      ] },
-      { name: 'Level III', tunes: [
-        { name: "Cooley's", img: "Cooley's.webp", session: 1, kind: 'reel · Em' },
-        { name: 'Vankarin', img: 'Vankarin.webp', session: 7962, audio: 'vankarin', kind: 'slängpolska · Am' },
-        { name: 'Banish Misfortune', img: 'Banish Misfortune.webp', session: 9, kind: 'jig · Dmix' },
-        { name: 'Return from Helsinki', img: 'Return from Helsinki.webp', session: 11091, kind: 'slow reel · D' },
-        { name: 'Drowsy Maggie', img: 'Drowsy Maggie.webp', session: 27, kind: 'reel · Em' },
-        { name: 'Superfly', img: 'Superfly.webp', session: 9942, kind: 'reel · Bm' },
-        { name: 'The Mouse in the Kitchen', img: 'Mouse in the Kitchen.webp', session: 6655, kind: 'jig · A' },
-        { name: 'The Blarney Pilgrim', img: 'Blarney Pilgrim.webp', session: 5, kind: 'jig · Dmix' }
-      ] }
-    ]
-  }
-];
+// Tunebooks: read from tunebooks/tunebooks.json. A GitHub Action copies them
+// every hour from the Drive folder "tunebooks" (how to name the folders and
+// files: see tools/sync-tunebooks.mjs).
+let BOOKS = [];
 
 // Tune recordings: WebM where the browser plays it (smaller), otherwise the MP3.
-const AUDIO_EXT = document.createElement('audio').canPlayType('audio/webm; codecs="opus"') ? '.webm' : '.mp3';
+const WEBM_OK = !!document.createElement('audio').canPlayType('audio/webm; codecs="opus"');
+const audioSrc = (tune) => (WEBM_OK && tune.audio.webm) || tune.audio.mp3 || tune.audio.webm;
 
-// The tune of the month (Irish session): shown at the top of that tunebook and
-// marked in it. Change `name` (as written in BOOKS) and the text each month.
-const TUNE_OF_MONTH = {
-  book: 'irish',
-  name: 'Vankarin',
-  text: {
-    nl: 'Deze maand leren we samen <b>Vankarin</b>, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.',
-    en: 'This month we learn <b>Vankarin</b> together, a Swedish slängpolska. Listen to it a few times, play along with the recording, and we will play it at the next session.'
-  }
-};
 
 // Maintenance: true = no sessions, workshops or sign-up forms on the site, only a short
 // message (`maintenance` in T). Set back to false when the sheets are ready again.
@@ -223,6 +186,7 @@ const T = {
     seeBook: 'bekijk het tunebook',
     totm: 'Tune van de maand',
     totmOpen: 'BLADMUZIEK GROOT BEKIJKEN',
+    totmText: 'Deze maand leren we samen <b>{name}</b>. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.',
     with: 'met {name}',
     level: 'Niveau: {x}',
     bring: 'Neem mee: {x}',
@@ -235,7 +199,7 @@ const T = {
     soon: 'MEER TUNEBOOKS VOLGEN',
     listen: 'luister op thesession.org',
     moreTunesHead: 'Meer tunes',
-    downloadDutch: 'DOWNLOAD HET DUTCH SESSION TUNEBOOK',
+    downloadBook: 'DOWNLOAD {name}',
     toSession: 'NAAR THESESSION.ORG',
     sheet: 'bladmuziek openen',
     close: 'sluiten',
@@ -289,6 +253,7 @@ const T = {
     seeBook: 'open the tunebook',
     totm: 'Tune of the month',
     totmOpen: 'VIEW THE SHEET MUSIC LARGE',
+    totmText: 'This month we learn <b>{name}</b> together. Listen to it a few times, play along with the recording, and we will play it at the next session.',
     with: 'with {name}',
     level: 'Level: {x}',
     bring: 'Bring: {x}',
@@ -301,7 +266,7 @@ const T = {
     soon: 'MORE TUNEBOOKS SOON',
     listen: 'listen on thesession.org',
     moreTunesHead: 'More tunes',
-    downloadDutch: 'DOWNLOAD THE DUTCH SESSION TUNEBOOK',
+    downloadBook: 'DOWNLOAD {name}',
     toSession: 'GO TO THESESSION.ORG',
     sheet: 'open the sheet music',
     close: 'close',
@@ -738,7 +703,12 @@ function renderLists() {
    ============================================================ */
 
 let currentKind = KINDS[0].id;
-let currentBook = BOOKS[0].id;
+let currentBook = null;
+// The tunebook shown: the one picked (a kind's book "irish" also finds "irish-session"), else the first.
+function shownBook() {
+  return BOOKS.find((b) => b.id === currentBook) || BOOKS.find((b) => currentBook && b.id.startsWith(currentBook + '-')) || BOOKS[0] || null;
+}
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
 function tabs(box, items, current, onPick, extra) {
   box.textContent = '';
@@ -820,12 +790,13 @@ function renderTeachers() {
 }
 
 function renderBook() {
-  tabs($('book-tabs'), BOOKS, currentBook, (id) => { currentBook = id; renderBook(); }, t('soon'));
-  const book = BOOKS.find((b) => b.id === currentBook) || BOOKS[0];
+  const book = shownBook();
+  tabs($('book-tabs'), BOOKS, book && book.id, (id) => { currentBook = id; renderBook(); }, t('soon'));
   const box = $('book');
   box.textContent = '';
-  const totm = tuneOfMonth();
-  const hasTotm = totm && book.id === TUNE_OF_MONTH.book;
+  if (!book) return;
+  const totm = tuneOfMonth(book);
+  const hasTotm = !!totm;
   if (hasTotm) box.append(totmBlock(totm));
   book.levels.forEach((lv, i) => {
     const sec = el('div', 'level' + ((i + (hasTotm ? 0 : 1)) % 2 ? ' grey' : ''));
@@ -842,13 +813,13 @@ function renderBook() {
       const img = el('img', 'sheet');
       img.loading = 'lazy';
       img.decoding = 'async';
-      img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
+      img.src = tune.img;
       img.alt = '';
       img.loading = 'lazy';
       const name = el('span', 'tune-name', tune.name);
       if (tune.audio) name.append(el('span', 'has-audio'));
       card.append(img, name);
-      if (tune === totm) { card.classList.add('is-totm'); card.prepend(el('span', 'totm-mark', '★ ' + t('totm'))); }
+      if (totm && tune.name === totm.name) { card.classList.add('is-totm'); card.prepend(el('span', 'totm-mark', '★ ' + t('totm'))); }
       card.addEventListener('click', () => openTune(grid, card, tune));
       grid.append(card);
     });
@@ -863,8 +834,8 @@ function renderBook() {
     band.append(el('h2', null, t('moreTunesHead')));
     const body = el('div', 'sec-body');
     const btns = el('div', 'btns');
-    const pdf = el('a', 'btn btn-fill', t('downloadDutch'));
-    pdf.href = book.pdf; pdf.download = '';
+    const pdf = el('a', 'btn btn-fill', t('downloadBook', { name: book.pdf.name.toUpperCase() }));
+    pdf.href = book.pdf.src; pdf.download = book.pdf.name + '.pdf';
     const ts = el('a', 'btn', t('toSession'));
     ts.href = 'https://thesession.org/tunes'; ts.target = '_blank'; ts.rel = 'noopener';
     btns.append(pdf, ts);
@@ -874,14 +845,16 @@ function renderBook() {
   }
 }
 
-function tuneOfMonth() {
-  const book = BOOKS.find((b) => b.id === TUNE_OF_MONTH.book);
-  if (!book) return null;
+// The tune of the month of a tunebook: the same tune in a level when it is
+// there too (so its card is marked), otherwise its own.
+function tuneOfMonth(book) {
+  if (!book || !book.totm) return null;
+  const name = book.totm.name.toLowerCase();
   for (const lv of book.levels) {
-    const tune = lv.tunes.find((x) => x.name === TUNE_OF_MONTH.name);
-    if (tune) return tune;
+    const tune = lv.tunes.find((x) => x.name.toLowerCase() === name);
+    if (tune) return Object.assign({}, book.totm, tune, { audio: tune.audio || book.totm.audio });
   }
-  return null;
+  return book.totm;
 }
 
 // The yellow block at the top of the tunebook: title and text, the sheet
@@ -895,19 +868,18 @@ function totmBlock(tune) {
   head.append(el('h3', null, tune.name));
   if (tune.kind) head.append(el('p', 'note', tune.kind));
   const p = el('p', 'totm-text');
-  p.innerHTML = L(TUNE_OF_MONTH.text);     // our own text, with <b>
+  p.innerHTML = t('totmText', { name: esc(tune.name) });     // our own text, with <b>
   const sheet = el('button', 'totm-sheet');
   sheet.type = 'button';
   sheet.setAttribute('aria-label', t('totmOpen'));
   const img = el('img');
-  img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
+  img.src = tune.img;
   img.alt = tune.name;
   sheet.append(img);
   const open = el('button', 'btn btn-fill', t('totmOpen'));
   open.type = 'button';
   const show = () => {
-    const card = document.querySelector('.tune-card.is-totm');
-    if (card) openTune(null, card, tune);
+    openTune(null, document.querySelector('.tune-card.is-totm') || sheet, tune);
   };
   sheet.addEventListener('click', show);
   open.addEventListener('click', show);
@@ -916,7 +888,7 @@ function totmBlock(tune) {
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.preload = 'none';
-    audio.src = 'assets/audio/' + tune.audio + AUDIO_EXT;
+    audio.src = audioSrc(tune);
     body.append(audio);
   }
   const btns = el('div', 'btns');
@@ -951,7 +923,8 @@ function openTune(grid, card, tune) {
   box.textContent = '';
   const head = el('div', 't-head');
   const titles = el('div');
-  if (tune === tuneOfMonth()) titles.append(el('p', 'totm-label', '★ ' + t('totm')));
+  const totm = tuneOfMonth(shownBook());
+  if (totm && totm.name === tune.name) titles.append(el('p', 'totm-label', '★ ' + t('totm')));
   titles.append(el('h3', null, tune.name));
   if (tune.kind) titles.append(el('p', 'note', tune.kind));
   const x = el('button', 'close', '×');
@@ -960,14 +933,14 @@ function openTune(grid, card, tune) {
   x.addEventListener('click', closeTune);
   head.append(titles, x);
   const img = el('img', 't-sheet');
-  img.src = 'assets/tunebook/' + encodeURIComponent(tune.img);
+  img.src = tune.img;
   img.alt = tune.name;
   box.append(head, img);
   if (tune.audio) {
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.preload = 'none';
-    audio.src = 'assets/audio/' + tune.audio + AUDIO_EXT;
+    audio.src = audioSrc(tune);
     box.append(audio);
   }
   const links = el('div', 'links');
@@ -1216,6 +1189,10 @@ setupForm($('form-workshops'), 'workshop');
 /* ---------- start ---------- */
 applyLanguage();
 loadData();
+fetch('tunebooks/tunebooks.json', { cache: 'no-cache' })
+  .then((r) => r.json())
+  .then((d) => { BOOKS = d.books || []; if (!tuneBox.open) renderBook(); })
+  .catch((err) => console.error('Tunebooks:', err));
 
 /* ============================================================
    8. Home page extras

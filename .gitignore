@@ -6,3 +6,6 @@ kesh/
 kesh 2/
 kesh 3/
 *.MP3
+# the tunebooks copied from Drive do go online
+!tunebooks/files/*
+node_modules/
