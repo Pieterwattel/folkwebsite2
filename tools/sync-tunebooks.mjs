@@ -15,7 +15,9 @@
 //         Inisheer - waltz G - 211/        a tune: name - kind and key - number on thesession.org
 //           Inisheer.png, inisheer.mp3     sheet music (image) and optionally a recording
 //         Kesh - jig G - 55.png            a tune can also be loose files with the same name
-//       Tune of the month/                 the tune of the month, at the top of that tunebook
+//       Tune of the month/December/        the tune of the month, at the top of that tunebook: a
+//                                          folder per month (like a tune folder), only the
+//                                          current month's is shown ("January 2027" also works)
 //       some tunebook.pdf                  a PDF directly in a tunebook: download button
 //   A number at the start ("1 Inisheer", "2. Kesh") sets the order and is not shown;
 //   otherwise the order is alphabetical. Empty tunebooks are not shown.
@@ -27,7 +29,7 @@
 //   tune:          naam, soort, toonsoort, thesession (number or link), volgorde
 //   level:         naam, toelichting (nl), note (en), volgorde
 //   tunebook:      naam (nl), name (en), volgorde
-//   tune of the month: like a tune, plus tekst (nl) and text (en)
+//   month folder in Tune of the month: like a tune, plus tekst (nl) and text (en)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -96,7 +98,8 @@ function twoLang(s) {
 // in state.json until they change.
 const DOC = 'application/vnd.google-apps.document';
 const SHEET = 'application/vnd.google-apps.spreadsheet';
-const isInfo = (f) => base(f.name).trim().toLowerCase() === 'info' && (f.type === SHEET || f.type === DOC || /^text\//.test(f.type || '') || /\.txt$/i.test(f.name));
+// "Kopie van info" (what Drive calls a copy) counts too
+const isInfo = (f) => /^((kopie van|copy of)\s+)?info$/i.test(base(f.name).trim()) && (f.type === SHEET || f.type === DOC || /^text\//.test(f.type || '') || /\.txt$/i.test(f.name));
 const infoRank = (f) => (f.type === SHEET ? 0 : f.type === DOC ? 1 : 2);
 
 // CSV (as Google exports it) -> rows of cells
@@ -174,7 +177,7 @@ function tune(label, files, extra = {}) {
   if (name) info.name = name;
   const kind = [get(extra, 'soort', 'kind', 'type'), get(extra, 'toonsoort', 'key')].filter(Boolean).join(' · ');
   if (kind) info.kind = kind;
-  const ts = get(extra, 'thesession', 'the session', 'session').match(/(\d+)\D*$/);
+  const ts = get(extra, 'thesession', 'the session', 'session', 'link').match(/(\d+)\D*$/);
   if (ts) info.session = Number(ts[1]);
   const order = get(extra, 'volgorde', 'order');
   if (/^\d+$/.test(order)) info.order = Number(order);
@@ -214,6 +217,49 @@ function tunes(folder) {
   return list.filter(Boolean).sort(byOrder);
 }
 
+// Month folders in "Tune of the month" ("December", "januari 2027"): only the one
+// for this month (in Utrecht) is shown.
+const MONTH_NAMES = [['januari', 'january', 'jan'], ['februari', 'february', 'feb'], ['maart', 'march', 'mar', 'mrt'],
+  ['april', 'apr'], ['mei', 'may'], ['juni', 'june', 'jun'], ['juli', 'july', 'jul'], ['augustus', 'august', 'aug'],
+  ['september', 'sep', 'sept'], ['oktober', 'october', 'okt', 'oct'], ['november', 'nov'], ['december', 'dec']];
+function monthOf(name) {
+  for (const w of name.toLowerCase().match(/[a-z]+/g) || []) {
+    const m = MONTH_NAMES.findIndex((x) => x.includes(w));
+    if (m >= 0) { const y = name.match(/\b(20\d\d)\b/); return { m, y: y ? Number(y[1]) : null }; }
+  }
+  return null;
+}
+function nowInUtrecht() {
+  // TUNE_MONTH=2027-01 pretends it is that month (to check next month's tune)
+  const [y, m] = (process.env.TUNE_MONTH || new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' })).split('-').map(Number);
+  return { y, m: m - 1 };
+}
+
+// The tune of the month: this month's folder works like a tune folder (sheet
+// music, recording, info). Without month folders: the first tune folder in it.
+function tuneOfMonth(sub) {
+  let files, info;
+  const months = sub.folders.filter((f) => monthOf(f.name));
+  if (months.length) {
+    const now = nowInUtrecht();
+    const cur = months.find((f) => { const mo = monthOf(f.name); return mo.m === now.m && (!mo.y || mo.y === now.y); });
+    if (!cur) { console.warn('  no tune of the month for this month'); return null; }
+    files = cur.files; info = infoOf(cur);
+  } else {
+    const first = sub.folders.filter((f) => f.files.some((x) => IMAGE.test(x.name))).sort((a, b) => byOrder(parse(a.name), parse(b.name)))[0];
+    if (!first) return null;
+    files = first.files; info = infoOf(first);
+  }
+  const img = files.find((f) => IMAGE.test(f.name));
+  if (!img) return null;
+  const name = get(info, 'naam', 'name') || parse(base(img.name)).name;
+  const t = tune(name, files, info);
+  if (!t) return null;
+  const text = { nl: get(info, 'tekst'), en: get(info, 'text') };
+  if (text.nl || text.en) t.text = text;
+  return t;
+}
+
 function book(folder) {
   const p = parse(folder.name);
   const bi = infoOf(folder);
@@ -224,15 +270,8 @@ function book(folder) {
   const b = { order: p.order, id: slug(name.en), name, levels: [] };
   for (const sub of folder.folders) {
     if (TOTM.test(sub.name.trim())) {
-      const ti = infoOf(sub);
-      // the tune of the month is the folder itself (files in it) or one tune folder in it
-      const all = sub.files.some((f) => IMAGE.test(f.name)) && get(ti, 'naam', 'name')
-        ? [tune(get(ti, 'naam', 'name'), sub.files, ti)].filter(Boolean) : tunes(sub);
-      if (all.length) {
-        b.totm = all[0];
-        const text = { nl: get(ti, 'tekst'), en: get(ti, 'text') };
-        if (text.nl || text.en) b.totm.text = text;
-      }
+      const t = tuneOfMonth(sub);
+      if (t) b.totm = t;
       continue;
     }
     const li = infoOf(sub);
