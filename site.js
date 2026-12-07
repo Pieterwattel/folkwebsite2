@@ -209,6 +209,8 @@ const T = {
     errReturning: 'Laat ons weten of je al eens eerder bij een activiteit van ons bent geweest.',
     errName: 'Vul je naam in.',
     errEmail: 'Vul een geldig e-mailadres in, of laat het leeg.',
+    errEmailValid: 'Vul een geldig e-mailadres in.',
+    errEmailNew: 'Vul je e-mailadres in. Als je voor het eerst komt, willen we je kunnen bereiken.',
     errEmailPosted: 'Vul je e-mailadres in, dan kunnen we je mailen over nieuwe sessies.',
     errEmailDomain: 'Op dit e-mailadres kan geen mail aankomen. Zit er een tikfout in?',
     didYouMean: 'Bedoel je {x}?',
@@ -276,6 +278,8 @@ const T = {
     errReturning: 'Please tell us whether you have been to one of our activities before.',
     errName: 'Please enter your name.',
     errEmail: 'Please enter a valid email address, or leave it empty.',
+    errEmailValid: 'Please enter a valid email address.',
+    errEmailNew: "Please enter your email address. If it's your first time, we'd like to be able to reach you.",
     errEmailPosted: 'Please enter your email address, so we can let you know about new sessions.',
     errEmailDomain: "This email address can't receive mail. Is there a typo?",
     didYouMean: 'Did you mean {x}?',
@@ -330,7 +334,8 @@ const EN = {
   teachWithUsText: "Do you play folk music and would you like to give a workshop? We'd love to hear from you at " + MAILA + '.',
   yourDetails: 'YOUR DETAILS',
   fName: 'Name *', fReturning: 'Have you been to one of our activities before?', yes: 'Yes', newHere: "No, I'm new",
-  fEmail: 'Email <small>(optional, for a confirmation email)</small>', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
+  fEmail: 'Email <small>(optional, for a confirmation email)</small>',
+  fEmailS: 'Email <span class="only-new">*</span><small class="only-old">(optional, for a confirmation email)</small>', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
   send: 'SEND', signMeUp: 'SIGN ME UP', cancelNote: "Signed up but can't come after all? Let us know at " + MAILA + '.',
   tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by ear if you can; the sheet music is there to help. Click a tune to see it bigger.',
   footText: 'Questions, ideas, or want to help it grow? Send us a message.'
@@ -1078,9 +1083,11 @@ function setupForm(form, kind) {
     if (!ids.length && !posted) return show('err', t(kind === 'session' ? 'errChooseS' : 'errChooseW'));
     if (kind === 'session' && ids.length && !v('returning')) return show('err', t('errReturning'));
     if (!v('name')) { form.name.focus(); return show('err', t('errName')); }
-    // Email is optional: with it comes a confirmation. "Keep me posted" does need it.
-    if (posted && !v('email')) { form.email.focus(); return show('err', t('errEmailPosted')); }
-    if (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { form.email.focus(); return show('err', t('errEmail')); }
+    // Email: newcomers and "keep me posted" must give it (we want to be able to reach them).
+    // For returning visitors and workshops it is optional: with it comes a confirmation.
+    const needsEmail = kind === 'session' && (v('returning') === 'no' || posted);
+    if (needsEmail && !v('email')) { form.email.focus(); return show('err', t(posted ? 'errEmailPosted' : 'errEmailNew')); }
+    if (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { form.email.focus(); return show('err', t(needsEmail ? 'errEmailValid' : 'errEmail')); }
     if (isNew && !v('instrument')) { form.instrument.focus(); return show('err', t('errInstrument')); }
 
     const payload = kind === 'session'
@@ -1101,6 +1108,7 @@ function setupForm(form, kind) {
       }
       if (!res.ok) {
         if (res.code === 'email') { form.email.focus(); return show('err', t('errEmailDomain')); }
+        if (res.code === 'needEmail') { form.email.focus(); return show('err', t('errEmailNew')); }
         if (res.full && res.full.length) { sessionStorage.removeItem(CACHE_KEY); loadData(); return show('err', t(res.full.length === 1 ? 'fullOne' : 'fullMany')); }
         throw new Error('not saved');
       }
