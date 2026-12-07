@@ -1190,7 +1190,7 @@ loadData();
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // just the photo
   video.muted = true;
-  // The sound button fades in, and only once the video runs at full speed.
+  // The sound button fades in once the video plays.
   const showSound = () => {
     if (!sound.hidden) return;
     sound.hidden = false;
@@ -1198,35 +1198,7 @@ loadData();
     sound.classList.add('on');
   };
   const hideSound = () => { sound.classList.remove('on'); sound.hidden = true; };
-  // A gentle start: without sound it speeds up to normal speed in 6 s (very slow at the start,
-  // soft at the end). Much slower than 0.3 looks choppy (the video has 30 frames a second), so
-  // from the start of the video it also fades in over the photo (its first frame) in 2.5 s: the
-  // movement grows out of the still picture. With the sound on it starts at normal speed.
-  const FROM = 0.3, TIME = 6000, FADE = 2500;
-  let ramp = 0;
-  video.defaultPlaybackRate = FROM;   // ready to start slowly, also before the 'play' event comes in
-  video.addEventListener('pause', () => { clearInterval(ramp); if (video.muted) video.playbackRate = FROM; });
-  video.addEventListener('play', () => {
-    clearInterval(ramp);
-    if (!video.muted) { video.playbackRate = 1; showSound(); return; }
-    if (video.currentTime < 0.3) {   // only at the start: the photo is the first frame
-      video.style.transition = 'none';
-      video.style.opacity = '0';
-      void video.offsetWidth;
-      video.style.transition = 'opacity ' + FADE + 'ms ease-in-out';
-      video.style.opacity = '';
-      setTimeout(() => { video.style.transition = ''; }, FADE);
-    }
-    const t0 = performance.now();
-    video.playbackRate = FROM;
-    // a few changes per second: changing the speed on every frame makes some browsers stutter
-    ramp = setInterval(() => {
-      if (video.paused) return clearInterval(ramp);
-      const k = Math.min(1, (performance.now() - t0) / TIME);
-      video.playbackRate = FROM + (1 - FROM) * k * k * k * (k * (6 * k - 15) + 10);   // smootherstep
-      if (k === 1) { clearInterval(ramp); showSound(); }
-    }, 150);
-  });
+  video.addEventListener('play', showSound);
   let ready = false;
   let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
   const onReady = () => {
