@@ -1191,9 +1191,24 @@ loadData();
   if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // just the photo
   video.muted = true;
   // without sound it plays at half speed (calmer); with the sound on, at normal speed
-  const setSpeed = () => { video.defaultPlaybackRate = video.playbackRate = video.muted ? 0.5 : 1; };
+  let ramp = 0;
+  const setSpeed = () => { cancelAnimationFrame(ramp); video.defaultPlaybackRate = video.playbackRate = video.muted ? 0.5 : 1; };
   setSpeed();
   video.addEventListener('loadedmetadata', setSpeed);   // a new source resets the speed
+  // a gentle start: without sound it speeds up from almost standing still to half speed in 2.5 s
+  video.addEventListener('play', () => {
+    cancelAnimationFrame(ramp);
+    if (!video.muted) return;
+    const FROM = 0.1, TO = 0.5, TIME = 2500, t0 = performance.now();
+    video.playbackRate = FROM;
+    const step = (now) => {
+      if (!video.muted || video.paused) return;
+      const k = Math.min(1, (now - t0) / TIME);
+      video.playbackRate = FROM + (TO - FROM) * k * k * (3 - 2 * k);   // slow at the start and the end
+      if (k < 1) ramp = requestAnimationFrame(step);
+    };
+    ramp = requestAnimationFrame(step);
+  });
   let ready = false;
   let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
   const onReady = () => {
