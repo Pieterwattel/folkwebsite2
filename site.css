@@ -62,6 +62,14 @@ h1, h2, h3 { margin: 0; }
   font: 700 13px/1 Arial, sans-serif; letter-spacing: .05em; padding: 7px 9px;
 }
 .lang:hover { background: #5e1520; }
+/* a small flag of the language the button switches to (html lang is set by site.js) */
+.lang { display: inline-flex; align-items: center; gap: 6px; }
+.lang::before {
+  content: ''; width: 18px; height: 12px; border-radius: 2px; flex: none;
+  background: center / cover no-repeat; box-shadow: 0 0 0 1px rgba(255,255,255,.35);
+}
+html[lang="nl"] .lang::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0 60,30M60,0 0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0 60,30M60,0 0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E"); }
+html[lang="en"] .lang::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'%3E%3Cpath fill='%2321468B' d='M0 0h9v6H0z'/%3E%3Cpath fill='%23fff' d='M0 0h9v4H0z'/%3E%3Cpath fill='%23AE1C28' d='M0 0h9v2H0z'/%3E%3C/svg%3E"); }
 /* not enough room: the menu goes on its own line under the name */
 @media (max-width: 1050px) {
   .site-top { flex-wrap: wrap; padding-top: 10px; padding-bottom: 8px; }
