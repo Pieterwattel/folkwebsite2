@@ -191,8 +191,8 @@ label.row .row-main { flex: 1; }
 /* ============================================================
    HOME
    ============================================================ */
-/* The home page: text on the left, the group photo on the right, and under it
-   only the next session. Everything else is in the menu. */
+/* The home page: text on the left, the group photo (and video) on the right, and
+   under it what is coming up in the next month. Everything else is in the menu. */
 .kicker { margin: 0 0 12px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--maroon); }
 .hero { display: grid; grid-template-columns: 1fr 1fr; background: var(--yellow); min-height: min(560px, calc(100vh - 64px)); }
 .hero-text { display: flex; flex-direction: column; justify-content: center; padding: 40px 48px 52px var(--pad); }
@@ -213,8 +213,9 @@ label.row .row-main { flex: 1; }
 .what-more { font-weight: 700; }
 .hero-btns .btn, .next-card .btn { flex: none; text-transform: uppercase; }
 .hero-photo { min-height: 260px; position: relative; }
+/* exactly over the photo (its first frame), so the switch can't be seen */
 .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; background: transparent; transition: opacity .9s ease; }
-.hero-video.fade-out { opacity: 0; }   /* at the end it fades back to the photo */   /* exactly over the photo (its first frame), so the switch can't be seen */
+.hero-video.fade-out { opacity: 0; }   /* at the end it fades back to the photo */
 /* play: a grey triangle on the photo; gone while the video plays (it can't be paused) */
 .hero-play {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;

@@ -1,8 +1,24 @@
 <!DOCTYPE html>
+<!--
+  Folk Muziek Utrecht: one page (with site.css and site.js) with several views,
+  chosen by the address:
+    (none)          home: text, group photo with the video, and what is coming up this month
+    #sessies        coming sessions (click one for more) and signing up for them
+    #over-sessies   what the kinds of sessions are like
+    #workshops      coming workshops (click one for more) and signing up for them
+    #docenten       teachers (hidden for now: SHOW_TEACHERS in site.js)
+    #tunes          tunebooks
+    #over-ons       about us
+    #contact        contact
+  Dutch texts are in this file; English ones are in site.js (EN). Elements with
+  data-i18n="key" are switched by the language button. Sessions, workshops, session
+  kinds, teachers and tunebooks are filled in by site.js.
+-->
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- title and description, for browsers and search engines -->
 <title>Folk Muziek Utrecht | Folksessies en workshops in Utrecht</title>
 <meta name="description" content="Open folksessies en workshops in Utrecht. Speel samen Ierse en andere folktunes, met tunebook en opnames om thuis te oefenen. Alle niveaus welkom, meld je gratis aan.">
 <link rel="canonical" href="https://www.folkmuziekutrecht.nl/">
@@ -21,11 +37,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Een volle folksessie: muzikanten met viool, accordeon, gitaar, bodhrán en harp rond tafels">
 <meta name="twitter:card" content="summary_large_image">
-<!-- the photo at the top and the session data: start fetching them straight away -->
+<!-- start fetching the home photo and the session data straight away -->
 <link rel="preload" as="image" href="assets/img/kesh-start.webp?v=3" fetchpriority="high">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<!-- who we are, for search engines (the coming sessions are added by site.js) -->
+<!-- who we are, for search engines (site.js adds the coming sessions) -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,26 +70,13 @@
   ]
 }
 </script>
+<!-- icons and style -->
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="site.css?v=69">
+<link rel="stylesheet" href="site.css?v=70">
 </head>
-<!--
-  One page with several views, chosen by the address:
-    (none)               home: text and group photo, and the next session
-    #sessies             coming sessions (click one for more) and signing up for them
-    #over-sessies        what the kinds of sessions are like
-    #workshops           coming workshops (click one for more) and signing up for them
-    #docenten            teachers
-    #tunes               tunebooks
-    #over-ons            about us
-    #contact             contact
-  Dutch texts are in this file; English ones are in site.js (EN).
-  Elements with data-i18n="key" are switched by the language button.
-  Sessions, workshops, session kinds, teachers and tunebooks are filled in by site.js.
--->
 <body class="is-home">
 
 <!-- the menu bar: always at the top, on every page -->
@@ -286,6 +289,6 @@
   </div>
 </footer>
 
-<script src="site.js?v=82"></script>
+<script src="site.js?v=83"></script>
 </body>
 </html>

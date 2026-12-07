@@ -6,7 +6,7 @@
      5. lists: home, sessions page, workshops page, sign-up pages
      6. kinds of session, teachers, tunebooks
      7. sign-up forms
-     8. the instrument at the top of a page tilts while scrolling */
+     8. home page extras: the instrument in the red circle, the video, "Wat is een sessie?" */
 
 /* ============================================================
    1. Settings and content
@@ -146,11 +146,11 @@ const BOOKS = [
   }
 ];
 
-// The tune of the month (Irish session): shown at the top of that tunebook and
-// marked in it. Change `name` (as written in BOOKS) and the text each month.
-// tune recordings: WebM where the browser plays it (smaller), otherwise the MP3
+// Tune recordings: WebM where the browser plays it (smaller), otherwise the MP3.
 const AUDIO_EXT = document.createElement('audio').canPlayType('audio/webm; codecs="opus"') ? '.webm' : '.mp3';
 
+// The tune of the month (Irish session): shown at the top of that tunebook and
+// marked in it. Change `name` (as written in BOOKS) and the text each month.
 const TUNE_OF_MONTH = {
   book: 'irish',
   name: 'Vankarin',
@@ -403,7 +403,6 @@ const PAGE_HEAD = {
   'over-ons': { nl: ['Over ons', 'Wie we zijn en waarom we dit doen.'], en: ['About us', 'Who we are and why we do this.'] },
   contact: { nl: ['Contact', 'We horen graag van je.'], en: ['Contact', "We'd love to hear from you."] }
 };
-// old addresses of the sign-up pages: signing up is now on the page itself
 // old addresses (also from the first site) and the page they go to now
 const OLD = { 'aanmelden-sessie': 'sessies', 'aanmelden-workshop': 'workshops', aanmelden: 'sessies', signup: 'sessies', how: 'over-sessies', about: 'over-ons' };
 let currentPage = null;
@@ -954,7 +953,6 @@ function openTune(grid, card, tune) {
   x.focus();
 }
 
-// The home page shows only the next session, with a button to the sessions page.
 // The home page shows what is coming up in the next month: sessions and
 // workshops, by date, each with a button to its page. Nothing that month?
 // Then the first one after it.
@@ -1130,6 +1128,10 @@ setupForm($('form-workshops'), 'workshop');
 /* ---------- start ---------- */
 applyLanguage();
 loadData();
+
+/* ============================================================
+   8. Home page extras
+   ============================================================ */
 
 /* ============================================================
    The instrument in the red circle on the home page: a different one on every
