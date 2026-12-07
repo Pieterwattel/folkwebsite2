@@ -337,6 +337,7 @@ label.row .row-main { flex: 1; }
 .end-text { flex: 1; min-width: 0; }
 .field { display: block; border: 0; margin: 0; padding: 0; min-width: 0; }
 .field > span, .field legend { display: block; font-weight: 700; margin-bottom: 4px; padding: 0; }
+.field > span small { font-weight: 400; opacity: .75; }
 .field input, .field textarea {
   display: block; width: 100%; font: inherit; padding: .45em .55em; resize: vertical;
   border: 1px solid #c9c6be; border-radius: 6px; background: #fff; color: var(--ink);
