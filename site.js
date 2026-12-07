@@ -364,7 +364,7 @@ const EN = {
   teachWithUsText: "Do you play folk music and would you like to give a workshop? We'd love to hear from you at " + MAILA + '.',
   yourDetails: 'YOUR DETAILS',
   fName: 'Name *', fReturning: 'Have you been to one of our activities before?', yes: 'Yes', newHere: "No, I'm new",
-  fEmail: 'Email <small>(for a confirmation email)</small>', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
+  fEmail: 'Email <small>(optional, for a confirmation email)</small>', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
   send: 'SEND', signMeUp: 'SIGN ME UP', cancelNote: "Signed up but can't come after all? Let us know at " + MAILA + '.',
   tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by ear if you can; the sheet music is there to help. Click a tune to see it bigger.',
   footText: 'Questions, ideas, or want to help it grow? Send us a message.'
