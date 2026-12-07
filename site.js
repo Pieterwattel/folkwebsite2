@@ -1,6 +1,7 @@
 /* Folk Muziek Utrecht: script for the one-page site (index.html).
      1. settings and content you can edit (kinds of session, teachers, tunebooks)
-     2. texts: Dutch is in index.html, English below; the language button
+     2. texts: Dutch is in index.html, English below (elements with data-i18n);
+        the language button
      3. views, chosen by the address (#sessies, #workshops, ...)
      4. sessions and workshops: loaded from the Apps Script
      5. lists: home, sessions page, workshops page, sign-up pages
@@ -386,6 +387,16 @@ $('lang').addEventListener('click', () => {
 /* ============================================================
    3. Views
    ============================================================ */
+
+// One page (index.html) with several views, chosen by the address:
+//   (none)          home: text, group photo with the video, and what is coming up this month
+//   #sessies        coming sessions (click one for more) and signing up for them
+//   #over-sessies   what the kinds of sessions are like
+//   #workshops      coming workshops (click one for more) and signing up for them
+//   #docenten       teachers (hidden for now, see SHOW_TEACHERS)
+//   #tunes          tunebooks
+//   #over-ons       about us
+//   #contact        contact
 
 // The teachers are not shown yet: no Docenten page, and no teacher photo or bio
 // with a workshop. To show them again, set this to true and put the two
