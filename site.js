@@ -164,7 +164,7 @@ const TUNE_OF_MONTH = {
 // Maintenance: true = no sessions, workshops or sign-up forms on the site, only a short
 // message (`maintenance` in T). Set back to false when the sheets are ready again.
 // ?demo still shows the example data, so the site can be checked during maintenance.
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 
 // Add ?demo to the address to see example sessions and workshops.
 const DEMO = /[?&]demo\b/.test(location.search);
