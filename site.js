@@ -1198,11 +1198,11 @@ loadData();
     sound.classList.add('on');
   };
   const hideSound = () => { sound.classList.remove('on'); sound.hidden = true; };
-  // A gentle start: without sound it speeds up to normal speed in 4 s (slow at the start and
-  // the end). Much slower than 0.35 looks choppy (the video has 30 frames a second), so from
-  // the start of the video it also fades in over the photo (its first frame) in 1.5 s: the
+  // A gentle start: without sound it speeds up to normal speed in 6 s (very slow at the start,
+  // soft at the end). Much slower than 0.3 looks choppy (the video has 30 frames a second), so
+  // from the start of the video it also fades in over the photo (its first frame) in 2.5 s: the
   // movement grows out of the still picture. With the sound on it starts at normal speed.
-  const FROM = 0.35, TIME = 4000, FADE = 1500;
+  const FROM = 0.3, TIME = 6000, FADE = 2500;
   let ramp = 0;
   video.defaultPlaybackRate = FROM;   // ready to start slowly, also before the 'play' event comes in
   video.addEventListener('pause', () => { clearInterval(ramp); if (video.muted) video.playbackRate = FROM; });
@@ -1223,7 +1223,7 @@ loadData();
     ramp = setInterval(() => {
       if (video.paused) return clearInterval(ramp);
       const k = Math.min(1, (performance.now() - t0) / TIME);
-      video.playbackRate = FROM + (1 - FROM) * k * k * (3 - 2 * k);
+      video.playbackRate = FROM + (1 - FROM) * k * k * k * (k * (6 * k - 15) + 10);   // smootherstep
       if (k === 1) { clearInterval(ramp); showSound(); }
     }, 150);
   });
