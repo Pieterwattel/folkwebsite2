@@ -160,10 +160,10 @@ window.TUNEBOOKS = {
    }
   },
   {
-   "id": "global-folk",
+   "id": "test-tunebook",
    "name": {
-    "nl": "Global folk",
-    "en": "Global folk"
+    "nl": "Test tunebook",
+    "en": "Test tunebook"
    },
    "levels": [
     {
