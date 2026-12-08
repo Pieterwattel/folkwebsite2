@@ -129,12 +129,12 @@ window.TUNEBOOKS = {
       },
       {
        "name": "Vankarin",
-       "img": "tunebooks/files/1kAgDFzKD6WxWheFHE5SBJOheuW9N6mzD.webp",
+       "img": "tunebooks/files/1zeyUPJFPFe-tZi878U2don3McDt8ze5P.webp",
        "kind": "slängpolska · Am",
        "link": "https://thesession.org/tunes/7962",
        "audio": {
-        "webm": "tunebooks/files/1jOo4ymr2mQcFItnTaED4wZ6T4IozLBDR.webm",
-        "mp3": "tunebooks/files/1O5Eq0hvcOZAYFIkaFGWHmS5PgsIpp1_s.mp3"
+        "mp3": "tunebooks/files/19w34AJKk-W0a5QjKiNZh2l3UNXLuQLB1.m4a",
+        "webm": "tunebooks/files/1jOo4ymr2mQcFItnTaED4wZ6T4IozLBDR.webm"
        }
       }
      ]
@@ -142,12 +142,12 @@ window.TUNEBOOKS = {
    ],
    "totm": {
     "name": "Vankarin",
-    "img": "tunebooks/files/1AUpqsenVA6Mh-OtMjZ5uEok0bpSNQHJ2.webp",
+    "img": "tunebooks/files/12wZfCHcMQlzDZ90A0gqp2uyYBbAuOx_F.webp",
     "kind": "slängpolska · Am",
     "link": "https://thesession.org/tunes/7962",
     "audio": {
-     "webm": "tunebooks/files/1P-90Mbm7JCYO0Ook8jtK2UN6f0uX9A8V.webm",
-     "mp3": "tunebooks/files/1Cvmxq3SRsOKghkovwT4TDAFNUfAIa876.mp3"
+     "mp3": "tunebooks/files/1JhoNpyXDHvaunNHMGhNGYFyg5nzOV66o.m4a",
+     "webm": "tunebooks/files/1P-90Mbm7JCYO0Ook8jtK2UN6f0uX9A8V.webm"
     },
     "text": {
      "nl": "Deze maand leren we samen Vankarin, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.",
