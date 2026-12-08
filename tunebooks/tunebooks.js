@@ -15,7 +15,7 @@ window.TUNEBOOKS = {
        "name": "Inisheer",
        "img": "tunebooks/files/1qc_KUABM8MhPTjKnyvtjYa2yVXvB1b3T.webp",
        "kind": "waltz · G",
-       "session": 211,
+       "link": "https://thesession.org/tunes/211",
        "audio": {
         "webm": "tunebooks/files/1vaaOIzt1m40GVvxOG9EElArrs1A1icc6.webm",
         "mp3": "tunebooks/files/1o2FS0FWQvM-382yf3D4s-Ub-1VG59IN1.mp3"
@@ -25,7 +25,7 @@ window.TUNEBOOKS = {
        "name": "The Kesh",
        "img": "tunebooks/files/18zuDKgkvwliDOVgPoCSV9gIsW2fMBUq_.webp",
        "kind": "jig · G",
-       "session": 55,
+       "link": "https://thesession.org/tunes/55",
        "audio": {
         "webm": "tunebooks/files/1rGNqPCKPGDIO0uLwwBUE00DGbKcyvtI-.webm",
         "mp3": "tunebooks/files/1MCJvlVIdHevfQwycG9j2O66elmQFdvIs.mp3"
@@ -35,7 +35,7 @@ window.TUNEBOOKS = {
        "name": "Egan's Polka",
        "img": "tunebooks/files/116P_kOtM-pR8aM3PHQYGtf-XjsuKG8EJ.webp",
        "kind": "polka · D",
-       "session": 39,
+       "link": "https://thesession.org/tunes/39",
        "audio": {
         "webm": "tunebooks/files/1GOCsvt6E_-vVdNSx-Lq3xO9GRIMa3o38.webm",
         "mp3": "tunebooks/files/1QL_XbmZEZTxCAovq9lLqKeGShC_F7K3c.mp3"
@@ -54,31 +54,31 @@ window.TUNEBOOKS = {
        "name": "John Ryan's",
        "img": "tunebooks/files/1GSUIMRdblIV0sWWYnrNPnUpv_kN5RQgC.webp",
        "kind": "polka · D",
-       "session": 441
+       "link": "https://thesession.org/tunes/441"
       },
       {
        "name": "Morrison's",
        "img": "tunebooks/files/1wc0Y7Hh5BCUgKS3YLJHatLqJofgKdhLm.webp",
        "kind": "jig · Em",
-       "session": 71
+       "link": "https://thesession.org/tunes/71"
       },
       {
        "name": "Out on the Ocean",
        "img": "tunebooks/files/12lgRdlka6DN60TWtT2zZccKLN1_QMoOR.webp",
        "kind": "jig · G",
-       "session": 108
+       "link": "https://thesession.org/tunes/108"
       },
       {
        "name": "The Butterfly",
        "img": "tunebooks/files/1Yp0WOVBsNbm3bwbnz_ilLlwPmGcAF1Og.webp",
        "kind": "slip jig · Em",
-       "session": 10
+       "link": "https://thesession.org/tunes/10"
       },
       {
        "name": "The Silver Spear",
        "img": "tunebooks/files/1YbYtvy2mhw-QLimnMUH-2MZdwguaW8He.webp",
        "kind": "reel · D",
-       "session": 182
+       "link": "https://thesession.org/tunes/182"
       }
      ]
     },
@@ -89,49 +89,49 @@ window.TUNEBOOKS = {
        "name": "Banish Misfortune",
        "img": "tunebooks/files/1cgkWOASJyN6OoiWsPd4VtS-6vkfRxcnE.webp",
        "kind": "jig · Dmix",
-       "session": 9
+       "link": "https://thesession.org/tunes/9"
       },
       {
        "name": "Cooley's",
        "img": "tunebooks/files/1pXTEzg5Z4tzyak43ZPZLPaVpn8sgsta4.webp",
        "kind": "reel · Em",
-       "session": 1
+       "link": "https://thesession.org/tunes/1"
       },
       {
        "name": "Drowsy Maggie",
        "img": "tunebooks/files/1auC8DfxyJVWsnqpV0YAxTmiIRcVoEAhA.webp",
        "kind": "reel · Em",
-       "session": 27
+       "link": "https://thesession.org/tunes/27"
       },
       {
        "name": "Return from Helsinki",
        "img": "tunebooks/files/17xqwapW15LU5iFYs2t37JL_vmwAbwoZR.webp",
        "kind": "slow reel · D",
-       "session": 11091
+       "link": "https://thesession.org/tunes/11091"
       },
       {
        "name": "Superfly",
        "img": "tunebooks/files/1zXJLNoyZ6Hy4x_za_kuzalf6KrA_XmEZ.webp",
        "kind": "reel · Bm",
-       "session": 9942
+       "link": "https://thesession.org/tunes/9942"
       },
       {
        "name": "The Blarney Pilgrim",
        "img": "tunebooks/files/1muML4cjPjj2SSJVr8XnQr5f6uNgHanAV.webp",
        "kind": "jig · Dmix",
-       "session": 5
+       "link": "https://thesession.org/tunes/5"
       },
       {
        "name": "The Mouse in the Kitchen",
        "img": "tunebooks/files/1sKDGtCvCHWA75hZSeemYNfc4SBOXV46I.webp",
        "kind": "jig · A",
-       "session": 6655
+       "link": "https://thesession.org/tunes/6655"
       },
       {
        "name": "Vankarin",
        "img": "tunebooks/files/1vuAR_IHHWPUWWn0UmYF3oIVV9hsk5kj_.webp",
        "kind": "slängpolska · Am",
-       "session": 7962,
+       "link": "https://thesession.org/tunes/7962",
        "audio": {
         "webm": "tunebooks/files/1jOo4ymr2mQcFItnTaED4wZ6T4IozLBDR.webm",
         "mp3": "tunebooks/files/1O5Eq0hvcOZAYFIkaFGWHmS5PgsIpp1_s.mp3"
@@ -144,7 +144,7 @@ window.TUNEBOOKS = {
     "name": "Vankarin",
     "img": "tunebooks/files/1LO3RdVr12wvq679KSyBdEuBbM7N1xKI3.webp",
     "kind": "slängpolska · Am",
-    "session": 7962,
+    "link": "https://thesession.org/tunes/7962",
     "audio": {
      "webm": "tunebooks/files/1P-90Mbm7JCYO0Ook8jtK2UN6f0uX9A8V.webm",
      "mp3": "tunebooks/files/1Cvmxq3SRsOKghkovwT4TDAFNUfAIa876.mp3"
@@ -158,6 +158,30 @@ window.TUNEBOOKS = {
     "src": "tunebooks/files/1kU3Q_S-d2H7GA-O4amkxZgX1DDTq0AQ4.pdf",
     "name": "The Dutch Session Tunebook"
    }
+  },
+  {
+   "id": "global-folk",
+   "name": {
+    "nl": "Global folk",
+    "en": "Global folk"
+   },
+   "levels": [
+    {
+     "name": "Collected tunes",
+     "tunes": [
+      {
+       "name": "Test2",
+       "img": "tunebooks/files/1iYvwfGHpC7xkNkoRCJl7j_sLwUcCJ5aB.webp",
+       "kind": "reel · Am",
+       "link": "https://thesession.org/tunes/7962"
+      },
+      {
+       "name": "testImage",
+       "img": "tunebooks/files/1LTK8g9XWuptRXqfr5-sWLivKnpOZAiFl.webp"
+      }
+     ]
+    }
+   ]
   }
  ]
 };

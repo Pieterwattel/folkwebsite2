@@ -199,6 +199,7 @@ const T = {
     lessAbout: 'MINDER INFO',
     soon: 'MEER TUNEBOOKS VOLGEN',
     listen: 'luister op thesession.org',
+    linkOn: 'bekijk op {host}',
     moreTunesHead: 'Meer tunes',
     downloadBook: 'DOWNLOAD {name}',
     toSession: 'NAAR THESESSION.ORG',
@@ -268,6 +269,7 @@ const T = {
     lessAbout: 'LESS INFO',
     soon: 'MORE TUNEBOOKS SOON',
     listen: 'listen on thesession.org',
+    linkOn: 'view on {host}',
     moreTunesHead: 'More tunes',
     downloadBook: 'DOWNLOAD {name}',
     toSession: 'GO TO THESESSION.ORG',
@@ -952,9 +954,13 @@ function openTune(grid, card, tune) {
     box.append(audio);
   }
   const links = el('div', 'links');
-  if (tune.session) {
-    const a = el('a', null, t('listen'));
-    a.href = 'https://thesession.org/tunes/' + tune.session;
+  // the "optional link" from the info sheet: any web address
+  const link = tune.link || (tune.session && 'https://thesession.org/tunes/' + tune.session);
+  let host = '';
+  try { host = link && /^https?:$/.test(new URL(link).protocol) ? new URL(link).hostname.replace(/^www\./, '') : ''; } catch (e) { host = ''; }
+  if (host) {
+    const a = el('a', null, host === 'thesession.org' ? t('listen') : t('linkOn', { host: host }));
+    a.href = link;
     a.target = '_blank'; a.rel = 'noopener noreferrer';
     links.append(a);
   }

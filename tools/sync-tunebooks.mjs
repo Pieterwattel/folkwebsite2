@@ -26,7 +26,8 @@
 // over the folder name: column A the field, column B what you fill in (column C and
 // further, and the first row "veld | waarde", are free for notes). A text file or
 // Google Doc called "info" with "field: value" lines also works. The fields:
-//   tune:          naam, soort, toonsoort, thesession (number or link), volgorde
+//   tune:          naam, soort, toonsoort, optional link (any web address; just a
+//                  number means that tune on thesession.org), volgorde
 //   level:         naam, toelichting (nl), note (en), volgorde
 //   tunebook:      naam (nl), name (en), volgorde
 //   month folder in Tune of the month: like a tune, plus tekst (nl) and text (en)
@@ -161,7 +162,9 @@ async function readInfos(folder, state, next) {
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
 
-const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || a.name.localeCompare(b.name, 'nl', { sensitivity: 'base' });
+// a tunebook's name is { nl, en }: sort those on the Dutch name
+const sortName = (x) => (typeof x.name === 'string' ? x.name : (x.name && x.name.nl) || '');
+const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || sortName(a).localeCompare(sortName(b), 'nl', { sensitivity: 'base' });
 
 const wanted = new Map();   // drive id -> { file, out }
 function want(file, kind) {
@@ -171,6 +174,15 @@ function want(file, kind) {
   return out;
 }
 
+// "optional link": any web address. Just a number means that tune on thesession.org,
+// and an address without https:// ("thesession.org/tunes/211") gets it added.
+function linkOf(v) {
+  v = (v || '').trim();
+  if (/^\d+$/.test(v)) return 'https://thesession.org/tunes/' + v;
+  if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v)) v = 'https://' + v;
+  return /^https?:\/\/[^\s"'<>]+$/i.test(v) ? v : '';
+}
+
 // One tune from its files (and the folder name, if it has its own folder).
 function tune(label, files, extra = {}) {
   const info = parse(label);
@@ -178,20 +190,20 @@ function tune(label, files, extra = {}) {
   if (name) info.name = name;
   const kind = [get(extra, 'soort', 'kind', 'type'), get(extra, 'toonsoort', 'key')].filter(Boolean).join(' · ');
   if (kind) info.kind = kind;
-  const ts = get(extra, 'thesession', 'the session', 'session', 'link').match(/(\d+)\D*$/);
-  if (ts) info.session = Number(ts[1]);
+  const link = linkOf(get(extra, 'optional link', 'link', 'thesession', 'the session', 'session'));
+  if (link) info.link = link;
   const order = get(extra, 'volgorde', 'order');
   if (/^\d+$/.test(order)) info.order = Number(order);
   for (const f of files) {       // kind or number may also be in a file name
     const p = parse(base(f.name));
     if (!info.kind && p.kind) info.kind = p.kind;
-    if (!info.session && p.session) info.session = p.session;
+    if (!info.link && !info.session && p.session) info.session = p.session;
   }
   const img = files.find((f) => IMAGE.test(f.name));
   if (!img) { console.warn('  no sheet music (image) for "' + label + '", skipped'); return null; }
   const t = { order: info.order, name: info.name, img: want(img, 'image') };
   if (info.kind) t.kind = info.kind;
-  if (info.session) t.session = info.session;
+  if (info.link || info.session) t.link = info.link || 'https://thesession.org/tunes/' + info.session;
   const audio = {};
   for (const f of files.filter((x) => AUDIO.test(x.name))) {
     const e = ext(f.name) === 'webm' || ext(f.name) === 'opus' ? 'webm' : 'mp3';
