@@ -876,8 +876,8 @@ function totmBlock(tune) {
   head.append(el('h3', null, tune.name));
   if (tune.kind) head.append(el('p', 'note', tune.kind));
   const p = el('p', 'totm-text');
-  const own = tune.text && tune.text[lang];   // from the "info" file in Drive: plain text
-  if (own) p.textContent = own;
+  const own = tune.text && tune.text[lang];   // from the "info" file in Drive: plain text, *word* is italic
+  if (own) p.innerHTML = esc(own).replace(/\*([^*]+)\*/g, '<i>$1</i>');
   else p.innerHTML = t('totmText', { name: esc(tune.name) });     // our own text, with <b>
   const sheet = el('button', 'totm-sheet');
   sheet.type = 'button';

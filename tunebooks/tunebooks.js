@@ -148,8 +148,8 @@ window.TUNEBOOKS = {
      "mp3": "tunebooks/files/1JhoNpyXDHvaunNHMGhNGYFyg5nzOV66o.m4a"
     },
     "text": {
-     "nl": "Deze maand leren we samen Vankarin, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie. We merken achteraf dat Vankarin best een lastige keuze is voor de tune van de maand. Volgende maand gaan we voor een toegankelijkere tune.",
-     "en": "This month we learn Vankarin together, a Swedish slängpolska. Listen to it a few times, play along with the recording, and we will play it at the next session. We have realised that Vankarin is quite a difficult choice for the tune of the month. Next month we will go for a more accessible tune."
+     "nl": "Deze maand leren we samen Vankarin, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie. *We merken achteraf dat Vankarin best een lastige keuze is voor de tune van de maand. Volgende maand gaan we voor een toegankelijkere tune.*",
+     "en": "This month we learn Vankarin together, a Swedish slängpolska. Listen to it a few times, play along with the recording, and we will play it at the next session. *We have realised that Vankarin is quite a difficult choice for the tune of the month. Next month we will go for a more accessible tune.*"
     }
    },
    "pdf": {

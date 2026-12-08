@@ -31,7 +31,8 @@
 //                  number means that tune on thesession.org), volgorde
 //   level:         naam, toelichting (nl), note (en), volgorde
 //   tunebook:      naam (nl), name (en), volgorde
-//   month folder in Tune of the month: like a tune, plus tekst (nl) and text (en)
+//   month folder in Tune of the month: like a tune, plus tekst (nl) and text (en);
+//                  in those, *between asterisks* is shown in italics
 
 import fs from 'node:fs';
 import path from 'node:path';
