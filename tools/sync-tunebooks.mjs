@@ -13,7 +13,8 @@
 //     Ierse sessie | Irish session/        a tunebook (a tab on the site); "nl | en" is optional
 //       Level I - always all played/       a level; the text after " - " is the note next to it
 //         Inisheer - waltz G - 211/        a tune: name - kind and key - number on thesession.org
-//           Inisheer.png, inisheer.mp3     sheet music (image) and optionally a recording
+//           Inisheer.png, inisheer.mp3     sheet music (image) and optionally a recording;
+//                                          with several, the newest one is used
 //         Kesh - jig G - 55.png            a tune can also be loose files with the same name
 //       Tune of the month/December/        the tune of the month, at the top of that tunebook: a
 //                                          folder per month (like a tune folder), only the
@@ -166,6 +167,10 @@ const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const sortName = (x) => (typeof x.name === 'string' ? x.name : (x.name && x.name.nl) || '');
 const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || sortName(a).localeCompare(sortName(b), 'nl', { sensitivity: 'base' });
 
+// The most recently changed file of a list (several sheet music images or recordings
+// in one tune: the newest wins, so adding a new one is enough).
+const newest = (list) => list.slice().sort((a, b) => String(b.modified || '').localeCompare(String(a.modified || '')))[0];
+
 const wanted = new Map();   // drive id -> { file, out }
 function want(file, kind) {
   const e = kind === 'image' && ext(file.name) !== 'webp' && ext(file.name) !== 'gif' ? 'webp' : ext(file.name);
@@ -199,13 +204,16 @@ function tune(label, files, extra = {}) {
     if (!info.kind && p.kind) info.kind = p.kind;
     if (!info.link && !info.session && p.session) info.session = p.session;
   }
-  const img = files.find((f) => IMAGE.test(f.name));
+  const img = newest(files.filter((f) => IMAGE.test(f.name)));
   if (!img) { console.warn('  no sheet music (image) for "' + label + '", skipped'); return null; }
   const t = { order: info.order, name: info.name, img: want(img, 'image') };
   if (info.kind) t.kind = info.kind;
   if (info.link || info.session) t.link = info.link || 'https://thesession.org/tunes/' + info.session;
+  // Several recordings: the newest one is played. Files with the same name
+  // (vankarin.webm + vankarin.mp3) are one recording in two formats.
+  const rec = newest(files.filter((x) => AUDIO.test(x.name)));
   const audio = {};
-  for (const f of files.filter((x) => AUDIO.test(x.name))) {
+  for (const f of files.filter((x) => AUDIO.test(x.name) && rec && base(x.name).toLowerCase() === base(rec.name).toLowerCase())) {
     const e = ext(f.name) === 'webm' || ext(f.name) === 'opus' ? 'webm' : 'mp3';
     if (!audio[e]) audio[e] = want(f, 'audio');
   }
