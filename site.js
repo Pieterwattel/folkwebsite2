@@ -306,7 +306,7 @@ const T = {
 const MAILA = '<a href="mailto:' + MAIL + '">' + MAIL + '</a>';
 const EN = {
   navHome: 'Home', navSessions: 'Sessions', navWorkshops: 'Workshops', navTeachers: 'Teachers', navTunes: 'Tunes', navAbout: 'About us',
-  heroTitle: 'Come and join our folk sessions! Everyone is welcome, also to just drop by and watch.',
+  heroTitle: 'Come and join a folk session!',
   heroLead: 'Come and make music together! We play tunes together, from beginner to advanced, and with the tunebook you can practise at home.',
   heroSessions: 'See sessions', heroWhat: 'What is a session?',
   whatText: "At a session we play <strong>tunes</strong> together: melodies that several people know. Basically we try to play by ear and from memory, using sheet music as little as we can. Someone starts a tune and the others join in; usually a tune is played 3 times through, and then the next one starts. Don't know a tune? Play the note of the key it is in, or try to figure it out by playing quietly. All levels are welcome, and you can also just come to watch and listen. With the <a href=\"#tunes\">tunebook</a> you can practise at home.",
