@@ -129,7 +129,7 @@ window.TUNEBOOKS = {
       },
       {
        "name": "Vankarin",
-       "img": "tunebooks/files/1vuAR_IHHWPUWWn0UmYF3oIVV9hsk5kj_.webp",
+       "img": "tunebooks/files/1kAgDFzKD6WxWheFHE5SBJOheuW9N6mzD.webp",
        "kind": "slängpolska · Am",
        "link": "https://thesession.org/tunes/7962",
        "audio": {
@@ -142,7 +142,7 @@ window.TUNEBOOKS = {
    ],
    "totm": {
     "name": "Vankarin",
-    "img": "tunebooks/files/1LO3RdVr12wvq679KSyBdEuBbM7N1xKI3.webp",
+    "img": "tunebooks/files/1AUpqsenVA6Mh-OtMjZ5uEok0bpSNQHJ2.webp",
     "kind": "slängpolska · Am",
     "link": "https://thesession.org/tunes/7962",
     "audio": {
@@ -158,30 +158,6 @@ window.TUNEBOOKS = {
     "src": "tunebooks/files/1kU3Q_S-d2H7GA-O4amkxZgX1DDTq0AQ4.pdf",
     "name": "The Dutch Session Tunebook"
    }
-  },
-  {
-   "id": "test-tunebook",
-   "name": {
-    "nl": "Test tunebook",
-    "en": "Test tunebook"
-   },
-   "levels": [
-    {
-     "name": "Collected tunes",
-     "tunes": [
-      {
-       "name": "Test2",
-       "img": "tunebooks/files/1iYvwfGHpC7xkNkoRCJl7j_sLwUcCJ5aB.webp",
-       "kind": "reel · Am",
-       "link": "https://thesession.org/tunes/7962"
-      },
-      {
-       "name": "testImage",
-       "img": "tunebooks/files/1LTK8g9XWuptRXqfr5-sWLivKnpOZAiFl.webp"
-      }
-     ]
-    }
-   ]
   }
  ]
 };
