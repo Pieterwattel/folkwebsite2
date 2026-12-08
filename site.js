@@ -319,7 +319,7 @@ const EN = {
   teachersLead: 'The people who play at our sessions also give lessons and workshops. Read who they are and get in touch with them directly.',
   about1: "Hi! We're Pieter and Boet. Folk music is a very social and welcoming way to make music together, and it has brought us a lot of joy. We'd love to share that with the people around us.",
   about2: "We're both active in folk music in the Netherlands. We often play together and in several bands, and perform all over the country. Pieter (guitar) plays in Odevare and studied at the Utrecht Conservatory. Boet plays bouzouki and accordion in Celtic Constellation. We also have experience teaching. But we're looking for another, more playful way to share the music: finding things out together, and a session is the perfect setting for that.",
-  about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Come and play with us!",
+  about3: "For now it's the two of us, but we'd love to see it grow: more sessions, in more places, and more people discovering this music. Sound good? Send us a message!",
   photoAlt: 'Boet (accordion) and Pieter (guitar) playing on a stage',
   playVideo: 'Play the video of the session', soundOn: 'Sound on',
   groupAlt: 'A full folk session: musicians with fiddle, accordion, guitar, bodhrán and harp around tables',
