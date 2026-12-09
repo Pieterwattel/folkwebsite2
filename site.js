@@ -1256,7 +1256,7 @@ loadData();
    is its first frame). It loads in the background after the page and starts
    by itself, without sound, once enough is in to play it through. A button in
    the corner turns the sound on and off; a click anywhere on the playing video
-   also turns it on. It can't be paused: while it plays there is no pause sign. Once it has ended, the grey
+   does the same. It can't be paused: while it plays there is no pause sign. Once it has ended, the grey
    play sign on the photo starts it again.
    With "reduce motion" or data saver on, the video isn't loaded at all: just
    the photo. If the browser won't start it by itself, the photo stays too.
@@ -1320,10 +1320,10 @@ loadData();
     box.classList.toggle('unmuted', !m);
   };
   play.addEventListener('click', toggle);
-  // a click anywhere on the playing video turns the sound on (only on: off is the button)
+  // a click anywhere on the playing video turns the sound on or off, like the button
   video.addEventListener('click', () => {
     if (video.paused) toggle();
-    else if (video.muted) setMuted(false);
+    else setMuted(!video.muted);
   });
   sound.addEventListener('click', () => setMuted(!video.muted));
   // the M key does the same (not while typing in a field, and only on the home page)
