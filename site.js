@@ -1255,8 +1255,8 @@ loadData();
    The video on the home page photo (The Kesh, played at a session; the photo
    is its first frame). It loads in the background after the page and starts
    by itself, without sound, once enough is in to play it through. A button in
-   the corner turns the sound on. It can't be paused: while it plays there is
-   no pause sign, and a click on it does nothing. Once it has ended, the grey
+   the corner turns the sound on and off; a click anywhere on the playing video
+   also turns it on. It can't be paused: while it plays there is no pause sign. Once it has ended, the grey
    play sign on the photo starts it again.
    With "reduce motion" or data saver on, the video isn't loaded at all: just
    the photo. If the browser won't start it by itself, the photo stays too.
@@ -1314,12 +1314,18 @@ loadData();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && !video.hidden && video.paused && !userPaused && !currentPage) video.play().catch(() => {});
   });
+  const setMuted = (m) => {
+    video.muted = m;
+    sound.setAttribute('aria-pressed', String(!m));
+    box.classList.toggle('unmuted', !m);
+  };
   play.addEventListener('click', toggle);
-  video.addEventListener('click', toggle);
-  sound.addEventListener('click', () => {
-    video.muted = !video.muted;
-    sound.setAttribute('aria-pressed', String(!video.muted));
+  // a click anywhere on the playing video turns the sound on (only on: off is the button)
+  video.addEventListener('click', () => {
+    if (video.paused) toggle();
+    else if (video.muted) setMuted(false);
   });
+  sound.addEventListener('click', () => setMuted(!video.muted));
   // the M key does the same (not while typing in a field, and only on the home page)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'm' && e.key !== 'M') return;
