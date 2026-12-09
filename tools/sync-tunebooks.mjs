@@ -16,9 +16,10 @@
 //           Inisheer.png, inisheer.mp3     sheet music (image) and optionally a recording;
 //                                          with several, the newest one is used
 //         Kesh - jig G - 55.png            a tune can also be loose files with the same name
-//       Tune of the month/December/        the tune of the month, at the top of that tunebook: a
+//       Tune of the month/26/12/           the tune of the month, at the top of that tunebook: a
 //                                          folder per month (like a tune folder), only the
-//                                          current month's is shown ("January 2027" also works)
+//                                          current month's is shown: year/month, "27/01"
+//                                          ("December" or "January 2027" also work)
 //       some tunebook.pdf                  a PDF directly in a tunebook: download button
 //   A number at the start ("1 Inisheer", "2. Kesh") sets the order and is not shown;
 //   otherwise the order is alphabetical. Empty tunebooks are not shown.
@@ -239,12 +240,17 @@ function tunes(folder) {
   return list.filter(Boolean).sort(byOrder);
 }
 
-// Month folders in "Tune of the month" ("December", "januari 2027"): only the one
-// for this month (in Utrecht) is shown.
+// Month folders in "Tune of the month" ("26/12", "27/01"; "December" or "januari 2027"
+// also work): only the one for this month (in Utrecht) is shown.
 const MONTH_NAMES = [['januari', 'january', 'jan'], ['februari', 'february', 'feb'], ['maart', 'march', 'mar', 'mrt'],
   ['april', 'apr'], ['mei', 'may'], ['juni', 'june', 'jun'], ['juli', 'july', 'jul'], ['augustus', 'august', 'aug'],
   ['september', 'sep', 'sept'], ['oktober', 'october', 'okt', 'oct'], ['november', 'nov'], ['december', 'dec']];
 function monthOf(name) {
+  // "26/12", "27/01 Crested Hens", "2027-01": year, then month (the way to name them)
+  const ym = name.match(/^\s*(\d{2}|\d{4})\s*[/\-.]\s*(\d{1,2})(?!\d)/);
+  if (ym && Number(ym[2]) >= 1 && Number(ym[2]) <= 12) {
+    return { m: Number(ym[2]) - 1, y: ym[1].length === 2 ? 2000 + Number(ym[1]) : Number(ym[1]) };
+  }
   for (const w of name.toLowerCase().match(/[a-z]+/g) || []) {
     const m = MONTH_NAMES.findIndex((x) => x.includes(w));
     if (m >= 0) { const y = name.match(/\b(20\d\d)\b/); return { m, y: y ? Number(y[1]) : null }; }
