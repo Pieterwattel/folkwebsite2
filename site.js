@@ -305,6 +305,7 @@ const T = {
 // English versions of the texts in index.html (data-i18n). HTML is allowed.
 const MAILA = '<a href="mailto:' + MAIL + '">' + MAIL + '</a>';
 const EN = {
+  themeLabel: 'Dark mode', themeFoot: 'Dark',
   navHome: 'Home', navSessions: 'Sessions', navWorkshops: 'Workshops', navTeachers: 'Teachers', navTunes: 'Tunes', navAbout: 'About us',
   heroTitle: 'Come and join a folk session! Everyone is welcome, also to just drop by and watch.',
   heroLead: 'Come and make music together! We play tunes together, from beginner to advanced, and with the tunebook you can practise at home.',
@@ -371,6 +372,30 @@ $('lang').addEventListener('click', () => {
   try { localStorage.setItem('folkLang', lang); } catch (e) {}
   applyLanguage();
 });
+
+// dark mode switch (menu bar and footer). The <head> already set data-theme;
+// a click saves the choice, without one the page follows the device setting.
+const themeSwitches = document.querySelectorAll('.theme-switch');
+function showTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeSwitches.forEach((b) => b.setAttribute('aria-checked', dark ? 'true' : 'false'));
+}
+themeSwitches.forEach((b) => b.addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('folkTheme', t); } catch (e) {}
+  showTheme();
+}));
+try {
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('folkTheme'); } catch (err) {}
+    if (saved) return;
+    document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+    showTheme();
+  });
+} catch (e) {}
+showTheme();
 
 /* ============================================================
    3. Views
