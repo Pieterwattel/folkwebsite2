@@ -351,6 +351,12 @@ label.row .row-main { flex: 1; }
 }
 .choice label:has(input:checked) { background: var(--yellow); }
 .choice input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; }
+/* The form only shows once something is ticked in the list (.open). In the sessions form
+   the name and the rest come after "been here before?" is answered (.fields); site.js
+   sets both. After signing up (.done) only the message stays, until the next change. */
+.signup:not(.open) .panel { display: none; }
+.signup:not(.fields) .step2 { display: none; }
+.signup.done .f-end { display: flex; }
 .signup:not(.is-new) .only-new { display: none; }
 .signup.is-new .only-old { display: none; }
 .keep-row .row-main > span { display: block; }

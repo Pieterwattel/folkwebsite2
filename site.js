@@ -575,6 +575,9 @@ function workshopParts(ws) {
 
 function fillList(box, items, kind, mode) {
   box.textContent = '';
+  // the list was emptied to be rebuilt (so nothing is ticked any more): let the form below catch up
+  const form = box.closest('form');
+  if (form) form.dispatchEvent(new Event('listchange'));
   if (state === 'loading' && !items.length) { box.append(el('p', 'empty', t('loading'))); return; }
   if (state === 'error') { box.append(el('p', 'empty', t('loadError'))); return; }
   if (state === 'maintenance') { box.append(el('p', 'empty', t('maintenance'))); return; }
@@ -1072,12 +1075,35 @@ function setupForm(form, kind) {
   const msg = form.querySelector('.msg');
   const submit = form.querySelector('[type=submit]');
   const show = (cls, text) => { msg.className = 'msg ' + cls; msg.textContent = text; };
+  // What the form shows: nothing until something in the list is ticked, then (sessions)
+  // the "been here before?" question, and the rest once that is answered.
+  // "Keep me posted" on its own skips the question: the fields come straight away.
+  const update = () => {
+    const picked = !!form.querySelector('[name=pick]:checked');
+    const posted = kind === 'session' && form.updates.checked;
+    const ret = form.querySelector('[name=returning]:checked');
+    form.classList.toggle('open', picked || posted || form.classList.contains('done'));
+    form.classList.toggle('fields', kind === 'workshop' || !!ret || (posted && !picked));
+    // newcomers, and people who want to be kept posted, give their details
+    if (kind === 'session') form.classList.toggle('is-new', (ret || {}).value === 'no' || posted);
+  };
+  form.addEventListener('change', () => {
+    if (form.classList.contains('done')) { form.classList.remove('done'); show('', ''); }   // a new choice: the old thank-you goes
+    update();
+  });
+  form.addEventListener('listchange', update);
   if (kind === 'session') {
-    form.addEventListener('change', () => {
-      // newcomers, and people who want to be kept posted, give their details
-      form.classList.toggle('is-new', (form.querySelector('[name=returning]:checked') || {}).value === 'no' || form.updates.checked);
+    // A second click on the chosen answer unticks it again (and hides the rest).
+    form.querySelectorAll('[name=returning]').forEach((r) => {
+      let was = false;
+      r.addEventListener('pointerdown', () => { was = r.checked; });
+      r.closest('label').addEventListener('pointerdown', () => { was = r.checked; });
+      r.addEventListener('click', () => {
+        if (was) { r.checked = false; was = false; form.dispatchEvent(new Event('change')); }
+      });
     });
   }
+  update();
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     show('', '');
@@ -1121,7 +1147,8 @@ function setupForm(form, kind) {
       show('ok', t(ids.length ? 'thanks' : 'thanksPosted') + (res.full && res.full.length ? t('alreadyFull', { list: res.full.join('; ') }) : ''));
       showSignedUp(msg, ids, kind, res.full || [], !!v('email'));
       form.reset();
-      form.classList.remove('is-new');
+      form.classList.add('done');   // keep the thank-you in view
+      update();
       if (!DEMO) { sessionStorage.removeItem(CACHE_KEY); loadData(); }
     } catch (err) {
       show('err', t(err instanceof TypeError ? 'errNetwork' : 'errGeneric'));

@@ -60,7 +60,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png?v=2">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="site.css?v=76">
+<link rel="stylesheet" href="site.css?v=79">
 </head>
 <body class="is-home">
 
@@ -150,16 +150,16 @@
               <label><input type="radio" name="returning" value="no"> <span data-i18n="newHere">Nee, ik ben nieuw</span></label>
             </div>
           </fieldset>
-          <label class="field"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
-          <label class="field"><span data-i18n="fEmailS">E-mail <span class="only-new">*</span><small class="only-old">(optioneel, voor een bevestigingsmail)</small></span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
+          <label class="field step2"><span data-i18n="fName">Naam *</span><input name="name" autocomplete="name" maxlength="100"></label>
+          <label class="field step2"><span data-i18n="fEmailS">E-mail <span class="only-new">*</span><small class="only-old">(optioneel, voor een bevestigingsmail)</small></span><input name="email" type="email" autocomplete="email" maxlength="200"></label>
         </div>
-        <div class="f-row f-new only-new">
+        <div class="f-row f-new only-new step2">
           <label class="field"><span data-i18n="fInstrument">Instrument *</span><input name="instrument" maxlength="200"></label>
           <label class="field f-wide2"><span data-i18n="fExperience">Hoe lang speel je al?</span><input name="experience" maxlength="200"></label>
           <label class="field f-wide"><span data-i18n="fNote">Opmerking</span><textarea name="note" rows="2" maxlength="500"></textarea></label>
         </div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="f-end">
+        <div class="f-end step2">
           <button class="submit" type="submit" data-i18n="signMeUp">SCHRIJF ME IN</button>
           <div class="end-text">
             <div class="msg" role="status"></div>
@@ -275,6 +275,6 @@
 </footer>
 
 <script src="tunebooks/tunebooks.js"></script>
-<script src="site.js?v=104"></script>
+<script src="site.js?v=106"></script>
 </body>
 </html>
