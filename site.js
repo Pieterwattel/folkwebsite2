@@ -856,8 +856,19 @@ function renderBook() {
     sec.append(band, body);
     box.append(sec);
   }
+  // the earlier tunes of the month: a wide third button under the other two
   const prev = monthTunes(book).prev;
-  if (prev.length) box.append(prevTotmBlock(book, prev, box.lastElementChild && !box.lastElementChild.classList.contains('grey')));
+  if (prev.length) {
+    const last = box.lastElementChild;
+    if (book.pdf) last.querySelector('.sec-body').append(...prevTotm(book, prev));
+    else {
+      const sec = el('div', 'level' + (last && !last.classList.contains('grey') ? ' grey' : ''));
+      const body = el('div', 'sec-body');
+      body.append(...prevTotm(book, prev));
+      sec.append(body);
+      box.append(sec);
+    }
+  }
 }
 
 // The tunes of the month of a tunebook (from Drive, each with its month "2027-01").
@@ -894,11 +905,10 @@ function withLevel(book, totm) {
 function tuneOfMonth(book) { return book ? withLevel(book, monthTunes(book).cur) : null; }
 const monthLabel = (ym) => T[lang].months[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
 
-// At the bottom of the tunebook: the earlier tunes of the month, folded away.
-function prevTotmBlock(book, prev, grey) {
-  const sec = el('div', 'level prev-totm' + (grey ? ' grey' : ''));
-  const body = el('div', 'sec-body');
-  const btn = el('button', 'row-more');
+// At the bottom of the tunebook: the earlier tunes of the month, folded away
+// behind a wide button with a yellow border. Returns the button and the grid.
+function prevTotm(book, prev) {
+  const btn = el('button', 'btn btn-wide btn-prev-totm');
   btn.type = 'button';
   btn.setAttribute('aria-expanded', 'false');
   btn.append(el('span', 'arrow'), el('span', 'more-text', t('prevTotmShow')));
@@ -926,9 +936,7 @@ function prevTotmBlock(book, prev, grey) {
     grid.hidden = !open;
     btn.querySelector('.more-text').textContent = t(open ? 'prevTotmHide' : 'prevTotmShow');
   });
-  body.append(btn, grid);
-  sec.append(body);
-  return sec;
+  return [btn, grid];
 }
 
 // The yellow block at the top of the tunebook: title and text, the sheet
