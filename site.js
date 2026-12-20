@@ -870,6 +870,7 @@ function monthTunes(book) {
   const list = book.totms || (book.totm ? [book.totm] : []);
   if (!list.length) return { cur: null, prev: [] };
   if (!list[0].month) return { cur: list[0], prev: [] };   // one tune without a month: always shown
+  if (state === 'loading') return { cur: null, prev: [] };   // wait for the sessions, so it never flips
   const now = new Date();
   const cal = ymOf(now);
   const today = cal + '-' + String(now.getDate()).padStart(2, '0');
