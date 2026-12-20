@@ -17,9 +17,11 @@
 //                                          with several, the newest one is used
 //         Kesh - jig G - 55.png            a tune can also be loose files with the same name
 //       Tune of the month/26/12/           the tune of the month, at the top of that tunebook: a
-//                                          folder per month (like a tune folder), only the
-//                                          current month's is shown: year/month, "27/01"
-//                                          ("December" or "January 2027" also work)
+//                                          folder per month (like a tune folder): year/month,
+//                                          "27/01" ("December" or "January 2027" also work).
+//                                          All months go to the site; site.js picks the one to
+//                                          show (that of the next session of this tunebook)
+//                                          and lists the earlier ones under "previous".
 //       some tunebook.pdf                  a PDF directly in a tunebook: download button
 //   A number at the start ("1 Inisheer", "2. Kesh") sets the order and is not shown;
 //   otherwise the order is alphabetical. Empty tunebooks are not shown.
@@ -241,7 +243,8 @@ function tunes(folder) {
 }
 
 // Month folders in "Tune of the month" ("26/12", "27/01"; "December" or "januari 2027"
-// also work): only the one for this month (in Utrecht) is shown.
+// also work). A month without a year is the nearest one: in December, "January" is
+// next month and "November" last month (the time in Utrecht).
 const MONTH_NAMES = [['januari', 'january', 'jan'], ['februari', 'february', 'feb'], ['maart', 'march', 'mar', 'mrt'],
   ['april', 'apr'], ['mei', 'may'], ['juni', 'june', 'jun'], ['juli', 'july', 'jul'], ['augustus', 'august', 'aug'],
   ['september', 'sep', 'sept'], ['oktober', 'october', 'okt', 'oct'], ['november', 'nov'], ['december', 'dec']];
@@ -258,26 +261,36 @@ function monthOf(name) {
   return null;
 }
 function nowInUtrecht() {
-  // TUNE_MONTH=2027-01 pretends it is that month (to check next month's tune)
+  // TUNE_MONTH=2027-01 pretends it is that month (for months named without a year)
   const [y, m] = (process.env.TUNE_MONTH || new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' })).split('-').map(Number);
   return { y, m: m - 1 };
 }
 
-// The tune of the month: this month's folder works like a tune folder (sheet
-// music, recording, info). Without month folders: the first tune folder in it.
-function tuneOfMonth(sub) {
-  let files, info;
+function yearOf(mo) {
+  if (mo.y) return mo.y;
+  const now = nowInUtrecht();
+  const diff = ((mo.m - now.m) % 12 + 12) % 12;   // months ahead, 0..11
+  return diff <= 6 ? now.y + (now.m + diff > 11 ? 1 : 0) : now.y - (now.m - (12 - diff) < 0 ? 1 : 0);
+}
+
+// The tunes of the month, oldest first, each with its month ("2027-01"). Each month
+// folder works like a tune folder (sheet music, recording, info). Without month
+// folders: the first tune folder in it, without a month (always shown).
+function tunesOfMonth(sub) {
   const months = sub.folders.filter((f) => monthOf(f.name));
   if (months.length) {
-    const now = nowInUtrecht();
-    const cur = months.find((f) => { const mo = monthOf(f.name); return mo.m === now.m && (!mo.y || mo.y === now.y); });
-    if (!cur) { console.warn('  no tune of the month for this month'); return null; }
-    files = cur.files; info = infoOf(cur);
-  } else {
-    const first = sub.folders.filter((f) => f.files.some((x) => IMAGE.test(x.name))).sort((a, b) => byOrder(parse(a.name), parse(b.name)))[0];
-    if (!first) return null;
-    files = first.files; info = infoOf(first);
+    return months.map((f) => {
+      const mo = monthOf(f.name);
+      const t = monthTune(f.files, infoOf(f));
+      if (t) t.month = yearOf(mo) + '-' + String(mo.m + 1).padStart(2, '0');
+      return t;
+    }).filter(Boolean).sort((a, b) => a.month.localeCompare(b.month));
   }
+  const first = sub.folders.filter((f) => f.files.some((x) => IMAGE.test(x.name))).sort((a, b) => byOrder(parse(a.name), parse(b.name)))[0];
+  const t = first && monthTune(first.files, infoOf(first));
+  return t ? [t] : [];
+}
+function monthTune(files, info) {
   const img = files.find((f) => IMAGE.test(f.name));
   if (!img) return null;
   const name = get(info, 'naam', 'name') || parse(base(img.name)).name;
@@ -298,8 +311,8 @@ function book(folder) {
   const b = { order: p.order, id: slug(name.en), name, levels: [] };
   for (const sub of folder.folders) {
     if (TOTM.test(sub.name.trim())) {
-      const t = tuneOfMonth(sub);
-      if (t) b.totm = t;
+      const list = tunesOfMonth(sub);
+      if (list.length) b.totms = list;
       continue;
     }
     const li = infoOf(sub);
@@ -353,7 +366,7 @@ async function main() {
   const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {};
   const next = {};
   await readInfos(tree, state, next);
-  const books = tree.folders.map(book).filter((b) => b.levels.length || b.totm).sort(byOrder);
+  const books = tree.folders.map(book).filter((b) => b.levels.length || b.totms).sort(byOrder);
   let fetched = 0;
   for (const [id, { file, out, kind }] of wanted) {
     const abs = path.join(ROOT, out);

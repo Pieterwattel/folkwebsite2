@@ -201,6 +201,7 @@ const T = {
     listen: 'luister op thesession.org',
     linkOn: 'bekijk op {host}',
     moreTunesHead: 'Meer tunes',
+    prevTotmShow: 'EERDERE TUNES VAN DE MAAND', prevTotmHide: 'EERDERE TUNES VAN DE MAAND VERBERGEN',
     downloadBook: 'DOWNLOAD {name}',
     toSession: 'NAAR THESESSION.ORG',
     sheet: 'bladmuziek openen',
@@ -271,6 +272,7 @@ const T = {
     listen: 'listen on thesession.org',
     linkOn: 'view on {host}',
     moreTunesHead: 'More tunes',
+    prevTotmShow: 'PREVIOUS TUNES OF THE MONTH', prevTotmHide: 'HIDE PREVIOUS TUNES OF THE MONTH',
     downloadBook: 'DOWNLOAD {name}',
     toSession: 'GO TO THESESSION.ORG',
     sheet: 'open the sheet music',
@@ -854,18 +856,78 @@ function renderBook() {
     sec.append(band, body);
     box.append(sec);
   }
+  const prev = monthTunes(book).prev;
+  if (prev.length) box.append(prevTotmBlock(book, prev, box.lastElementChild && !box.lastElementChild.classList.contains('grey')));
 }
 
-// The tune of the month of a tunebook: the same tune in a level when it is
-// there too (so its card is marked), otherwise its own.
-function tuneOfMonth(book) {
-  if (!book || !book.totm) return null;
-  const name = book.totm.name.toLowerCase();
+// The tunes of the month of a tunebook (from Drive, each with its month "2027-01").
+// Shown is the one for the month of the next session of this tunebook: after the
+// last session of a month, next month's tune comes up, so people can prepare.
+// Earlier months go in the foldout at the bottom; later ones stay hidden.
+const ymOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+function monthTunes(book) {
+  if (!book) return { cur: null, prev: [] };
+  const list = book.totms || (book.totm ? [book.totm] : []);
+  if (!list.length) return { cur: null, prev: [] };
+  if (!list[0].month) return { cur: list[0], prev: [] };   // one tune without a month: always shown
+  const now = new Date();
+  const cal = ymOf(now);
+  const today = cal + '-' + String(now.getDate()).padStart(2, '0');
+  const kinds = KINDS.filter((k) => book.id === k.book || book.id.startsWith(k.book + '-'));
+  const next = (data.events || []).filter((ev) => ev.date >= today && kinds.includes(kindOf(ev))).map((ev) => ev.date).sort()[0];
+  const target = next && next.slice(0, 7) > cal ? next.slice(0, 7) : cal;
+  const cur = list.filter((x) => x.month >= cal && x.month <= target).pop() || null;
+  const prev = list.filter((x) => x.month < (cur ? cur.month : cal)).reverse();
+  return { cur: cur, prev: prev };
+}
+// A tune of the month that is also in a level: use that one (so its card is marked).
+function withLevel(book, totm) {
+  if (!totm) return null;
+  const name = totm.name.toLowerCase();
   for (const lv of book.levels) {
     const tune = lv.tunes.find((x) => x.name.toLowerCase() === name);
-    if (tune) return Object.assign({}, book.totm, tune, { audio: tune.audio || book.totm.audio });
+    if (tune) return Object.assign({}, totm, tune, { audio: tune.audio || totm.audio });
   }
-  return book.totm;
+  return totm;
+}
+function tuneOfMonth(book) { return book ? withLevel(book, monthTunes(book).cur) : null; }
+const monthLabel = (ym) => T[lang].months[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+
+// At the bottom of the tunebook: the earlier tunes of the month, folded away.
+function prevTotmBlock(book, prev, grey) {
+  const sec = el('div', 'level prev-totm' + (grey ? ' grey' : ''));
+  const body = el('div', 'sec-body');
+  const btn = el('button', 'row-more');
+  btn.type = 'button';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.append(el('span', 'arrow'), el('span', 'more-text', t('prevTotmShow')));
+  const grid = el('div', 'tune-grid');
+  grid.hidden = true;
+  prev.forEach((x) => {
+    const tune = withLevel(book, x);
+    const card = el('button', 'tune-card');
+    card.type = 'button';
+    card.setAttribute('aria-expanded', 'false');
+    const img = el('img', 'sheet');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = tune.img;
+    img.alt = '';
+    const name = el('span', 'tune-name', tune.name);
+    if (tune.audio) name.append(el('span', 'has-audio'));
+    card.append(el('span', 'totm-month', monthLabel(x.month)), img, name);
+    card.addEventListener('click', () => openTune(grid, card, tune));
+    grid.append(card);
+  });
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    grid.hidden = !open;
+    btn.querySelector('.more-text').textContent = t(open ? 'prevTotmHide' : 'prevTotmShow');
+  });
+  body.append(btn, grid);
+  sec.append(body);
+  return sec;
 }
 
 // The yellow block at the top of the tunebook: title and text, the sheet
