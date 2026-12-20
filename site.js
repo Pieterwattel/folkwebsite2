@@ -487,6 +487,7 @@ window.addEventListener('popstate', showView);
 let data = { events: [], workshops: [] };
 let state = 'loading';    // loading | ok | error | maintenance
 const CACHE_KEY = 'folkData2';
+const DATES_KEY = 'folkDates';
 
 // The lists say "Laden…" until the sheet has answered, so you never see
 // (and tick) sessions that are out of date. The last answer is only used
@@ -508,6 +509,8 @@ async function loadData() {
     data = { events: json.events || [], workshops: json.workshops || [] };
     state = 'ok';
     try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data })); } catch (e) {}
+    // just the dates and kinds, kept between visits, so the tune of the month shows at once next time
+    try { localStorage.setItem(DATES_KEY, JSON.stringify(data.events.map((ev) => ({ date: ev.date, type: ev.type })))); } catch (e) {}
   } catch (err) {
     let c = null;
     try { c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
@@ -809,8 +812,10 @@ function renderBook() {
   box.textContent = '';
   if (!book) return;
   const totm = tuneOfMonth(book);
-  const hasTotm = !!totm;
-  if (hasTotm) box.append(totmBlock(totm));
+  const waiting = !totm && monthTunes(book).wait;   // still waiting for the session dates
+  const hasTotm = !!totm || waiting;
+  if (totm) box.append(totmBlock(totm));
+  else if (waiting) box.append(totmLoading());
   book.levels.forEach((lv, i) => {
     const sec = el('div', 'level' + ((i + (hasTotm ? 0 : 1)) % 2 ? ' grey' : ''));
     const band = el('div', 'band');
@@ -881,12 +886,18 @@ function monthTunes(book) {
   const list = book.totms || (book.totm ? [book.totm] : []);
   if (!list.length) return { cur: null, prev: [] };
   if (!list[0].month) return { cur: list[0], prev: [] };   // one tune without a month: always shown
-  if (state === 'loading') return { cur: null, prev: [] };   // wait for the sessions, so it never flips
+  // While the sheet loads, use the session dates from the last visit; on a first visit, wait,
+  // so it never flips from one month's tune to the next.
+  let events = data.events || [];
+  if (state === 'loading') {
+    try { events = JSON.parse(localStorage.getItem(DATES_KEY) || 'null'); } catch (e) { events = null; }
+    if (!events) return { cur: null, prev: [], wait: true };
+  }
   const now = new Date();
   const cal = ymOf(now);
   const today = cal + '-' + String(now.getDate()).padStart(2, '0');
   const kinds = KINDS.filter((k) => book.id === k.book || book.id.startsWith(k.book + '-'));
-  const next = (data.events || []).filter((ev) => ev.date >= today && kinds.includes(kindOf(ev))).map((ev) => ev.date).sort()[0];
+  const next = events.filter((ev) => ev.date >= today && kinds.includes(kindOf(ev))).map((ev) => ev.date).sort()[0];
   const target = next && next.slice(0, 7) > cal ? next.slice(0, 7) : cal;
   const cur = list.filter((x) => x.month >= cal && x.month <= target).pop() || null;
   const prev = list.filter((x) => x.month < (cur ? cur.month : cal)).reverse();
@@ -937,6 +948,17 @@ function prevTotm(book, prev) {
     btn.querySelector('.more-text').textContent = t(open ? 'prevTotmHide' : 'prevTotmShow');
   });
   return [btn, grid];
+}
+
+// While the session dates load (first visit): the yellow bar with a small spinner.
+function totmLoading() {
+  const sec = el('div', 'totm grey');
+  const band = el('div', 'band');
+  band.append(el('h2', null, '★ ' + t('totm')));
+  const body = el('div', 'sec-body');
+  body.append(el('div', 'spinner'));
+  sec.append(band, body);
+  return sec;
 }
 
 // The yellow block at the top of the tunebook: title and text, the sheet
