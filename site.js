@@ -848,7 +848,7 @@ function renderBook() {
     const pdf = el('a', 'btn btn-fill', t('downloadBook', { name: book.pdf.name.toUpperCase() }));
     pdf.href = book.pdf.src; pdf.download = book.pdf.name + '.pdf';
     const ts = el('a', 'btn', t('toSession'));
-    ts.href = 'https://thesession.org/tunes'; ts.target = '_blank'; ts.rel = 'noopener';
+    ts.href = 'https://thesession.org/tunes/popular?page=1'; ts.target = '_blank'; ts.rel = 'noopener';
     btns.append(pdf, ts);
     body.append(btns);
     sec.append(band, body);
