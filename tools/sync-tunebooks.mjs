@@ -16,9 +16,9 @@
 //           Inisheer.png, inisheer.mp3     sheet music (image) and optionally a recording;
 //                                          with several, the newest one is used
 //         Kesh - jig G - 55.png            a tune can also be loose files with the same name
-//       Tune of the month/26/12/           the tune of the month, at the top of that tunebook: a
-//                                          folder per month (like a tune folder): year/month,
-//                                          "27/01" ("December" or "January 2027" also work).
+//       Tune of the month/12/26/           the tune of the month, at the top of that tunebook: a
+//                                          folder per month (like a tune folder): month/year,
+//                                          "01/27" ("27/01", "December" or "January 2027" also work).
 //                                          All months go to the site; site.js picks the one to
 //                                          show (that of the next session of this tunebook)
 //                                          and lists the earlier ones under "previous".
@@ -242,17 +242,23 @@ function tunes(folder) {
   return list.filter(Boolean).sort(byOrder);
 }
 
-// Month folders in "Tune of the month" ("26/12", "27/01"; "December" or "januari 2027"
-// also work). A month without a year is the nearest one: in December, "January" is
+// Month folders in "Tune of the month" ("12/26", "01/27"; "26/12", "December" or
+// "januari 2027" also work). A month without a year is the nearest one: in December, "January" is
 // next month and "November" last month (the time in Utrecht).
 const MONTH_NAMES = [['januari', 'january', 'jan'], ['februari', 'february', 'feb'], ['maart', 'march', 'mar', 'mrt'],
   ['april', 'apr'], ['mei', 'may'], ['juni', 'june', 'jun'], ['juli', 'july', 'jul'], ['augustus', 'august', 'aug'],
   ['september', 'sep', 'sept'], ['oktober', 'october', 'okt', 'oct'], ['november', 'nov'], ['december', 'dec']];
 function monthOf(name) {
-  // "26/12", "27/01 Crested Hens", "2027-01": year, then month (the way to name them)
-  const ym = name.match(/^\s*(\d{2}|\d{4})\s*[/\-.]\s*(\d{1,2})(?!\d)/);
-  if (ym && Number(ym[2]) >= 1 && Number(ym[2]) <= 12) {
-    return { m: Number(ym[2]) - 1, y: ym[1].length === 2 ? 2000 + Number(ym[1]) : Number(ym[1]) };
+  // Month and year as numbers: "12/26", "01/27 Crested Hens", "01/2027" (month first,
+  // the way to name them), or year first: "26/12", "2027-01". The part that can't be
+  // a month (above 12, or four digits) is the year; when both could be, month first.
+  const two = name.match(/^\s*(\d{1,4})\s*[/\-.]\s*(\d{1,4})(?!\d)/);
+  if (two) {
+    const [a, b] = [two[1], two[2]];
+    const isMonth = (x) => x.length <= 2 && Number(x) >= 1 && Number(x) <= 12;
+    const year = (x) => (x.length === 4 ? Number(x) : 2000 + Number(x));
+    if (isMonth(a) && b.length !== 1) return { m: Number(a) - 1, y: year(b) };
+    if (isMonth(b) && a.length !== 1) return { m: Number(b) - 1, y: year(a) };
   }
   for (const w of name.toLowerCase().match(/[a-z]+/g) || []) {
     const m = MONTH_NAMES.findIndex((x) => x.includes(w));
