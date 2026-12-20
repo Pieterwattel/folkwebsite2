@@ -934,7 +934,7 @@ function prevTotmBlock(book, prev, grey) {
 // The yellow block at the top of the tunebook: title and text, the sheet
 // music, then the recording and a button to see it full size.
 function totmBlock(tune) {
-  const sec = el('div', 'totm grey');
+  const sec = el('div', 'totm');
   const band = el('div', 'band');
   band.append(el('h2', null, '★ ' + t('totm')));
   const body = el('div', 'sec-body');

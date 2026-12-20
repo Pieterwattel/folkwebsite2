@@ -405,6 +405,7 @@ label.row .row-main { flex: 1; }
 .tune-card .has-audio { width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--maroon); position: relative; flex: none; }
 .tune-card .has-audio::after { content: ''; position: absolute; left: .55em; top: .38em; border-left: .55em solid #fff; border-top: .37em solid transparent; border-bottom: .37em solid transparent; }
 /* tune of the month */
+.totm { background: var(--yellow); }
 .totm .sec-body { padding-top: calc(40 * var(--u)); padding-bottom: calc(60 * var(--u)); }
 .totm-head h3 { font-size: 1.8em; margin: 0; }
 .totm-head .note { margin: .1em 0 .6em; }
