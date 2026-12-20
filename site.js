@@ -939,8 +939,7 @@ function totmBlock(tune) {
   band.append(el('h2', null, '★ ' + t('totm')));
   const body = el('div', 'sec-body');
   const head = el('div', 'totm-head');
-  // marked like a tune card of the month: a small yellow label, and a yellow frame round the sheet music
-  head.append(el('span', 'totm-mark', '★ ' + t('totm')), el('h3', null, tune.name));
+  head.append(el('h3', null, tune.name));
   if (tune.kind) head.append(el('p', 'note', tune.kind));
   const p = el('p', 'totm-text');
   const own = tune.text && tune.text[lang];   // from the "info" file in Drive: plain text, *word* is italic
