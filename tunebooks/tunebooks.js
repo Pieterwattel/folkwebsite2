@@ -139,19 +139,46 @@ window.TUNEBOOKS = {
      ]
     }
    ],
-   "totm": {
-    "name": "Vankarin",
-    "img": "tunebooks/files/12wZfCHcMQlzDZ90A0gqp2uyYBbAuOx_F.webp",
-    "kind": "slängpolska · Am",
-    "link": "https://thesession.org/tunes/7962",
-    "audio": {
-     "mp3": "tunebooks/files/1JhoNpyXDHvaunNHMGhNGYFyg5nzOV66o.m4a"
+   "totms": [
+    {
+     "name": "Vankarin",
+     "img": "tunebooks/files/12wZfCHcMQlzDZ90A0gqp2uyYBbAuOx_F.webp",
+     "kind": "slängpolska · Am",
+     "link": "https://thesession.org/tunes/7962",
+     "audio": {
+      "mp3": "tunebooks/files/1JhoNpyXDHvaunNHMGhNGYFyg5nzOV66o.m4a"
+     },
+     "text": {
+      "nl": "Deze maand leren we samen Vankarin, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie. *We merken dat Vankarin best een lastige keuze is voor de tune van de maand. Volgende maand gaan we voor een toegankelijkere tune.*",
+      "en": "This month we learn Vankarin together, a Swedish slängpolska. Listen to it a few times, play along with the recording, and we will play it at the next session. *We have realised that Vankarin is quite a difficult choice for the tune of the month. Next month we will go for a more accessible tune.*"
+     },
+     "month": "2026-12"
     },
-    "text": {
-     "nl": "Deze maand leren we samen Vankarin, een Zweedse slängpolska. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie. *We merken dat Vankarin best een lastige keuze is voor de tune van de maand. Volgende maand gaan we voor een toegankelijkere tune.*",
-     "en": "This month we learn Vankarin together, a Swedish slängpolska. Listen to it a few times, play along with the recording, and we will play it at the next session. *We have realised that Vankarin is quite a difficult choice for the tune of the month. Next month we will go for a more accessible tune.*"
+    {
+     "name": "Crested Hens",
+     "img": "tunebooks/files/135w7a0lSZ1B1zONqDDp7wxr4Hw-ti_zr.webp",
+     "kind": "waltz · Em",
+     "link": "https://thesession.org/tunes/562",
+     "audio": {
+      "mp3": "tunebooks/files/18GToQa5Wn64yjUJxwH0gledNWJiWTgUx.mp3"
+     },
+     "text": {
+      "nl": "Crested Hens is een heel mooie wals, die ook in een rustig tempo goed klinkt. Er zitten af en toe verrassende noten in, waardoor hij ook interessant is om te spelen.",
+      "en": "Crested Hens is a really pretty waltz, which also works well at a slow tempo. It has some interesting notes here and there, which also makes it an interesting piece to play."
+     },
+     "month": "2027-01"
+    },
+    {
+     "name": "Calliope House",
+     "img": "tunebooks/files/1TKY_KQYutjnPWFL_VqUIGZ6wbFxsYHCa.webp",
+     "kind": "jig · D",
+     "link": "https://thesession.org/tunes/15",
+     "audio": {
+      "mp3": "tunebooks/files/1z8TeHzc6dZv379eqF7kXbCNjLyCKmM5D.mp3"
+     },
+     "month": "2027-03"
     }
-   },
+   ],
    "pdf": {
     "src": "tunebooks/files/1kU3Q_S-d2H7GA-O4amkxZgX1DDTq0AQ4.pdf",
     "name": "The Dutch Session Tunebook"
