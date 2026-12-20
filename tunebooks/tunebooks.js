@@ -126,15 +126,6 @@ window.TUNEBOOKS = {
        "img": "tunebooks/files/1sKDGtCvCHWA75hZSeemYNfc4SBOXV46I.webp",
        "kind": "jig · A",
        "link": "https://thesession.org/tunes/6655"
-      },
-      {
-       "name": "Vankarin",
-       "img": "tunebooks/files/1zeyUPJFPFe-tZi878U2don3McDt8ze5P.webp",
-       "kind": "slängpolska · Am",
-       "link": "https://thesession.org/tunes/7962",
-       "audio": {
-        "mp3": "tunebooks/files/19w34AJKk-W0a5QjKiNZh2l3UNXLuQLB1.m4a"
-       }
       }
      ]
     }
