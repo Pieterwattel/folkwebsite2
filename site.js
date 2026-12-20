@@ -969,6 +969,7 @@ function totmBlock(tune) {
   band.append(el('h2', null, '★ ' + t('totm')));
   const body = el('div', 'sec-body');
   const head = el('div', 'totm-head');
+  if (tune.month) head.append(el('span', 'totm-month', monthLabel(tune.month)));   // which month it is
   head.append(el('h3', null, tune.name));
   if (tune.kind) head.append(el('p', 'note', tune.kind));
   const p = el('p', 'totm-text');

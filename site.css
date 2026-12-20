@@ -407,6 +407,7 @@ label.row .row-main { flex: 1; }
 /* tune of the month */
 .totm .sec-body { padding-top: calc(40 * var(--u)); padding-bottom: calc(60 * var(--u)); }
 .totm-head h3 { font-size: 1.8em; margin: 0; }
+.totm .totm-head .totm-month { font-size: .95em; margin-bottom: .2em; }
 .totm-head .note { margin: .1em 0 .6em; }
 .totm-text { max-width: 42em; margin: 0 0 1em; }
 .totm-sheet { display: block; width: 100%; max-width: 820px; padding: 0; border: 5px solid var(--yellow); background: #fff; cursor: zoom-in; }
@@ -429,7 +430,7 @@ label.row .row-main { flex: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .btn-prev-totm .arrow { margin-right: .6em; }
 .btn-prev-totm + .tune-grid { margin-top: 1.4em; }
-.tune-card .totm-month { display: block; margin-bottom: .35em; font-weight: 700; font-size: .8em; letter-spacing: .03em; text-transform: uppercase; color: var(--maroon); }
+.tune-card .totm-month, .totm-head .totm-month { display: block; margin-bottom: .35em; font-weight: 700; font-size: .8em; letter-spacing: .03em; text-transform: uppercase; color: var(--maroon); }
 .tune-card.is-totm .sheet { border-color: var(--yellow); border-width: 5px; }
 .tune-dialog .totm-label { text-transform: uppercase; display: inline-block; margin: 0 0 .3em; padding: .1em .45em; background: var(--yellow); font-weight: 700; font-size: .8em; letter-spacing: .03em; }
 
