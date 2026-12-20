@@ -819,7 +819,9 @@ function renderBook() {
     band.append(h2);
     const body = el('div', 'sec-body');
     const grid = el('div', 'tune-grid');
-    lv.tunes.forEach((tune) => {
+    // A tune of the month that is in no level gets its (marked) card in the first level.
+    const list = i === 0 && totm && !book.levels.some((l) => l.tunes.some((x) => x.name === totm.name)) ? lv.tunes.concat([totm]) : lv.tunes;
+    list.forEach((tune) => {
       const card = el('button', 'tune-card');
       card.type = 'button';
       card.setAttribute('aria-expanded', 'false');
