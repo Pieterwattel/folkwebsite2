@@ -9,3 +9,4 @@ kesh 3/
 # the tunebooks copied from Drive do go online
 !tunebooks/files/*
 node_modules/
+apps-script/.clasp.json
