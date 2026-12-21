@@ -1170,7 +1170,8 @@ function setupForm(form, kind) {
   const submit = form.querySelector('[type=submit]');
   const show = (cls, text) => { msg.className = 'msg ' + cls; msg.textContent = text; };
   // What the form shows: nothing until something in the list is ticked, then (sessions)
-  // the "been here before?" question, and the rest once that is answered.
+  // the "been here before?" question and the sign-up button, and the other fields
+  // once that question is answered.
   // "Keep me posted" on its own skips the question: the fields come straight away.
   const update = () => {
     const picked = !!form.querySelector('[name=pick]:checked');
