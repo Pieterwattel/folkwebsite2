@@ -966,10 +966,9 @@ function totmLoading() {
 function totmBlock(tune) {
   const sec = el('div', 'totm grey');
   const band = el('div', 'band');
-  band.append(el('h2', null, '★ ' + t('totm')));
+  band.append(el('h2', null, '★ ' + t('totm') + (tune.month ? ' - ' + T[lang].months[Number(tune.month.slice(5)) - 1] : '')));
   const body = el('div', 'sec-body');
   const head = el('div', 'totm-head');
-  if (tune.month) head.append(el('span', 'totm-month', monthLabel(tune.month)));   // which month it is
   head.append(el('h3', null, tune.name));
   if (tune.kind) head.append(el('p', 'note', tune.kind));
   const p = el('p', 'totm-text');
