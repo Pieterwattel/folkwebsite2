@@ -54,31 +54,46 @@ window.TUNEBOOKS = {
        "name": "John Ryan's",
        "img": "tunebooks/files/1GSUIMRdblIV0sWWYnrNPnUpv_kN5RQgC.webp",
        "kind": "polka · D",
-       "link": "https://thesession.org/tunes/441"
+       "link": "https://thesession.org/tunes/441",
+       "audio": {
+        "mp3": "tunebooks/files/1PQxDriELgAUWRCDqRfeucoiR-3_9YscJ.mp3"
+       }
       },
       {
        "name": "Morrison's",
        "img": "tunebooks/files/1wc0Y7Hh5BCUgKS3YLJHatLqJofgKdhLm.webp",
        "kind": "jig · Em",
-       "link": "https://thesession.org/tunes/71"
+       "link": "https://thesession.org/tunes/71",
+       "audio": {
+        "mp3": "tunebooks/files/1lWLpYhvxOfUeyh3OpIUh4Eh5eFRMgQKC.mp3"
+       }
       },
       {
        "name": "Out on the Ocean",
        "img": "tunebooks/files/12lgRdlka6DN60TWtT2zZccKLN1_QMoOR.webp",
        "kind": "jig · G",
-       "link": "https://thesession.org/tunes/108"
+       "link": "https://thesession.org/tunes/108",
+       "audio": {
+        "mp3": "tunebooks/files/1GtC0Yck3OLIIFyfXHpCs-57QRGDGlz_z.mp3"
+       }
       },
       {
        "name": "The Butterfly",
        "img": "tunebooks/files/1Yp0WOVBsNbm3bwbnz_ilLlwPmGcAF1Og.webp",
        "kind": "slip jig · Em",
-       "link": "https://thesession.org/tunes/10"
+       "link": "https://thesession.org/tunes/10",
+       "audio": {
+        "mp3": "tunebooks/files/1V-YEMjJt2bSkAIvDn-rj0udBY31MaFKS.mp3"
+       }
       },
       {
        "name": "The Silver Spear",
        "img": "tunebooks/files/1YbYtvy2mhw-QLimnMUH-2MZdwguaW8He.webp",
        "kind": "reel · D",
-       "link": "https://thesession.org/tunes/182"
+       "link": "https://thesession.org/tunes/182",
+       "audio": {
+        "mp3": "tunebooks/files/1G6unNa-yTd828iYaBvWdtdyNiNj8HxAT.mp3"
+       }
       }
      ]
     },
@@ -89,7 +104,10 @@ window.TUNEBOOKS = {
        "name": "Banish Misfortune",
        "img": "tunebooks/files/1cgkWOASJyN6OoiWsPd4VtS-6vkfRxcnE.webp",
        "kind": "jig · Dmix",
-       "link": "https://thesession.org/tunes/9"
+       "link": "https://thesession.org/tunes/9",
+       "audio": {
+        "mp3": "tunebooks/files/1MZ7BRvZqSWRz4jYOz7cCUNJCQdytq_vo.mp3"
+       }
       },
       {
        "name": "Cooley's",
@@ -125,7 +143,10 @@ window.TUNEBOOKS = {
        "name": "The Mouse in the Kitchen",
        "img": "tunebooks/files/1sKDGtCvCHWA75hZSeemYNfc4SBOXV46I.webp",
        "kind": "jig · A",
-       "link": "https://thesession.org/tunes/6655"
+       "link": "https://thesession.org/tunes/6655",
+       "audio": {
+        "mp3": "tunebooks/files/1QON4Zb0Phfj43Q3IRxaVFoQR3U4CCTXY.mp3"
+       }
       }
      ]
     }
