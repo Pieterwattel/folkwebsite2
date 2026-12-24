@@ -1469,7 +1469,7 @@ loadData();
   const video = $('hero-video'), play = $('hero-play'), sound = $('hero-sound');
   if (!video || !play || !sound) return;
   const box = video.parentNode;
-  // WebM is smaller; older iPhones only play the MP4
+  // WebM is smaller; older iPhones only play the MP4.
   const SRC = video.canPlayType('video/webm; codecs="vp9, opus"') ? 'assets/video/kesh.webm' : 'assets/video/kesh.mp4';
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   if (saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // just the photo
@@ -1483,27 +1483,6 @@ loadData();
   };
   const hideSound = () => { sound.classList.remove('on'); sound.hidden = true; };
   video.addEventListener('play', showSound);
-  // A soft start: from standing still, very slowly at first, up to full speed after 4 seconds.
-  // Only from the beginning and without sound (slowed-down music sounds wrong).
-  const RAMP = 4000;
-  let ramp = 0;   // the running animation frame, 0 when there is none
-  const fullSpeed = () => { cancelAnimationFrame(ramp); ramp = 0; video.playbackRate = 1; };
-  const softStart = () => {
-    fullSpeed();
-    if (!video.muted || video.currentTime > .05) return;
-    const SLOWEST = .07;   // browsers don't play slower than about 1/16
-    video.playbackRate = SLOWEST;
-    let from = 0;
-    const step = (now) => {
-      if (video.paused) { fullSpeed(); return; }
-      if (!from) from = now;
-      const x = Math.min(1, (now - from) / RAMP);
-      if (x === 1) { fullSpeed(); return; }
-      video.playbackRate = Math.max(SLOWEST, x * x * (3 - 2 * x));   // slow, then faster, then level
-      ramp = requestAnimationFrame(step);
-    };
-    video.addEventListener('playing', () => { if (!ramp) ramp = requestAnimationFrame(step); }, { once: true });
-  };
   let ready = false;
   let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
   const onReady = () => {
@@ -1515,7 +1494,6 @@ loadData();
       if (!video.paused) return;
       video.hidden = false;
       // if the browser won't start it, its first frame just stays (it looks like the photo)
-      softStart();
       video.play().catch(() => {});
     }, Math.max(0, 3500 - performance.now()));
   };
@@ -1534,14 +1512,13 @@ loadData();
   let userPaused = false;
   // only starts it: there is no pausing (the sign is hidden while it plays)
   const toggle = () => {
-    if (video.paused) { userPaused = false; video.hidden = false; softStart(); video.play(); }
+    if (video.paused) { userPaused = false; video.hidden = false; video.play(); }
   };
   // A browser pauses a muted video while the page is in the background: carry on when it's back.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && !video.hidden && video.paused && !userPaused && !currentPage) video.play().catch(() => {});
   });
   const setMuted = (m) => {
-    if (!m) fullSpeed();
     video.muted = m;
     sound.setAttribute('aria-pressed', String(!m));
     box.classList.toggle('unmuted', !m);
@@ -1587,7 +1564,6 @@ loadData();
       resumeOnHome = false;
       userPaused = false;
       video.hidden = false;
-      softStart();
       video.play().catch(() => {});
     }
   });
