@@ -188,7 +188,7 @@ const T = {
     seeBook: 'bekijk het tunebook',
     totm: 'Tune van de maand',
     totmOpen: 'BLADMUZIEK GROOT BEKIJKEN',
-    learnStart: 'Ik ben deze tune aan het leren', learnStop: 'Ik ben deze tune toch niet aan het leren',
+    learnStart: 'Ik ben deze tune aan het leren', learnStop: '(Ik ben deze tune toch niet aan het leren)',
     learnOne: 'persoon leert deze tune', learnMany: 'mensen leren deze tune',
     totmText: 'Deze maand leren we samen <b>{name}</b>. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.',
     with: 'met {name}',
@@ -261,7 +261,7 @@ const T = {
     seeBook: 'open the tunebook',
     totm: 'Tune of the month',
     totmOpen: 'VIEW THE SHEET MUSIC LARGE',
-    learnStart: 'I am learning this tune', learnStop: 'I am not learning this tune after all',
+    learnStart: 'I am learning this tune', learnStop: '(I am not learning this tune after all)',
     learnOne: 'person is learning this tune', learnMany: 'people are learning this tune',
     totmText: 'This month we learn <b>{name}</b> together. Listen to it a few times, play along with the recording, and we will play it at the next session.',
     with: 'with {name}',
@@ -1031,6 +1031,8 @@ function learnRow(tune) {
     }
     btn.disabled = false;
     paint();
+    // the page was drawn again while we were waiting: draw it once more with the new number
+    if (!row.isConnected && !tuneBox.open) renderBook();
   });
   paint();
   row.append(btn, counter);
@@ -1075,8 +1077,7 @@ function totmBlock(tune) {
   }
   const btns = el('div', 'btns');
   btns.append(open);
-  if (data.learning) body.append(learnRow(tune));   // only once the script can count
-  body.append(btns);
+  body.append(learnRow(tune), btns);
   sec.append(band, body);
   return sec;
 }
