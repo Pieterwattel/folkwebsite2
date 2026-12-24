@@ -1400,19 +1400,41 @@ loadData();
   };
   const hideSound = () => { sound.classList.remove('on'); sound.hidden = true; };
   video.addEventListener('play', showSound);
+  // A soft start: from standing still, very slowly at first, up to full speed after 4 seconds.
+  // Only from the beginning and without sound (slowed-down music sounds wrong).
+  const RAMP = 4000;
+  let ramp = 0;   // the running animation frame, 0 when there is none
+  const fullSpeed = () => { cancelAnimationFrame(ramp); ramp = 0; video.playbackRate = 1; };
+  const softStart = () => {
+    fullSpeed();
+    if (!video.muted || video.currentTime > .05) return;
+    const SLOWEST = .07;   // browsers don't play slower than about 1/16
+    video.playbackRate = SLOWEST;
+    let from = 0;
+    const step = (now) => {
+      if (video.paused) { fullSpeed(); return; }
+      if (!from) from = now;
+      const x = Math.min(1, (now - from) / RAMP);
+      if (x === 1) { fullSpeed(); return; }
+      video.playbackRate = Math.max(SLOWEST, x * x * (3 - 2 * x));   // slow, then faster, then level
+      ramp = requestAnimationFrame(step);
+    };
+    video.addEventListener('playing', () => { if (!ramp) ramp = requestAnimationFrame(step); }, { once: true });
+  };
   let ready = false;
   let resumeOnHome = false;   // it was playing (or about to start) when you left the home page
   const onReady = () => {
     if (ready) return;
     ready = true;
-    // start 5 seconds after the page opened at the earliest, so the photo is seen first
+    // start 3.5 seconds after the page opened at the earliest, so the photo is seen first
     setTimeout(() => {
       if (currentPage) { resumeOnHome = true; return; }   // starts once you are back home
       if (!video.paused) return;
       video.hidden = false;
       // if the browser won't start it, its first frame just stays (it looks like the photo)
+      softStart();
       video.play().catch(() => {});
-    }, Math.max(0, 5000 - performance.now()));
+    }, Math.max(0, 3500 - performance.now()));
   };
   // As soon as its first frame is in, show it instead of the photo (still standing still),
   // so the switch to playing later can't be seen at all.
@@ -1422,20 +1444,21 @@ loadData();
   video.addEventListener('loadedmetadata', () => setTimeout(() => {
     const ahead = video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0;
     if (ahead < 2) onReady();
-  }, 5000), { once: true });
+  }, 3500), { once: true });
   const start = () => { video.preload = 'auto'; video.src = SRC; };
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 
   let userPaused = false;
   // only starts it: there is no pausing (the sign is hidden while it plays)
   const toggle = () => {
-    if (video.paused) { userPaused = false; video.hidden = false; video.play(); }
+    if (video.paused) { userPaused = false; video.hidden = false; softStart(); video.play(); }
   };
   // A browser pauses a muted video while the page is in the background: carry on when it's back.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && !video.hidden && video.paused && !userPaused && !currentPage) video.play().catch(() => {});
   });
   const setMuted = (m) => {
+    if (!m) fullSpeed();
     video.muted = m;
     sound.setAttribute('aria-pressed', String(!m));
     box.classList.toggle('unmuted', !m);
@@ -1481,6 +1504,7 @@ loadData();
       resumeOnHome = false;
       userPaused = false;
       video.hidden = false;
+      softStart();
       video.play().catch(() => {});
     }
   });
