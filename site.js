@@ -133,6 +133,7 @@ const MAINTENANCE = false;
 // Add ?demo to the address to see example sessions and workshops.
 const DEMO = /[?&]demo\b/.test(location.search);
 const DEMO_DATA = {
+  learning: {},
   events: [
     { id: 'demo-1', event: 'Ierse sessie', type: 'irish', date: '2026-12-14', start: '13:00', end: '14:30', location: 'De Nijverheid, Utrecht', cost: 'gratis / donatie', level: 'beginner & intermediate', max: 16, spotsLeft: 9, description: 'In de achterzaal. We beginnen met de tunes van level I, daarna kan alles.' },
     { id: 'demo-2', event: 'Ierse sessie', type: 'irish', date: '2027-01-11', start: '13:00', end: '14:30', location: 'Utrecht centrum', cost: 'gratis / donatie', max: 16, spotsLeft: 0, full: true },
@@ -187,6 +188,8 @@ const T = {
     seeBook: 'bekijk het tunebook',
     totm: 'Tune van de maand',
     totmOpen: 'BLADMUZIEK GROOT BEKIJKEN',
+    learnYes: 'Ik leer deze tune', learnNo: 'Ik leer deze tune niet',
+    learnOne: 'persoon leert deze tune', learnMany: 'mensen leren deze tune',
     totmText: 'Deze maand leren we samen <b>{name}</b>. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.',
     with: 'met {name}',
     level: 'Niveau: {x}',
@@ -258,6 +261,8 @@ const T = {
     seeBook: 'open the tunebook',
     totm: 'Tune of the month',
     totmOpen: 'VIEW THE SHEET MUSIC LARGE',
+    learnYes: 'I am learning this tune', learnNo: 'I am not learning this tune',
+    learnOne: 'person is learning this tune', learnMany: 'people are learning this tune',
     totmText: 'This month we learn <b>{name}</b> together. Listen to it a few times, play along with the recording, and we will play it at the next session.',
     with: 'with {name}',
     level: 'Level: {x}',
@@ -506,7 +511,7 @@ async function loadData() {
     const res = await fetch(SCRIPT_URL);
     const json = await res.json();
     if (!json.ok) throw new Error(json.error);
-    data = { events: json.events || [], workshops: json.workshops || [] };
+    data = { events: json.events || [], workshops: json.workshops || [], learning: json.learning };
     state = 'ok';
     try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data })); } catch (e) {}
     // just the dates and kinds, kept between visits, so the tune of the month shows at once next time
@@ -961,6 +966,77 @@ function totmLoading() {
   return sec;
 }
 
+// "I am learning this tune" and how many people are. The browser remembers your
+// own choice; the script only keeps a random id per browser, to count.
+const LEARN_KEY = 'folkLearning';   // { tune name: true }
+const LEARNER_KEY = 'folkLearner';  // this browser's random id
+const learnKey = (tune) => tune.name.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 100);
+let myTunes = {};
+try { myTunes = JSON.parse(localStorage.getItem(LEARN_KEY) || '{}') || {}; } catch (e) {}
+
+function learnerId() {
+  let id = '';
+  try { id = localStorage.getItem(LEARNER_KEY) || ''; } catch (e) {}
+  if (!/^[a-z0-9]{8,24}$/.test(id)) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => (n % 36).toString(36)).join('');
+    try { localStorage.setItem(LEARNER_KEY, id); } catch (e) {}
+  }
+  return id;
+}
+
+function learnRow(tune) {
+  const key = learnKey(tune);
+  const row = el('div', 'learn');
+  const btn = el('button', 'learn-box learn-btn');
+  btn.type = 'button';
+  const check = el('span', 'learn-check', '✓');
+  check.setAttribute('aria-hidden', 'true');
+  const label = el('span');
+  btn.append(check, label);
+  const counter = el('div', 'learn-box learn-count');
+  counter.setAttribute('aria-live', 'polite');
+  const num = el('b');
+  const words = el('span');
+  counter.append(num, words);
+  const paint = () => {
+    const mine = !!myTunes[key];
+    btn.classList.toggle('on', mine);
+    check.hidden = !mine;
+    label.textContent = t(mine ? 'learnYes' : 'learnNo');
+    // without an answer from the script there is no number yet
+    const n = data.learning ? data.learning[key] || 0 : null;
+    num.textContent = n === null ? '…' : n;
+    words.textContent = t(n === 1 ? 'learnOne' : 'learnMany');
+  };
+  const save = (mine) => {
+    if (mine) myTunes[key] = true; else delete myTunes[key];
+    try { localStorage.setItem(LEARN_KEY, JSON.stringify(myTunes)); } catch (e) {}
+  };
+  btn.addEventListener('click', async () => {
+    const mine = !myTunes[key];
+    const before = data.learning ? data.learning[key] || 0 : null;
+    save(mine);
+    if (before !== null) data.learning[key] = Math.max(0, before + (mine ? 1 : -1));
+    paint();
+    if (DEMO) return;
+    btn.disabled = true;   // one at a time, so the answers can't cross
+    try {
+      const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'learn', tune: key, id: learnerId(), learning: mine }) });
+      const res = await r.json();
+      if (!res.ok || typeof res.count !== 'number') throw new Error(res.error);
+      if (data.learning) data.learning[key] = res.count;
+    } catch (e) {
+      save(!mine);   // not saved: put it back
+      if (before !== null) data.learning[key] = before;
+    }
+    btn.disabled = false;
+    paint();
+  });
+  paint();
+  row.append(btn, counter);
+  return row;
+}
+
 // The yellow block at the top of the tunebook: title and text, the sheet
 // music, then the recording and a button to see it full size.
 function totmBlock(tune) {
@@ -999,6 +1075,7 @@ function totmBlock(tune) {
   }
   const btns = el('div', 'btns');
   btns.append(open);
+  if (data.learning) body.append(learnRow(tune));   // only once the script can count
   body.append(btns);
   sec.append(band, body);
   return sec;

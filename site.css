@@ -416,6 +416,15 @@ label.row .row-main { flex: 1; }
 .totm-sheet img { display: block; width: 100%; height: auto; }
 .totm audio { display: block; width: 100%; max-width: 820px; margin: .9em 0 0; }
 .totm .btns { margin-top: 1em; }
+.learn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 820px; margin: 1em auto 0; }
+.learn-box { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 3.6em; padding: .6em .8em; border: 2px solid var(--maroon); border-radius: 3px; background: #fff; text-align: center; line-height: 1.25; }
+.learn-btn { font: inherit; font-weight: 700; color: inherit; cursor: pointer; }
+.learn-btn:hover { background: #fff6d6; }
+.learn-btn.on { border-color: #1e8a3c; }
+.learn-btn[disabled] { cursor: default; }
+.learn-check { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; background: #1e8a3c; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.learn-check[hidden] { display: none; }
+.learn-count b { font-size: 1.7em; color: var(--maroon); }
 /* the tune of the month sits in the middle: heading, text, sheet music and buttons */
 .totm .band { justify-content: center; text-align: center; }
 .totm .sec-body { text-align: center; }
