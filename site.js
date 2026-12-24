@@ -989,10 +989,14 @@ function learnRow(tune) {
   const row = el('div', 'learn');
   const btn = el('button', 'learn-box learn-btn');
   btn.type = 'button';
-  const check = el('span', 'learn-check', '✓');
-  check.setAttribute('aria-hidden', 'true');
   const label = el('span');
-  btn.append(check, label);
+  btn.append(label);
+  // the square on the left: empty until you are learning the tune; clicking it works too
+  const square = el('div', 'learn-box learn-square');
+  square.setAttribute('aria-hidden', 'true');
+  const check = el('span', 'learn-check', '✓');
+  square.append(check);
+  square.addEventListener('click', () => btn.click());
   const counter = el('div', 'learn-box learn-count');
   counter.setAttribute('aria-live', 'polite');
   const num = el('b');
@@ -1001,6 +1005,7 @@ function learnRow(tune) {
   const paint = () => {
     const mine = !!myTunes[key];
     btn.classList.toggle('on', mine);
+    square.classList.toggle('on', mine);
     check.hidden = !mine;
     label.textContent = t(mine ? 'learnStop' : 'learnStart');
     // without an answer from the script there is no number yet
@@ -1035,7 +1040,7 @@ function learnRow(tune) {
     if (!row.isConnected && !tuneBox.open) renderBook();
   });
   paint();
-  row.append(btn, counter);
+  row.append(square, btn, counter);
   return row;
 }
 
