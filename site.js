@@ -984,6 +984,48 @@ function learnerId() {
   return id;
 }
 
+// The script takes several seconds to answer, and you can click again in the
+// meantime, or the list of sessions (with the counts) can arrive in between.
+const learnCounts = {};   // the newest number per tune, goes before the one in data.learning
+const learnBusy = {};     // a save for this tune is on its way
+
+// the number to show, or null when there is no answer from the script yet
+function learnCount(key) {
+  let n = key in learnCounts ? learnCounts[key] : data.learning ? data.learning[key] || 0 : null;
+  if (n !== null && myTunes[key]) n = Math.max(1, n);   // you are one of them
+  return n;
+}
+
+function setMyTune(key, mine) {
+  if (mine) myTunes[key] = true; else delete myTunes[key];
+  try { localStorage.setItem(LEARN_KEY, JSON.stringify(myTunes)); } catch (e) {}
+}
+
+const paintLearn = () => document.querySelectorAll('.learn').forEach((row) => row.paint());
+
+// Sends your choice to the script, one request at a time, until it has the latest one.
+async function saveLearn(key) {
+  if (DEMO || learnBusy[key]) return;
+  learnBusy[key] = true;
+  let mine;
+  do {
+    mine = !!myTunes[key];
+    try {
+      // keepalive: still sent when you leave the page right after clicking
+      const r = await fetch(SCRIPT_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'learn', tune: key, id: learnerId(), learning: mine }) });
+      const res = await r.json();
+      if (!res.ok || typeof res.count !== 'number') throw new Error(res.error);
+      learnCounts[key] = res.count;
+    } catch (e) {
+      setMyTune(key, !mine);   // not saved: put it back
+      delete learnCounts[key];
+      break;
+    }
+  } while (!!myTunes[key] !== mine);   // clicked again while we were waiting
+  learnBusy[key] = false;
+  paintLearn();
+}
+
 function learnRow(tune) {
   const key = learnKey(tune);
   const row = el('div', 'learn');
@@ -1008,37 +1050,21 @@ function learnRow(tune) {
     square.classList.toggle('on', mine);
     check.hidden = !mine;
     label.textContent = t(mine ? 'learnStop' : 'learnStart');
-    // without an answer from the script there is no number yet
-    const n = data.learning ? data.learning[key] || 0 : null;
+    const n = learnCount(key);
     num.textContent = n === null ? '…' : n;
     words.textContent = t(n === 1 ? 'learnOne' : 'learnMany');
   };
-  const save = (mine) => {
-    if (mine) myTunes[key] = true; else delete myTunes[key];
-    try { localStorage.setItem(LEARN_KEY, JSON.stringify(myTunes)); } catch (e) {}
-  };
-  btn.addEventListener('click', async () => {
+  btn.addEventListener('click', () => {
+    const n = learnCount(key);
     const mine = !myTunes[key];
-    const before = data.learning ? data.learning[key] || 0 : null;
-    save(mine);
-    if (before !== null) data.learning[key] = Math.max(0, before + (mine ? 1 : -1));
-    paint();
-    if (DEMO) return;
-    btn.disabled = true;   // one at a time, so the answers can't cross
-    try {
-      const r = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'learn', tune: key, id: learnerId(), learning: mine }) });
-      const res = await r.json();
-      if (!res.ok || typeof res.count !== 'number') throw new Error(res.error);
-      if (data.learning) data.learning[key] = res.count;
-    } catch (e) {
-      save(!mine);   // not saved: put it back
-      if (before !== null) data.learning[key] = before;
-    }
-    btn.disabled = false;
-    paint();
-    // the page was drawn again while we were waiting: draw it once more with the new number
-    if (!row.isConnected && !tuneBox.open) renderBook();
+    if (n !== null) learnCounts[key] = Math.max(0, n + (mine ? 1 : -1));   // at once, the script confirms later
+    setMyTune(key, mine);
+    paintLearn();
+    saveLearn(key);
   });
+  row.paint = paint;
+  // you are learning it but the script has nobody: your click never arrived, send it again
+  if (myTunes[key] && data.learning && !data.learning[key] && !(key in learnCounts)) saveLearn(key);
   paint();
   row.append(square, btn, counter);
   return row;
