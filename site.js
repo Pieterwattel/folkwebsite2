@@ -188,7 +188,7 @@ const T = {
     seeBook: 'bekijk het tunebook',
     totm: 'Tune van de maand',
     totmOpen: 'BLADMUZIEK GROOT BEKIJKEN',
-    learnYes: 'Ik leer deze tune', learnNo: 'Ik leer deze tune niet',
+    learnStart: 'Ik ben deze tune aan het leren', learnStop: 'Ik ben deze tune toch niet aan het leren',
     learnOne: 'persoon leert deze tune', learnMany: 'mensen leren deze tune',
     totmText: 'Deze maand leren we samen <b>{name}</b>. Luister hem een paar keer, speel mee met de opname en dan spelen we hem op de volgende sessie.',
     with: 'met {name}',
@@ -261,7 +261,7 @@ const T = {
     seeBook: 'open the tunebook',
     totm: 'Tune of the month',
     totmOpen: 'VIEW THE SHEET MUSIC LARGE',
-    learnYes: 'I am learning this tune', learnNo: 'I am not learning this tune',
+    learnStart: 'I am learning this tune', learnStop: 'I am not learning this tune after all',
     learnOne: 'person is learning this tune', learnMany: 'people are learning this tune',
     totmText: 'This month we learn <b>{name}</b> together. Listen to it a few times, play along with the recording, and we will play it at the next session.',
     with: 'with {name}',
@@ -966,7 +966,7 @@ function totmLoading() {
   return sec;
 }
 
-// "I am learning this tune" and how many people are. The browser remembers your
+// The "I am learning this tune" button (pressed: an offer to undo it) and how many people are. The browser remembers your
 // own choice; the script only keeps a random id per browser, to count.
 const LEARN_KEY = 'folkLearning';   // { tune name: true }
 const LEARNER_KEY = 'folkLearner';  // this browser's random id
@@ -1002,7 +1002,7 @@ function learnRow(tune) {
     const mine = !!myTunes[key];
     btn.classList.toggle('on', mine);
     check.hidden = !mine;
-    label.textContent = t(mine ? 'learnYes' : 'learnNo');
+    label.textContent = t(mine ? 'learnStop' : 'learnStart');
     // without an answer from the script there is no number yet
     const n = data.learning ? data.learning[key] || 0 : null;
     num.textContent = n === null ? '…' : n;
