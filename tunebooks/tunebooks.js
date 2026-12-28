@@ -171,9 +171,6 @@ window.TUNEBOOKS = {
      "img": "tunebooks/files/135w7a0lSZ1B1zONqDDp7wxr4Hw-ti_zr.webp",
      "kind": "waltz · Em",
      "link": "https://thesession.org/tunes/562",
-     "audio": {
-      "mp3": "tunebooks/files/18GToQa5Wn64yjUJxwH0gledNWJiWTgUx.mp3"
-     },
      "text": {
       "nl": "Crested Hens is een heel mooie wals, die ook in een rustig tempo goed klinkt. Er zitten af en toe verrassende noten in, waardoor hij ook interessant is om te spelen.",
       "en": "Crested Hens is a really pretty waltz, which also works well at a slow tempo. It has some interesting notes here and there, which also makes it an interesting piece to play."
