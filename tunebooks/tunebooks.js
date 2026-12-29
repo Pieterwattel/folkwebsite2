@@ -155,7 +155,7 @@ window.TUNEBOOKS = {
     {
      "name": "Vankarin",
      "img": "tunebooks/files/12wZfCHcMQlzDZ90A0gqp2uyYBbAuOx_F.webp",
-     "kind": "slängpolska · Am",
+     "kind": "slängpolska · A",
      "link": "https://thesession.org/tunes/7962",
      "audio": {
       "mp3": "tunebooks/files/1JhoNpyXDHvaunNHMGhNGYFyg5nzOV66o.m4a"
