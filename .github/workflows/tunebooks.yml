@@ -22,8 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install sharp (makes the sheet music smaller)
-        run: npm install --no-save --no-package-lock sharp@0.33
+      - name: Install sharp (makes the sheet music smaller) and ffmpeg (WAV to MP3)
+        run: npm install --no-save --no-package-lock sharp@0.33 ffmpeg-static@5
       - name: Copy from Drive
         run: node tools/sync-tunebooks.mjs
       - name: Commit when something changed

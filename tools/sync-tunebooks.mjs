@@ -3,7 +3,9 @@
 // The Apps Script (`SCRIPT_URL?tunebooks=1`) gives the folders and files of that
 // folder. This script turns them into tunebooks/tunebooks.js (what the site
 // shows) and downloads the sheet music, recordings and PDFs to tunebooks/files/.
-// Only new or changed files are downloaded; files no longer in Drive are removed.
+// Only new or changed files are downloaded. WAV recordings become MP3 (much smaller).
+// Files no longer in Drive are removed after KEEP_DAYS, because pages that are still
+// open (or cached) point to them for a while.
 // Runs in a GitHub Action (.github/workflows/tunebooks.yml), or by hand:
 //   node tools/sync-tunebooks.mjs            (from the root of the site)
 //   node tools/sync-tunebooks.mjs tree.json  (use a saved tree instead of the script)
@@ -39,6 +41,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'tunebooks');
@@ -47,6 +51,7 @@ const STATE = path.join(OUT, 'state.json');
 // a script, not JSON, so the site also works when index.html is opened as a file
 const JS_OUT = path.join(OUT, 'tunebooks.js');
 const MAX_WIDTH = 1800;
+const KEEP_DAYS = 3;
 
 const IMAGE = /\.(webp|png|jpe?g|gif)$/i;
 const AUDIO = /\.(webm|mp3|m4a|ogg|opus|wav)$/i;
@@ -177,7 +182,8 @@ const newest = (list) => list.slice().sort((a, b) => String(b.modified || '').lo
 
 const wanted = new Map();   // drive id -> { file, out }
 function want(file, kind) {
-  const e = kind === 'image' && ext(file.name) !== 'webp' && ext(file.name) !== 'gif' ? 'webp' : ext(file.name);
+  const e = kind === 'image' && ext(file.name) !== 'webp' && ext(file.name) !== 'gif' ? 'webp'
+    : kind === 'audio' && ext(file.name) === 'wav' ? 'mp3' : ext(file.name);
   const out = 'tunebooks/files/' + file.id + '.' + e;
   wanted.set(file.id, { file, out, kind });
   return out;
@@ -358,6 +364,21 @@ async function toWebp(buf) {
   return sharp(buf).rotate().resize({ width: MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
 }
 
+// WAV -> MP3 (192 kbit/s). Without ffmpeg the WAV is used as it is.
+async function toMp3(buf) {
+  let bin = 'ffmpeg';
+  try { bin = (await import('ffmpeg-static')).default || bin; } catch { /* the one on the computer, if any */ }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tunebook-'));
+  try {
+    const wav = path.join(dir, 'in.wav'), mp3 = path.join(dir, 'out.mp3');
+    fs.writeFileSync(wav, buf);
+    const r = spawnSync(bin, ['-v', 'error', '-y', '-i', wav, '-vn', '-c:a', 'libmp3lame', '-b:a', '192k', mp3], { encoding: 'utf8' });
+    if (r.status === 0 && fs.existsSync(mp3) && fs.statSync(mp3).size) return fs.readFileSync(mp3);
+    console.warn('  no MP3 made, the WAV is used: ' + (r.error ? r.error.message : r.stderr));
+    return null;
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 function writeIfChanged(file, text) {
   if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) return false;
   fs.writeFileSync(file, text);
@@ -385,6 +406,11 @@ async function main() {
       if (webp) buf = webp;
       else target = out.replace(/\.webp$/, '.' + ext(file.name));   // no sharp: keep the original
     }
+    if (kind === 'audio' && ext(file.name) === 'wav') {
+      const mp3 = await toMp3(buf);
+      if (mp3) buf = mp3;
+      else target = out.replace(/\.mp3$/, '.wav');
+    }
     fs.writeFileSync(path.join(ROOT, target), buf);
     next[id] = { modified: file.modified, out: target, name: file.name };
     fetched++;
@@ -392,10 +418,16 @@ async function main() {
   // Paths in the JSON follow what was really written (only differs without sharp).
   const fix = (p) => { const hit = Object.values(next).find((s) => s.out && s.out.replace(/\.[^.]+$/, '') === p.replace(/\.[^.]+$/, '')); return hit ? hit.out : p; };
   const json = JSON.stringify(strip({ books }), (k, v) => (typeof v === 'string' && v.startsWith('tunebooks/files/') ? fix(v) : v), 1);
-  // Remove files that are no longer used.
+  // Remove files that have not been used for KEEP_DAYS ("_old" in state.json: since when).
   const keep = new Set(Object.values(next).filter((s) => s.out).map((s) => path.basename(s.out)));
   let removed = 0;
-  for (const f of fs.readdirSync(FILES)) if (!keep.has(f)) { fs.unlinkSync(path.join(FILES, f)); removed++; }
+  const old = {};
+  for (const f of fs.readdirSync(FILES)) {
+    if (keep.has(f)) continue;
+    const since = (state._old && state._old[f]) || new Date().toISOString();
+    if (Date.now() - Date.parse(since) > KEEP_DAYS * 864e5) { fs.unlinkSync(path.join(FILES, f)); removed++; } else old[f] = since;
+  }
+  if (Object.keys(old).length) next._old = old;
   const changed = writeIfChanged(JS_OUT, '// Made by tools/sync-tunebooks.mjs from the Drive folder "tunebooks". Do not edit.\nwindow.TUNEBOOKS = ' + json + ';\n');
   if (fs.existsSync(path.join(OUT, 'tunebooks.json'))) fs.unlinkSync(path.join(OUT, 'tunebooks.json'));   // the old format
   writeIfChanged(STATE, JSON.stringify(next, null, 1) + '\n');

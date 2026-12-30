@@ -346,7 +346,7 @@ const EN = {
   fEmail: 'Email <small>(optional, for a confirmation email)</small>',
   fEmailS: 'Email <span class="only-new">*</span><small class="only-old">(optional, for a confirmation email)</small>', fInstrument: 'Instrument *', fExperience: 'How long have you been playing?', fNote: 'Remark',
   send: 'SEND', signMeUp: 'SIGN ME UP', cancelNote: "Signed up but can't come after all? Let us know at " + MAILA + '.',
-  tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by ear if you can; the sheet music is there to help. Click a tune to see it bigger.',
+  tunesLead: 'Every kind of session has its own tunebook. Learn the tunes by heart if you can; the sheet music is there to help. Click a tune to see it bigger.',
   footText: 'Questions, ideas, or want to help it grow? Send us a message.'
 };
 
